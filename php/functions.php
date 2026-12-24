@@ -62,11 +62,24 @@ function loginUser($email, $pwd) {
     $stmt->execute();
     $user = $stmt->get_result()->fetch_assoc();
 
-    if ($user && verifyPassword($pwd, $user['Password'])) {
-        return $user['UserID'];
-    }
+    $ok = $user && verifyPassword($pwd, $user['Password']);
 
-    return false;
+    $stmt = $conn->prepare($ok
+        ? "UPDATE Users SET FailedLogins = 0 WHERE Email = ?"
+        : "UPDATE Users SET FailedLogins = IF(LastFailedLogin > NOW() - INTERVAL 15 MINUTE, FailedLogins + 1, 1), LastFailedLogin = NOW() WHERE Email = ?");
+    $stmt->bind_param("s", $email);
+    $stmt->execute();
+
+    return $ok ? $user['UserID'] : false;
+}
+
+function tooManyFailedLogins($email) {
+    global $conn;
+
+    $stmt = $conn->prepare("SELECT 1 FROM Users WHERE Email = ? AND FailedLogins >= 5 AND LastFailedLogin > NOW() - INTERVAL 15 MINUTE");
+    $stmt->bind_param("s", $email);
+    $stmt->execute();
+    return $stmt->get_result()->num_rows > 0;
 }
 
 function getUserByID($userID) {

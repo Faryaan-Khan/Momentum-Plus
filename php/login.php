@@ -16,11 +16,17 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         exit;
     }
     
+    if (tooManyFailedLogins($email)) {
+        echo json_encode(['success' => false, 'error' => 'Too many wrong passwords. Try again in 15 minutes.']);
+        exit;
+    }
+
     // Login user
     $userID = loginUser($email, $pwd);
     
     if ($userID) {
-        // Set session
+        // A fresh ID stops a session planted before login from being reused
+        session_regenerate_id(true);
         $_SESSION['userID'] = $userID;
         $_SESSION['user'] = getUserByID($userID);
         

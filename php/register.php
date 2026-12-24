@@ -19,6 +19,11 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         exit;
     }
     
+    if (strlen($pwd) < 6) {
+        echo json_encode(['success' => false, 'error' => 'Password must be at least 6 characters!']);
+        exit;
+    }
+
     // Check if email exists
     $checkEmail = $conn->prepare("SELECT UserID FROM Users WHERE Email = ?");
     $checkEmail->bind_param("s", $email);
