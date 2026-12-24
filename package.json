@@ -1,7 +1,0 @@
-{
-  "devDependencies": {
-    "jest": "^30.2.0",
-    "puppeteer": "^24.36.0",
-    "selenium-webdriver": "^4.40.0"
-  }
-}
