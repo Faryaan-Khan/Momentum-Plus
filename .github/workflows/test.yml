@@ -1,0 +1,26 @@
+name: Test
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  login:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8
+        env:
+          MYSQL_ROOT_PASSWORD: test
+        ports: ["3306:3306"]
+        options: --health-cmd "mysqladmin ping -ptest" --health-interval 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: mysql -h 127.0.0.1 -u root -ptest < database/schema.sql
+      - run: docker build -t momentum .
+      - run: docker run -d --name app --network host -e DB_HOST=127.0.0.1 -e DB_USER=root -e DB_PASSWORD=test momentum
+      - run: curl -s --retry 10 --retry-connrefused --retry-delay 1 -o /dev/null http://localhost:10000/
+      - run: sh tests/login.sh http://localhost:10000
+      - if: failure()
+        run: docker logs app

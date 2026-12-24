@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: momentum-plus
+    runtime: docker
+    plan: free
+    envVars:
+      - key: DB_HOST
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_PORT
+        value: "4000"
+      - key: DB_NAME
+        value: momentum_db
+      - key: DB_SSL_CA
+        value: /etc/ssl/certs/ca-certificates.crt
