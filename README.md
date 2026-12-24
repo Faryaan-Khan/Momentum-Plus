@@ -1,14 +1,23 @@
 # Momentum-Plus---Habit-Management-System
 Sign in , Log in Page &amp; Blueprint of Dashboard using Neumorphism styling (ios26 vibe)
 
-## v0.0.1: first prototype
+| Login | Sign up |
+|---|---|
+| ![Login page](docs/login.png) | ![Sign-up page](docs/sign-up.png) |
 
-![First Momentum+ login page](docs/v0.0.1-prototype-login.png)
+## Run it locally
 
-PHP and MySQL, built to run locally with XAMPP. Kept for the record; the neumorphism design replaces it.
+1. Install XAMPP and clone this repo into `C:\xampp\htdocs\momentum-plus`.
+2. Start Apache and MySQL, then import `database/schema.sql` in phpMyAdmin.
+3. Open http://localhost/momentum-plus/html/login.html
 
-Do not host this version publicly. Known problems:
+The dashboard is not in the repo yet, so logging in ends on a missing page.
 
-- The database structure is not included.
-- Users can edit each other's habits.
-- Streaks count completions, not days in a row.
+## History
+
+[v0.0.1](https://github.com/Faryaan-Khan/Momentum-Plus---Habit-Management-System/releases/tag/v0.0.1) is the first prototype.
+
+## Credits
+
+- Login form based on [Colorlib login-forms](https://github.com/puikinsh/login-forms) by Aigars Silkalns.
+- Date picker files from [Neumorphism UI](https://github.com/themesberg/neumorphism-ui-bootstrap) by Themesberg (MIT).
