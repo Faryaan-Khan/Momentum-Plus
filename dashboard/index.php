@@ -71,8 +71,9 @@ include 'top.php';
             <?php endif ?>
         </nav>
 
-        <section class="card metric mood-glass">
-            <h2><img src="glass-mood-icon.svg" alt="">Mood</h2>
+        <?php $sky = $entry['Mood'] ?? 0 ?: 4 ?>
+        <section class="card metric" style="--scene: url(glass-mood-<?= $sky ?>.svg); --cast: <?= ['#4d3d80', '#77539f', '#8f559c', '#a54a92', '#b04a86'][$sky - 1] ?>">
+            <h2><img src="glass-mood-<?= $sky ?>-icon.svg" alt="">Mood</h2>
             <div class="moods">
                 <?php foreach (MOODS as $level => $label): $on = ($entry['Mood'] ?? 0) == $level; ?>
                 <button type="button" id="mood<?= $level ?>" title="<?= $label ?>" aria-label="<?= $label ?>" aria-pressed="<?= $on ? 'true' : 'false' ?>" <?= saves(['action' => 'day', 'field' => 'Mood', 'value' => $on ? '' : $level, 'day' => $day]) ?>><?= icon("mood-$level") ?></button>

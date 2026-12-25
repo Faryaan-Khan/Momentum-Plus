@@ -340,9 +340,8 @@ main > .road { height: auto; }
 .badge .medal { width: 150px; margin-bottom: 14px; }
 .locked .medal { filter: grayscale(.7); opacity: .45; }
 /* Mood, sleep, water and steps: blocks of coloured crystal, like a trophy, with the writing floating inside */
-.metric { --edge: 9px; position: relative; isolation: isolate; padding: 0; display: grid; grid-template-columns: 1fr 1fr; align-content: center; overflow: hidden; text-align: center; color: #fff; border-radius: 24px; background: var(--scene) center / cover; box-shadow: 0 22px 30px -14px var(--cast), 9px 9px 18px #cbced1, -9px -9px 18px #fff; transition: transform .5s ease, box-shadow .5s ease; }
+.metric { --edge: 9px; position: relative; isolation: isolate; padding: 0; display: grid; grid-template-columns: 1fr 1fr; align-content: center; overflow: hidden; text-align: center; color: #fff; border-radius: 24px; background: var(--scene) 50% 35% / cover; box-shadow: 0 22px 30px -14px var(--cast), 9px 9px 18px #cbced1, -9px -9px 18px #fff; transition: transform .5s ease, box-shadow .5s ease; }
 .metric:hover { transform: translateY(-4px); box-shadow: 0 30px 38px -14px var(--cast), 9px 9px 18px #cbced1, -9px -9px 18px #fff; }
-.mood-glass { --scene: url(glass-mood.svg); --cast: #a03fc8; }
 .sleep-glass { --scene: url(glass-sleep.svg); --cast: #4a45ac; }
 .water-glass { --scene: url(glass-water.svg); --cast: #1c93bd; }
 .steps-glass { --scene: url(glass-steps.svg); --cast: #d9743c; }
