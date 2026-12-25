@@ -17,10 +17,10 @@ $best = $habits ? max(array_column($habits, 'best')) : 0;
 $badges = count_badges($habits);
 $logged = array_sum(array_map(fn($habit) => count(array_keys($habit['log'], 'done')), $habits));
 $stats = [
-    ['Active habits', count($habits), 'blue', 'star'],
-    ['Habits logged', $logged, 'amber', 'check'],
-    ['Day streak', $streak, 'red', 'bolt'],
-    ['Active badges', $badges, 'sky', 'trophy'],
+    ['Active habits', count($habits), 'blue', icon('star')],
+    ['Habits logged', $logged, 'amber', icon('check')],
+    ['Day streak', $streak, 'red', '<img src="fire-' . fire($streak)[0] . '.svg" alt="">'],
+    ['Active badges', $badges, 'sky', '<img src="medal-' . strtolower(medal($habits)[0] ?? 'none') . '.svg" alt="">'],
 ];
 
 $recent = last_days($today, 13);
@@ -73,9 +73,9 @@ include 'top.php';
             <?php endif ?>
         </nav>
 
-        <?php foreach ($stats as [$label, $value, $color, $icon]): ?>
+        <?php foreach ($stats as [$label, $value, $color, $picture]): ?>
         <section class="card stat <?= $color ?>">
-            <div><strong data-count><?= $value ?></strong><span><?= $label ?></span></div><?= icon($icon) ?>
+            <div><strong data-count <?= $color === 'red' && $value > 99 ? 'class="long"' : '' ?>><?= $value ?></strong><span><?= $label ?></span></div><?= $picture ?>
         </section>
         <?php endforeach ?>
 
