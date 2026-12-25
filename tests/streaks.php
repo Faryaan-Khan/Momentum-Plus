@@ -38,13 +38,36 @@ same([['Run' => 'Keep your 7 day streak'], ['You completed 100% of your habits' 
 same('Tick or skip 1 habit', $notes($run6, '2026-03-10')[0]['Yesterday is not complete'], 'yesterday missed');
 same('Welcome to Momentum+', notifications([], '2026-03-10')[0][0][2], 'a new user is welcomed');
 
-$with = fn(...$best) => medal(array_map(fn($days) => ['best' => $days], $best));
-same([null, 'Bronze', '1 more 7-day streak'], $with(6), 'no medal yet');
-same(['Bronze', 'Silver', '2 more 30-day streaks'], $with(...array_fill(0, 20, 7)), 'many short streaks stay at Bronze');
-same(['Bronze', 'Silver', '1 more 30-day streak'], $with(90), 'one long streak is not enough for Silver');
-same(['Silver', 'Gold', '1 more 90-day streak'], $with(90, 90, 89), 'a day before Gold');
-same(['Gold', 'Diamond', '1 more 90-day streak'], $with(90, 90, 90, 90), 'one habit before Diamond');
+$with = fn(...$streaks) => array_slice(medal(array_map(fn($days) => ['streak' => $days, 'best' => 90], $streaks)), 0, 3);
+same([null, 'Bronze', '5 more habits for Bronze'], $with(), 'a new user');
+same([null, 'Bronze', '1 more habit for Bronze'], $with(90, 90, 90, 90, 0), 'a habit never done does not count');
+same(['Bronze', 'Silver', '5 more Bronze badges for Silver'], $with(1, 1, 1, 1, 1), 'five habits done once');
+same(['Bronze', 'Silver', '1 more Bronze badge for Silver'], $with(7, 7, 7, 7, 6), 'a day before Silver');
+same(['Silver', 'Gold', '5 more Silver badges for Gold'], $with(...array_fill(0, 20, 7)), 'many short streaks stay at Silver');
+same(['Gold', 'Diamond', '1 more Gold badge for Diamond'], $with(90, 90, 90, 90, 89), 'a day before Diamond');
 same(['Diamond', null, ''], $with(90, 90, 90, 90, 90), 'Gold on five habits');
+
+same([0, null, 'Spark', 1], array_slice(fire(0), 0, 4), 'no streak, no fire');
+same([1, 'Spark', 'Flame', 1], array_slice(fire(6), 0, 4), 'a day before Flame');
+same([2, 'Flame', 'Blaze', 23], array_slice(fire(7), 0, 4), 'Flame starts at 7 days');
+same([5, 'Nova', 'Eternal', 1], array_slice(fire(499), 0, 4), 'a day before Eternal');
+same([6, 'Eternal', null, 0], array_slice(fire(500), 0, 4), 'the highest fire');
+$bar = fn($count, $days) => medal(array_fill(0, $count, ['streak' => $days]))[3];
+same([.8, .25, .95, 1, 1], [$bar(4, 90), $bar(5, 90), $bar(19, 90), $bar(20, 90), $bar(21, 90)], 'the Diamond bar fills up to 20 Gold badges');
+same([.5, .999, 1, 1], [fire(500)[4], fire(999)[4], fire(1000)[4], fire(1001)[4]], 'the Eternal bar fills up to 1000 days');
+same(1, count_badges([['streak' => 7, 'best' => 90], ['streak' => 0, 'best' => 90]]), 'only running streaks give active badges');
+same(['default'], array_keys(array_filter(AVATARS, fn($name) => strlen($name) > 10 || !is_file(__DIR__ . "/../dashboard/people/$name.svg"), ARRAY_FILTER_USE_KEY)), 'every person has a picture and a name the database can hold');
+same([-1.0, 0.0, 6.0, 6.5, 22.0, 22.0], array_map(fn($days) => round(road_place($days, [...array_slice(FIRE_STOPS, 0, 7), 9, ...array_slice(FIRE_STOPS, 8)]), 2), [0, 1, 7, 8, 500, 900]), 'place on the fire road');
+same([], array_diff(FIRES, FIRE_STOPS), 'every fire is on the fire road');
+same([-1, 2, 4, 6, 19], array_map(fn($streaks) => medal_place(array_map(fn($streak) => ['streak' => $streak], $streaks)), [[], [1, 1, 3], [1, 1, 1, 1, 1], [9, 9, 1, 1, 1], array_fill(0, 6, 900)]), 'place on the medal road');
+same([0, 1], record(9, 9), 'on the highest streak right now');
+same([8, 0.2], record(2, 9), 'eight more days beat a highest of nine');
+same('', long_time(27, '2026-12-25'), 'under a month only shows days');
+same('1 month', long_time(30, '2026-12-25'), 'exactly a month');
+same('3 months and 4 days', long_time(95, '2026-12-25'), 'months and days');
+same('11 months and 29 days', long_time(364, '2026-12-25'), 'a day before a year');
+same('1 year', long_time(365, '2026-12-25'), 'exactly a year');
+same('1 year and 1 month', long_time(400, '2026-12-25'), 'years and months');
 
 same(false, valid_day('2026-02-30', '2026-03-10'), 'impossible date refused');
 same(false, valid_day('2026-03-11', '2026-03-10'), 'future refused');

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Momentum+ components</title>
-<meta name="description" content="Try the Momentum+ badges, buttons, progress lines and form boxes.">
+<meta name="description" content="Try the Momentum+ fires, medals, roads, badges, buttons and form boxes.">
 <link rel="icon" href="../dashboard/logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <!-- The site's own styles, so this page always matches the real one -->
@@ -22,21 +22,188 @@
     .slide { display: block; margin-bottom: 24px; }
     .slide input { display: block; width: 100%; margin-top: 12px; accent-color: var(--deep); }
     .week button { min-width: 44px; }
+    .pops { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 30px 0; justify-items: center; }
+    .roads { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 30px; }
+    .picks { margin-top: 24px; }
+    .roads a { display: grid; place-items: end start; height: 260px; padding: 24px; border-radius: 28px; color: #fff; font-size: 20px; font-weight: 600; text-shadow: 0 1px 6px #000; background: center 62% / cover; box-shadow: var(--raised); }
 </style>
+<!-- The site's own script too: pop-ups, the picture wheel and form boxes -->
+<script src="../dashboard/script.js" defer></script>
 </head>
 <body>
 <main>
     <h1 class="display">Momentum+ components</h1>
     <p>Hover, press and type. Nothing here is saved. <a href="https://github.com/Faryaan-Khan/Momentum-Plus">See the project on GitHub</a></p>
 
+    <section id="fires">
+        <h2>Streak fires</h2>
+        <div class="card pops">
+<!-- fires -->
+                <div class="achievement fire1">
+                    <button type="button" aria-expanded="false" aria-describedby="spark"><img class="fire" src="../dashboard/fire-1.svg" alt="Spark">Spark</button>
+                    <div class="popup award" id="spark" role="tooltip">
+                                                <img class="fire" src="../dashboard/fire-1.svg" alt="">
+                        <h3>Spark</h3>
+                        <p><b>1</b> day in a row</p>
+                                                <div class="bar fire1" style="--value:0.14285714285714"></div>
+                        <small>6 more days for Flame</small>
+                    </div>
+                </div>
+                <div class="achievement fire2">
+                    <button type="button" aria-expanded="false" aria-describedby="flame"><img class="fire" src="../dashboard/fire-2.svg" alt="Flame">Flame</button>
+                    <div class="popup award" id="flame" role="tooltip">
+                                                <img class="fire" src="../dashboard/fire-2.svg" alt="">
+                        <h3>Flame</h3>
+                        <p><b>12</b> days in a row</p>
+                                                <div class="bar fire2" style="--value:0.4"></div>
+                        <small>18 more days for Blaze</small>
+                    </div>
+                </div>
+                <div class="achievement fire3">
+                    <button type="button" aria-expanded="false" aria-describedby="blaze"><img class="fire" src="../dashboard/fire-3.svg" alt="Blaze">Blaze</button>
+                    <div class="popup award" id="blaze" role="tooltip">
+                                                <img class="fire" src="../dashboard/fire-3.svg" alt="">
+                        <h3>Blaze</h3>
+                        <p><b>45</b> days in a row</p>
+                        <p>That's 1 month and 15 days</p>                        <div class="bar fire3" style="--value:0.45"></div>
+                        <small>55 more days for Inferno</small>
+                    </div>
+                </div>
+                <div class="achievement fire4">
+                    <button type="button" aria-expanded="false" aria-describedby="inferno"><img class="fire" src="../dashboard/fire-4.svg" alt="Inferno">Inferno</button>
+                    <div class="popup award" id="inferno" role="tooltip">
+                                                <img class="fire" src="../dashboard/fire-4.svg" alt="">
+                        <h3>Inferno</h3>
+                        <p><b>140</b> days in a row</p>
+                        <p>That's 4 months and 18 days</p>                        <div class="bar fire4" style="--value:0.56"></div>
+                        <small>110 more days for Nova</small>
+                    </div>
+                </div>
+                <div class="achievement fire5">
+                    <button type="button" aria-expanded="false" aria-describedby="nova"><img class="fire" src="../dashboard/fire-5.svg" alt="Nova">Nova</button>
+                    <div class="popup award" id="nova" role="tooltip">
+                                                <img class="fire" src="../dashboard/fire-5.svg" alt="">
+                        <h3>Nova</h3>
+                        <p><b>300</b> days in a row</p>
+                        <p>That's 9 months and 27 days</p>                        <div class="bar fire5" style="--value:0.6"></div>
+                        <small>200 more days for Eternal</small>
+                    </div>
+                </div>
+                <div class="achievement fire6">
+                    <button type="button" aria-expanded="false" aria-describedby="eternal"><img class="fire" src="../dashboard/fire-6.svg" alt="Eternal">Eternal</button>
+                    <div class="popup award" id="eternal" role="tooltip">
+                                                <img class="fire" src="../dashboard/fire-6.svg" alt="">
+                        <h3>Eternal</h3>
+                        <p><b>700</b> days in a row</p>
+                        <p>That's 1 year and 11 months</p>                        <div class="bar fire6" style="--value:0.7"></div>
+                        <small>This is the highest fire</small>
+                    </div>
+                </div>
+<!-- /fires -->
+        </div>
+    </section>
+
+    <section id="medals">
+        <h2>Medals</h2>
+        <div class="card pops">
+<!-- medals -->
+                <div class="achievement none">
+                    <button type="button" aria-expanded="false" aria-describedby="medal-no"><span class="coin"><img src="../dashboard/medal-none.svg?hang#hang" alt=""><span><img src="../dashboard/medal-none.svg?coin#coin" alt="No medal yet"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><img src="../dashboard/medal-none.svg?coin#coin" alt=""></span></span>No medal yet</button>
+                    <div class="popup award" id="medal-no" role="tooltip">
+                                                <img class="medal" src="../dashboard/medal-none.svg" alt="">
+                        <h3>No medal yet</h3>
+                                                <p><b>0</b> active badges</p>
+                        <div class="bar none" style="--value:0.4"></div>
+                        <small>3 more habits for Bronze</small>
+                    </div>
+                </div>
+                <div class="achievement bronze">
+                    <button type="button" aria-expanded="false" aria-describedby="medal-bronze"><span class="coin"><img src="../dashboard/medal-bronze.svg?hang#hang" alt=""><span><img src="../dashboard/medal-bronze.svg?coin#coin" alt="Bronze"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><img src="../dashboard/medal-bronze.svg?coin#coin" alt=""></span></span>Bronze</button>
+                    <div class="popup award" id="medal-bronze" role="tooltip">
+                                                <img class="medal" src="../dashboard/medal-bronze.svg" alt="">
+                        <h3>Bronze</h3>
+                        <p>Earned with 5 habits</p>                        <p><b>2</b> active badges</p>
+                        <div class="bar bronze" style="--value:0.4"></div>
+                        <small>3 more Bronze badges for Silver</small>
+                    </div>
+                </div>
+                <div class="achievement silver">
+                    <button type="button" aria-expanded="false" aria-describedby="medal-silver"><span class="coin"><img src="../dashboard/medal-silver.svg?hang#hang" alt=""><span><img src="../dashboard/medal-silver.svg?coin#coin" alt="Silver"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><img src="../dashboard/medal-silver.svg?coin#coin" alt=""></span></span>Silver</button>
+                    <div class="popup award" id="medal-silver" role="tooltip">
+                                                <img class="medal" src="../dashboard/medal-silver.svg" alt="">
+                        <h3>Silver</h3>
+                        <p>Earned with 5 Bronze badges</p>                        <p><b>11</b> active badges</p>
+                        <div class="bar silver" style="--value:0.8"></div>
+                        <small>1 more Silver badge for Gold</small>
+                    </div>
+                </div>
+                <div class="achievement gold">
+                    <button type="button" aria-expanded="false" aria-describedby="medal-gold"><span class="coin"><img src="../dashboard/medal-gold.svg?hang#hang" alt=""><span><img src="../dashboard/medal-gold.svg?coin#coin" alt="Gold"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><img src="../dashboard/medal-gold.svg?coin#coin" alt=""></span></span>Gold</button>
+                    <div class="popup award" id="medal-gold" role="tooltip">
+                                                <img class="medal" src="../dashboard/medal-gold.svg" alt="">
+                        <h3>Gold</h3>
+                        <p>Earned with 5 Silver badges</p>                        <p><b>12</b> active badges</p>
+                        <div class="bar gold" style="--value:0.4"></div>
+                        <small>3 more Gold badges for Diamond</small>
+                    </div>
+                </div>
+                <div class="achievement diamond">
+                    <button type="button" aria-expanded="false" aria-describedby="medal-diamond"><span class="coin"><img src="../dashboard/medal-diamond.svg?hang#hang" alt=""><span><img src="../dashboard/medal-diamond.svg?coin#coin" alt="Diamond"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><img src="../dashboard/medal-diamond.svg?coin#coin" alt=""></span></span>Diamond</button>
+                    <div class="popup award" id="medal-diamond" role="tooltip">
+                                                <img class="medal" src="../dashboard/medal-diamond.svg" alt="">
+                        <h3>Diamond</h3>
+                        <p>Earned with 5 Gold badges</p>                        <p><b>15</b> active badges</p>
+                        <div class="bar diamond" style="--value:0.25"></div>
+                        <small>This is the highest medal</small>
+                    </div>
+                </div>
+<!-- /medals -->
+        </div>
+    </section>
+
+    <section id="roads">
+        <h2>Roads</h2>
+        <div class="roads">
+            <a href="fires.html" style="background-image: url(../dashboard/road-fires.svg)">Fire road</a>
+            <a href="medals.html" style="background-image: url(../dashboard/road-medals.svg)">Medal road</a>
+        </div>
+    </section>
+
+    <section id="people">
+        <h2>Profile pictures</h2>
+        <div class="card center">
+            <p>Drag the wheel, or press a picture.</p>
+            <div class="picks"><div class="strip">
+<!-- people -->
+                    <button type="button" aria-pressed="false"><span class="avatar "><img src="../dashboard/people/boy.svg" alt=""></span>Leo</button>
+                    <button type="button" aria-pressed="false"><span class="avatar "><img src="../dashboard/people/girl.svg" alt=""></span>Mia</button>
+                    <button type="button" aria-pressed="false"><span class="avatar "><img src="../dashboard/people/omar.svg" alt=""></span>Omar</button>
+                    <button type="button" aria-pressed="false"><span class="avatar "><img src="../dashboard/people/amara.svg" alt=""></span>Amara</button>
+                    <button type="button" aria-pressed="true"><span class="avatar "><img src="../dashboard/people/kenji.svg" alt=""></span>Kenji</button>
+                    <button type="button" aria-pressed="false"><span class="avatar "><img src="../dashboard/people/sofia.svg" alt=""></span>Sofia</button>
+                    <button type="button" aria-pressed="false"><span class="avatar "><img src="../dashboard/people/walter.svg" alt=""></span>Walter</button>
+                    <button type="button" aria-pressed="false"><span class="avatar "><img src="../dashboard/people/rose.svg" alt=""></span>Rose</button>
+                    <button type="button" aria-pressed="false"><span class="avatar "><img src="../dashboard/people/bruno.svg" alt=""></span>Bruno</button>
+                    <button type="button" aria-pressed="false"><span class="avatar "><img src="../dashboard/people/priya.svg" alt=""></span>Priya</button>
+                    <button type="button" aria-pressed="false"><span class="avatar "><img src="../dashboard/people/finn.svg" alt=""></span>Finn</button>
+                    <button type="button" aria-pressed="false"><span class="avatar "><img src="../dashboard/people/layla.svg" alt=""></span>Layla</button>
+                    <button type="button" aria-pressed="false"><span class="avatar "><img src="../dashboard/people/diego.svg" alt=""></span>Diego</button>
+                    <button type="button" aria-pressed="false"><span class="avatar "><img src="../dashboard/people/grace.svg" alt=""></span>Grace</button>
+                    <button type="button" aria-pressed="false"><span class="avatar "><img src="../dashboard/people/zoe.svg" alt=""></span>Zoe</button>
+                    <button type="button" aria-pressed="false"><span class="avatar "><img src="../dashboard/people/nora.svg" alt=""></span>Nora</button>
+<!-- /people -->
+            </div></div>
+        </div>
+    </section>
+
     <section id="badges">
         <h2>Badges and their buttons</h2>
         <div class="cards">
-            <div class="card center badge"><img class="medal" src="../dashboard/medal-none.svg" alt=""><h3>No badge yet</h3><p>Keep a habit for 7 days for Bronze</p><button class="btn none" type="button">Earn Badges</button></div>
-            <div class="card center badge"><img class="medal" src="../dashboard/medal-bronze.svg" alt=""><h3>Bronze</h3><p>1 habit kept for 7 days</p><button class="btn bronze" type="button">See Badges</button></div>
-            <div class="card center badge"><img class="medal" src="../dashboard/medal-silver.svg" alt=""><h3>Silver</h3><p>2 habits kept for 30 days</p><button class="btn silver" type="button">See Badges</button></div>
-            <div class="card center badge"><img class="medal" src="../dashboard/medal-gold.svg" alt=""><h3>Gold</h3><p>3 habits kept for 90 days</p><button class="btn gold" type="button">See Badges</button></div>
-            <div class="card center badge"><img class="medal" src="../dashboard/medal-diamond.svg" alt=""><h3>Diamond</h3><p>5 habits kept for 90 days</p><button class="btn diamond" type="button">See Badges</button></div>
+            <div class="card center badge"><img class="medal" src="../dashboard/medal-none.svg" alt=""><h3>No badge yet</h3><p>5 more habits for Bronze</p><button class="btn none" type="button">Earn Badges</button></div>
+            <div class="card center badge"><img class="medal" src="../dashboard/medal-bronze.svg" alt=""><h3>Bronze</h3><p>Earned with 5 habits</p><button class="btn bronze" type="button">See Badges</button></div>
+            <div class="card center badge"><img class="medal" src="../dashboard/medal-silver.svg" alt=""><h3>Silver</h3><p>Earned with 5 Bronze badges</p><button class="btn silver" type="button">See Badges</button></div>
+            <div class="card center badge"><img class="medal" src="../dashboard/medal-gold.svg" alt=""><h3>Gold</h3><p>Earned with 5 Silver badges</p><button class="btn gold" type="button">See Badges</button></div>
+            <div class="card center badge"><img class="medal" src="../dashboard/medal-diamond.svg" alt=""><h3>Diamond</h3><p>Earned with 5 Gold badges</p><button class="btn diamond" type="button">See Badges</button></div>
         </div>
     </section>
 
@@ -74,6 +241,8 @@
         </div>
     </section>
 </main>
+<!-- The site's script expects these -->
+<div hidden><button class="menu"></button><input id="search"><div id="toast"></div></div>
 <script>
 const streak = document.getElementById('streak');
 const fill = () => {
@@ -85,7 +254,12 @@ fill();
 document.querySelector('.week').addEventListener('click', ({ target }) => {
     if (target.matches('button')) target.className = { '': 'done', done: 'skipped', skipped: '' }[target.className];
 });
-document.querySelector('form').addEventListener('submit', (event) => event.preventDefault());
+document.querySelector('.strip').addEventListener('click', ({ target }) => {
+    const person = target.closest('button');
+    if (person) for (const other of person.parentElement.children) other.setAttribute('aria-pressed', other === person);
+});
+// Nothing is saved here
+document.querySelector('form').addEventListener('submit', (event) => { event.preventDefault(); event.stopPropagation(); });
 </script>
 </body>
 </html>

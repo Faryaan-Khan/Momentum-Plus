@@ -1,5 +1,6 @@
 <?php
 include 'start.php';
+include 'awards.php';
 $title = 'Dashboard';
 $day = $_GET['day'] ?? $today;
 if (!valid_day($day, $today)) {
@@ -16,10 +17,8 @@ $best = $habits ? max(array_column($habits, 'best')) : 0;
 $badges = count_badges($habits);
 $logged = array_sum(array_map(fn($habit) => count(array_keys($habit['log'], 'done')), $habits));
 $stats = [
-    ['Active habits', count($habits), 'blue', 'star'],
-    ['Habits logged', $logged, 'amber', 'check'],
-    ['Day streak', $streak, 'red', 'bolt'],
-    ['Badges earned', $badges, 'sky', 'trophy'],
+    ['Active habits', count($habits), 'blue', icon('star')],
+    ['Habits logged', $logged, 'amber', icon('check')],
 ];
 
 $recent = last_days($today, 13);
@@ -72,14 +71,6 @@ include 'top.php';
             <?php endif ?>
         </nav>
 
-        <?php foreach ($stats as [$label, $value, $color, $icon]): ?>
-        <section class="card stat <?= $color ?>">
-            <div><strong data-count><?= $value ?></strong><span><?= $label ?></span></div><?= icon($icon) ?>
-        </section>
-        <?php endforeach ?>
-
-        <?php if (!$habits) include 'starters.php' ?>
-
         <section class="card metric">
             <h2 style="background:#7a3fc4"><?= icon('smile') ?>Mood</h2>
             <div class="moods">
@@ -98,6 +89,14 @@ include 'top.php';
             </div>
         </section>
         <?php endforeach ?>
+
+        <?php if (!$habits) include 'starters.php' ?>
+
+        <?php foreach ($stats as [$label, $value, $color, $picture]): ?>
+        <section class="card award <?= $color ?>"><?= $picture ?><strong data-count><?= $value ?></strong><p><?= $label ?></p></section>
+        <?php endforeach ?>
+        <?php fire_box($streak) ?>
+        <?php medal_box($habits) ?>
 
         <section class="card wide">
             <h2>Habits Completed</h2>
@@ -154,10 +153,13 @@ include 'top.php';
                 </section>
             </div>
             <section class="card center">
-                <?= avatar($user, null, 'large') ?>
-                <h2><?= e($name) ?></h2>
+                <a class="me" href="profile.php"><?= avatar($user, null, 'large') ?><h2><?= e($name) ?></h2></a>
                 <p>Building momentum</p>
-                <div class="facts"><p><b><?= $streak ?></b>Current streak</p><p><b><?= $best ?></b>Best streak</p><p><b><?= $badges ?></b>Badges</p></div>
+                <div class="facts">
+                <?php fire_card('Current streak', $streak, $today) ?>
+                <?php fire_card('Best streak', $streak, $today, $best) ?>
+                <?php medal_card($habits) ?>
+                </div>
             </section>
             <section class="card">
                 <h2>Recommendations</h2>
@@ -213,8 +215,8 @@ include 'top.php';
             <?php [$medal, $next, $left] = medal($habits); $metal = strtolower($medal ?? 'none') ?>
             <section class="card center badge">
                 <img class="medal" src="medal-<?= $metal ?>.svg" alt="">
-                <h2><?= $badges ? "$badges " . ($badges === 1 ? 'badge' : 'badges') . ' earned' : "You don't have badges yet" ?></h2>
-                <p><?= !$medal ? 'Keep a habit for ' . BADGES['Bronze'] . ' days for Bronze' : ($next ? "$left for $next" : 'Diamond, the highest') ?></p>
+                <h2><?= $badges ? "$badges active " . ($badges === 1 ? 'badge' : 'badges') : ($medal ? "$medal unlocked" : "No active badges yet") ?></h2>
+                <p><?= $next ? $left : 'Diamond, the highest' ?></p>
                 <a class="btn <?= $metal ?>" href="rewards.php"><?= $badges ? 'See Badges' : 'Earn Badges' ?></a>
             </section>
         </div>

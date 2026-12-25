@@ -30,11 +30,35 @@ menuState();
 
 // Dropdowns close on an outside click or Escape
 const closeDropdowns = (keep) => document.querySelectorAll('.dropdown[open]').forEach((d) => { if (d !== keep) d.open = false; });
+// The streak and achievement pop-ups stay open after a click, until the next click or Escape
+const closePopups = (keep) => document.querySelectorAll('.achievement [aria-expanded=true]').forEach((b) => { if (b.parentElement !== keep) b.setAttribute('aria-expanded', false); });
 addEventListener('click', (event) => {
     closeDropdowns(event.target.closest('.dropdown'));
+    closePopups(event.target.closest('.achievement'));
+    const opener = event.target.closest('.achievement button');
+    if (opener) opener.setAttribute('aria-expanded', opener.getAttribute('aria-expanded') === 'false');
     if (phone.matches && body.classList.contains('toggled') && !event.target.closest('.sidebar, .menu')) menuButton.click();
 });
-addEventListener('keydown', (event) => { if (event.key === 'Escape') closeDropdowns(); });
+addEventListener('keydown', (event) => { if (event.key === 'Escape') { closeDropdowns(); closePopups(); document.activeElement.closest('.achievement button')?.blur(); } });
+
+// The fire and medal boxes play their animation first, then open their road
+addEventListener('click', (event) => {
+    const box = event.target.closest('a.award');
+    if (!box || calm || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    box.classList.add('go');
+    setTimeout(() => { location.href = box.href; }, 750);
+});
+addEventListener('pageshow', () => document.querySelector('.go')?.classList.remove('go'));
+
+// A road opens where the user is now, also after a reload
+const here = document.getElementById('here');
+if (here) {
+    history.scrollRestoration = 'manual';
+    const show = () => here.scrollIntoView({ block: 'center' });
+    show();
+    addEventListener('load', show);
+}
 
 let latest = 0;
 let hideToast;
@@ -91,8 +115,65 @@ function show(page) {
         ring.style.setProperty('--value', value);
     });
     filter();
+    if (wheel !== null) turn(wheel);
     if (focused.id) document.getElementById(focused.id)?.focus({ preventScroll: true });
 }
+
+// Profile pictures: an endless wheel that shows three people
+let wheel = null;
+let spinning;
+let drag;
+function turn(to) {
+    const people = [...document.querySelectorAll('.strip button')];
+    const size = people.length;
+    if (!size) return;
+    wheel = to ?? Math.max(0, people.findIndex((person) => person.getAttribute('aria-pressed') === 'true'));
+    people.forEach((person, i) => {
+        person.away = ((i - wheel) % size + size * 1.5) % size - size / 2;
+        person.style.setProperty('--away', person.away);
+        person.inert = Math.abs(person.away) > 1.4;
+    });
+}
+// Starts fast and slows down, like a roulette
+function spin(to) {
+    cancelAnimationFrame(spinning);
+    if (calm) return turn(to);
+    const from = wheel;
+    const start = performance.now();
+    const time = 500 + 120 * Math.min(Math.abs(to - from), 8);
+    const step = (now) => {
+        const t = Math.min(Math.max(now - start, 0) / time, 1);
+        turn(from + (to - from) * (1 - (1 - t) ** 4));
+        if (t < 1) spinning = requestAnimationFrame(step);
+    };
+    spinning = requestAnimationFrame(step);
+}
+turn();
+addEventListener('pointerdown', (event) => {
+    const strip = event.target.closest('.strip');
+    if (!strip) return;
+    cancelAnimationFrame(spinning);
+    drag = { strip, x: event.clientX, wheel, speed: 0, at: wheel, moved: false };
+});
+addEventListener('pointermove', (event) => {
+    if (!drag) return;
+    const far = event.clientX - drag.x;
+    // A small wobble is still a click. Capturing the pointer keeps a drag from picking someone
+    if (!drag.moved && Math.abs(far) < 6) return;
+    if (!drag.moved) drag.strip.setPointerCapture(event.pointerId);
+    drag.moved = true;
+    drag.strip.classList.add('held');
+    turn(drag.wheel - far / 88);
+    drag.speed = drag.speed * .6 + (wheel - drag.at) * .4;
+    drag.at = wheel;
+});
+for (const end of ['pointerup', 'pointercancel']) addEventListener(end, () => {
+    if (!drag) return;
+    drag.strip.classList.remove('held');
+    // A flick keeps rolling. It always stops with someone in the middle
+    spin(Math.round(wheel + drag.speed * 14));
+    drag = null;
+});
 
 // Rewards: the badges show one habit, or all of them when none is selected
 function pick(button) {
@@ -118,6 +199,7 @@ function pick(button) {
 addEventListener('click', (event) => {
     const button = event.target.closest('button');
     if (!button) return;
+    if (button.away !== undefined) spin(Math.round(wheel + button.away));
     if (button.dataset.best || 'streakAll' in button.dataset) return pick(button);
     if (button.dataset.habit) {
         const habit = JSON.parse(button.dataset.habit);

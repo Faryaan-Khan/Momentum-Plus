@@ -41,13 +41,20 @@ expect 'does not look right' "$(save 'action=day&field=SleepHours&value=25')"
 save 'action=activity&name=Yoga&minutes=45'
 expect 'Yoga' "$(page fitness.php)"
 expect '1 of 7 days' "$(page rewards.php)"
+expect '6 more days' "$(page fires.php)"
+expect '4 more habits' "$(page medals.php)"
 expect 'data-streak="1"' "$(page rewards.php)"
 
 # Notifications and profile
 expect 'All done for today' "$(page notifications.php)"
+save 'action=avatar&value=omar'
+expect 'people/omar.svg' "$(page '')"
+expect 'Pick one' "$(save 'action=avatar&value=../omar')"
 photo() { curl -s -b "PHPSESSID=$SESSION" -H 'X-Momentum: 1' -F action=photo -F "photo=@$1" "$BASE/dashboard/save.php"; }
 save 'action=profile&name=Ada&last=Bee&gender=Female&dob=2000-02-29'
 expect 'value="2000-02-29"' "$(page profile.php)"
+expect 'id="achievement"' "$(page profile.php)"
+expect 'fire-1.svg' "$(page profile.php)"
 expect 'gender does not look right' "$(save 'action=profile&name=Ada&dob=2999-01-01')"
 expect 'did not work' "$(photo "$0")"
 photo "$(dirname "$0")/photo.jpg"

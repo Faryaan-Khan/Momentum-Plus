@@ -1,11 +1,10 @@
 <?php
 include 'start.php';
+include 'awards.php';
 $title = 'Profile';
 $habits = load_habits($userID, $today);
 $age = $user['DOB'] ? date_diff(date_create($user['DOB']), date_create($today))->y : null;
 $streak = $habits ? max(array_column($habits, 'streak')) : 0;
-$badges = count_badges($habits);
-[$medal, $next, $left] = medal($habits);
 include 'top.php';
 ?>
         <section class="card wide center">
@@ -14,14 +13,16 @@ include 'top.php';
             <p><?= e($user['Email']) ?></p>
             <div class="facts">
                 <p><b><?= $age ?? '-' ?></b>Age</p>
-                <p><b class="<?= $streak ? '' : 'cold' ?>"><img class="fire" src="fire.svg" alt=""><?= $streak ?></b>Day streak</p>
-                <p><b><img class="medal" src="medal-<?= strtolower($medal ?? 'none') ?>.svg" alt="<?= $medal ?>"><?= $badges ?></b>Badges<small><?= $next ? "$left for $next" : 'Diamond, the highest' ?></small></p>
+                <?php fire_card('Streak', $streak, $today) ?>
+                <?php medal_card($habits) ?>
             </div>
             <h3 class="pick-title">Choose your picture</h3>
             <div class="picks">
                 <?php foreach (AVATARS as $choice => $label): ?>
+                <?= $choice === 'boy' ? '<div class="strip">' : '' ?>
                 <button type="button" aria-pressed="<?= $user['Avatar'] === $choice ? 'true' : 'false' ?>" <?= saves(['action' => 'avatar', 'value' => $choice]) ?>><?= avatar($user, $choice) . $label ?></button>
                 <?php endforeach ?>
+                </div>
                 <label class="pick <?= $user['Avatar'] === 'photo' ? 'on' : '' ?>"><?= $user['Avatar'] === 'photo' ? avatar($user) : '<span class="avatar">+</span>' ?>Your own<input type="file" id="photo" accept="image/*" data-photo="<?= PHOTO_SIZE ?>"></label>
             </div>
         </section>

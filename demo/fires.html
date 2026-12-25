@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fire road | Momentum+ components</title>
+<meta name="description" content="Walk the Momentum+ fires.">
+<link rel="icon" href="../dashboard/logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../dashboard/style.css">
+<style>
+    body { display: block; padding: 24px 20px; }
+    main { display: block; max-width: 1000px; margin: auto; padding: 0; }
+    .back { display: inline-block; margin-bottom: 20px; }
+</style>
+<script src="../dashboard/script.js" defer></script>
+</head>
+<body>
+<main>
+    <a class="btn back" href="./">Back to the components</a>
+<section class="card road fires" style="--height:2308px;--from:14;--to:14.8">
+            <div class="map">
+                <div class="fog" style="--i:16.8"></div>
+                <div class="embers" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                <svg width="320" height="2308" aria-hidden="true">
+                    <linearGradient id="colours" gradientUnits="userSpaceOnUse" x2="0" y1="2308" y2="0">
+                        <stop class="achievement fire1" offset="0.0563"/><stop class="achievement fire1" offset="0.0927"/><stop class="achievement fire1" offset="0.1291"/><stop class="achievement fire1" offset="0.1655"/><stop class="achievement fire1" offset="0.2019"/><stop class="achievement fire1" offset="0.2383"/><stop class="achievement fire2" offset="0.2747"/><stop class="achievement fire2" offset="0.3111"/><stop class="achievement fire2" offset="0.3475"/><stop class="achievement fire2" offset="0.3839"/><stop class="achievement fire3" offset="0.4203"/><stop class="achievement fire3" offset="0.4567"/><stop class="achievement fire3" offset="0.4931"/><stop class="achievement fire3" offset="0.5295"/><stop class="achievement fire4" offset="0.5659"/><stop class="achievement fire4" offset="0.6023"/><stop class="achievement fire4" offset="0.6386"/><stop class="achievement fire5" offset="0.675"/><stop class="achievement fire5" offset="0.7114"/><stop class="achievement fire5" offset="0.7478"/><stop class="achievement fire5" offset="0.7842"/><stop class="achievement fire5" offset="0.8206"/><stop class="achievement fire6" offset="0.857"/>
+                    </linearGradient>
+                    <path stroke="url(#colours)" d="M65.8 2312.4L67.3 2304L69.6 2295.6L72.5 2287.2L76.2 2278.8L80.6 2270.4L85.6 2262L91.2 2253.6L97.4 2245.2L104 2236.8L111.2 2228.4L118.7 2220L126.5 2211.6L134.7 2203.2L143 2194.8L151.5 2186.4L160 2178L168.5 2169.6L177 2161.2L185.3 2152.8L193.5 2144.4L201.3 2136L208.8 2127.6L216 2119.2L222.6 2110.8L228.8 2102.4L234.4 2094L239.4 2085.6L243.8 2077.2L247.5 2068.8L250.4 2060.4L252.7 2052L254.2 2043.6L254.9 2035.2L254.9 2026.8L254.1 2018.4L252.5 2010L250.2 2001.6L247.2 1993.2L243.4 1984.8L239 1976.4L233.9 1968L228.3 1959.6L222 1951.2L215.3 1942.8L208.2 1934.4L200.6 1926L192.7 1917.6L184.6 1909.2L176.2 1900.8L167.7 1892.4L159.2 1884L150.7 1875.6L142.2 1867.2L133.9 1858.8L125.8 1850.4L118 1842L110.5 1833.6L103.4 1825.2L96.8 1816.8L90.6 1808.4L85.1 1800L80.1 1791.6L75.8 1783.2L72.2 1774.8L69.3 1766.4L67.1 1758L65.7 1749.6L65 1741.2L65.2 1732.8L66 1724.4L67.7 1716L70.1 1707.6L73.2 1699.2L77 1690.8L81.5 1682.4L86.6 1674L92.3 1665.6L98.6 1657.2L105.3 1648.8L112.5 1640.4L120.1 1632L128 1623.6L136.2 1615.2L144.6 1606.8L153.1 1598.4L161.6 1590L170.1 1581.6L178.6 1573.2L186.9 1564.8L195 1556.4L202.8 1548L210.2 1539.6L217.3 1531.2L223.8 1522.8L229.9 1514.4L235.4 1506L240.3 1497.6L244.5 1489.2L248.1 1480.8L250.9 1472.4L253 1464L254.4 1455.6L255 1447.2L254.8 1438.8L253.8 1430.4L252.1 1422L249.7 1413.6L246.5 1405.2L242.6 1396.8L238.1 1388.4L232.9 1380L227.1 1371.6L220.8 1363.2L214 1354.8L206.8 1346.4L199.2 1338L191.2 1329.6L183 1321.2L174.6 1312.8L166.1 1304.4L157.6 1296L149.1 1287.6L140.6 1279.2L132.4 1270.8L124.3 1262.4L116.5 1254L109.1 1245.6L102.1 1237.2L95.6 1228.8L89.6 1220.4L84.1 1212L79.3 1203.6L75.1 1195.2L71.6 1186.8L68.8 1178.4L66.8 1170L65.5 1161.6L65 1153.2L65.3 1144.8L66.3 1136.4L68.1 1128L70.6 1119.6L73.8 1111.2L77.8 1102.8L82.4 1094.4L87.6 1086L93.4 1077.6L99.8 1069.2L106.6 1060.8L113.9 1052.4L121.6 1044L129.5 1035.6L137.8 1027.2L146.1 1018.8L154.6 1010.4L163.2 1002L171.7 993.6L180.1 985.2L188.4 976.8L196.4 968.4L204.2 960L211.6 951.6L218.5 943.2L225 934.8L231 926.4L236.4 918L241.1 909.6L245.2 901.2L248.7 892.8L251.4 884.4L253.3 876L254.6 867.6L255 859.2L254.7 850.8L253.6 842.4L251.7 834L249.1 825.6L245.8 817.2L241.8 808.8L237.2 800.4L231.9 792L226 783.6L219.6 775.2L212.7 766.8L205.4 758.4L197.7 750L189.7 741.6L181.5 733.2L173.1 724.8L164.6 716.4L156 708L147.5 699.6L139.1 691.2L130.8 682.8L122.8 674.4L115.1 666L107.8 657.6L100.9 649.2L94.4 640.8L88.5 632.4L83.2 624L78.5 615.6L74.4 607.2L71 598.8L68.4 590.4L66.5 582L65.4 573.6L65 565.2L65.4 556.8L66.6 548.4L68.5 540L71.1 531.6L74.5 523.2L78.6 514.8L83.3 506.4L88.7 498L94.6 489.6L101 481.2L108 472.8L115.3 464.4L123 456L131.1 447.6L139.3 439.2L147.7 430.8L156.2 422.4L164.8 414L173.3 405.6L181.7 397.2L189.9 388.8L197.9 380.4L205.6 372L212.9 363.6L219.8 355.2L226.2 346.8L232 338.4"/>
+                </svg>
+                <svg class="walked" width="320" height="2308" aria-hidden="true"><path stroke="url(#colours)" d="M65.8 2312.4L67.3 2304L69.6 2295.6L72.5 2287.2L76.2 2278.8L80.6 2270.4L85.6 2262L91.2 2253.6L97.4 2245.2L104 2236.8L111.2 2228.4L118.7 2220L126.5 2211.6L134.7 2203.2L143 2194.8L151.5 2186.4L160 2178L168.5 2169.6L177 2161.2L185.3 2152.8L193.5 2144.4L201.3 2136L208.8 2127.6L216 2119.2L222.6 2110.8L228.8 2102.4L234.4 2094L239.4 2085.6L243.8 2077.2L247.5 2068.8L250.4 2060.4L252.7 2052L254.2 2043.6L254.9 2035.2L254.9 2026.8L254.1 2018.4L252.5 2010L250.2 2001.6L247.2 1993.2L243.4 1984.8L239 1976.4L233.9 1968L228.3 1959.6L222 1951.2L215.3 1942.8L208.2 1934.4L200.6 1926L192.7 1917.6L184.6 1909.2L176.2 1900.8L167.7 1892.4L159.2 1884L150.7 1875.6L142.2 1867.2L133.9 1858.8L125.8 1850.4L118 1842L110.5 1833.6L103.4 1825.2L96.8 1816.8L90.6 1808.4L85.1 1800L80.1 1791.6L75.8 1783.2L72.2 1774.8L69.3 1766.4L67.1 1758L65.7 1749.6L65 1741.2L65.2 1732.8L66 1724.4L67.7 1716L70.1 1707.6L73.2 1699.2L77 1690.8L81.5 1682.4L86.6 1674L92.3 1665.6L98.6 1657.2L105.3 1648.8L112.5 1640.4L120.1 1632L128 1623.6L136.2 1615.2L144.6 1606.8L153.1 1598.4L161.6 1590L170.1 1581.6L178.6 1573.2L186.9 1564.8L195 1556.4L202.8 1548L210.2 1539.6L217.3 1531.2L223.8 1522.8L229.9 1514.4L235.4 1506L240.3 1497.6L244.5 1489.2L248.1 1480.8L250.9 1472.4L253 1464L254.4 1455.6L255 1447.2L254.8 1438.8L253.8 1430.4L252.1 1422L249.7 1413.6L246.5 1405.2L242.6 1396.8L238.1 1388.4L232.9 1380L227.1 1371.6L220.8 1363.2L214 1354.8L206.8 1346.4L199.2 1338L191.2 1329.6L183 1321.2L174.6 1312.8L166.1 1304.4L157.6 1296L149.1 1287.6L140.6 1279.2L132.4 1270.8L124.3 1262.4L116.5 1254L109.1 1245.6L102.1 1237.2L95.6 1228.8L89.6 1220.4L84.1 1212L79.3 1203.6L75.1 1195.2L71.6 1186.8L68.8 1178.4L66.8 1170L65.5 1161.6L65 1153.2L65.3 1144.8L66.3 1136.4L68.1 1128L70.6 1119.6L73.8 1111.2L77.8 1102.8L82.4 1094.4L87.6 1086L93.4 1077.6L99.8 1069.2L106.6 1060.8L113.9 1052.4L121.6 1044L129.5 1035.6L137.8 1027.2L146.1 1018.8L154.6 1010.4L163.2 1002L171.7 993.6L180.1 985.2L188.4 976.8L196.4 968.4L204.2 960L211.6 951.6L218.5 943.2L225 934.8L231 926.4L236.4 918L241.1 909.6L245.2 901.2L248.7 892.8L251.4 884.4L253.3 876L254.6 867.6L255 859.2L254.7 850.8L253.6 842.4L251.7 834L249.1 825.6L245.8 817.2L241.8 808.8L237.2 800.4L231.9 792L226 783.6L219.6 775.2L212.7 766.8L205.4 758.4L197.7 750L189.7 741.6L181.5 733.2L173.1 724.8L164.6 716.4L156 708L147.5 699.6L139.1 691.2L130.8 682.8L122.8 674.4L115.1 666L107.8 657.6L100.9 649.2L94.4 640.8L88.5 632.4L83.2 624L78.5 615.6L74.4 607.2L71 598.8L68.4 590.4L66.5 582L65.4 573.6L65 565.2L65.4 556.8L66.6 548.4L68.5 540L71.1 531.6L74.5 523.2L78.6 514.8L83.3 506.4L88.7 498L94.6 489.6L101 481.2L108 472.8L115.3 464.4L123 456L131.1 447.6L139.3 439.2L147.7 430.8L156.2 422.4L164.8 414L173.3 405.6L181.7 397.2L189.9 388.8L197.9 380.4L205.6 372L212.9 363.6L219.8 355.2L226.2 346.8L232 338.4"/></svg>
+                                <div class="achievement stop fire1 main done low" style="--i:0">
+                    <button type="button" aria-expanded="false" aria-describedby="stop0"><img class="fire" src="../dashboard/fire-1.svg" alt=""><span>Spark</span></button>
+                    <div class="popup award" id="stop0" role="tooltip"><h3>Spark</h3><p><b>1</b> day streak</p><small>Done</small></div>
+                </div>
+                                <div class="achievement stop fire1 done low" style="--i:1">
+                    <button type="button" aria-expanded="false" aria-describedby="stop1"><span>2</span></button>
+                    <div class="popup award" id="stop1" role="tooltip"><p><b>2</b> day streak</p><small>Done</small></div>
+                </div>
+                                <div class="achievement stop fire1 done low" style="--i:2">
+                    <button type="button" aria-expanded="false" aria-describedby="stop2"><span>3</span></button>
+                    <div class="popup award" id="stop2" role="tooltip"><p><b>3</b> day streak</p><small>Done</small></div>
+                </div>
+                                <div class="achievement stop fire1 done" style="--i:3">
+                    <button type="button" aria-expanded="false" aria-describedby="stop3"><span>4</span></button>
+                    <div class="popup award" id="stop3" role="tooltip"><p><b>4</b> day streak</p><small>Done</small></div>
+                </div>
+                                <div class="achievement stop fire1 done" style="--i:4">
+                    <button type="button" aria-expanded="false" aria-describedby="stop4"><span>5</span></button>
+                    <div class="popup award" id="stop4" role="tooltip"><p><b>5</b> day streak</p><small>Done</small></div>
+                </div>
+                                <div class="achievement stop fire1 done" style="--i:5">
+                    <button type="button" aria-expanded="false" aria-describedby="stop5"><span>6</span></button>
+                    <div class="popup award" id="stop5" role="tooltip"><p><b>6</b> day streak</p><small>Done</small></div>
+                </div>
+                                <div class="achievement stop fire2 main done" style="--i:6">
+                    <button type="button" aria-expanded="false" aria-describedby="stop6"><img class="fire" src="../dashboard/fire-2.svg" alt=""><span>Flame</span></button>
+                    <div class="popup award" id="stop6" role="tooltip"><h3>Flame</h3><p><b>7</b> day streak</p><small>Done</small></div>
+                </div>
+                                <div class="achievement stop fire2 done" style="--i:7">
+                    <button type="button" aria-expanded="false" aria-describedby="stop7"><span>10</span></button>
+                    <div class="popup award" id="stop7" role="tooltip"><p><b>10</b> day streak</p><small>Done</small></div>
+                </div>
+                                <div class="achievement stop fire2 done" style="--i:8">
+                    <button type="button" aria-expanded="false" aria-describedby="stop8"><span>14</span></button>
+                    <div class="popup award" id="stop8" role="tooltip"><p><b>14</b> day streak</p><small>Done</small></div>
+                </div>
+                                <div class="achievement stop fire2 done" style="--i:9">
+                    <button type="button" aria-expanded="false" aria-describedby="stop9"><span>21</span></button>
+                    <div class="popup award" id="stop9" role="tooltip"><p><b>21</b> day streak</p><small>Done</small></div>
+                </div>
+                                <div class="achievement stop fire3 main done" style="--i:10">
+                    <button type="button" aria-expanded="false" aria-describedby="stop10"><img class="fire" src="../dashboard/fire-3.svg" alt=""><span>Blaze</span></button>
+                    <div class="popup award" id="stop10" role="tooltip"><h3>Blaze</h3><p><b>30</b> day streak</p><small>Done</small></div>
+                </div>
+                                <div class="achievement stop fire3 done" style="--i:11">
+                    <button type="button" aria-expanded="false" aria-describedby="stop11"><span>45</span></button>
+                    <div class="popup award" id="stop11" role="tooltip"><p><b>45</b> day streak</p><small>Done</small></div>
+                </div>
+                                <div class="achievement stop fire3 done" style="--i:12">
+                    <button type="button" aria-expanded="false" aria-describedby="stop12"><span>60</span></button>
+                    <div class="popup award" id="stop12" role="tooltip"><p><b>60</b> day streak</p><small>Done</small></div>
+                </div>
+                                <div class="achievement stop fire3 done" style="--i:13">
+                    <button type="button" aria-expanded="false" aria-describedby="stop13"><span>80</span></button>
+                    <div class="popup award" id="stop13" role="tooltip"><p><b>80</b> day streak</p><small>Done</small></div>
+                </div>
+                                <div class="achievement stop fire4 main done last" style="--i:14">
+                    <button type="button" aria-expanded="false" aria-describedby="stop14"><img class="fire" src="../dashboard/fire-4.svg" alt=""><span>Inferno</span></button>
+                    <div class="popup award" id="stop14" role="tooltip"><h3>Inferno</h3><p><b>100</b> day streak</p><small>Done</small></div>
+                </div>
+                                <div class="achievement stop fire4" style="--i:15">
+                    <button type="button" aria-expanded="false" aria-describedby="stop15"><span>150</span></button>
+                    <div class="popup award" id="stop15" role="tooltip"><p><b>150</b> day streak</p><small>10 more days</small></div>
+                </div>
+                                <div class="achievement stop fire4" style="--i:16">
+                    <button type="button" aria-expanded="false" aria-describedby="stop16"><span>200</span></button>
+                    <div class="popup award" id="stop16" role="tooltip"><p><b>200</b> day streak</p><small>60 more days</small></div>
+                </div>
+                                <div class="achievement stop fire5 main" style="--i:17">
+                    <button type="button" aria-expanded="false" aria-describedby="stop17"><img class="fire" src="../dashboard/fire-5.svg" alt=""><span>Nova</span></button>
+                    <div class="popup award" id="stop17" role="tooltip"><h3>Nova</h3><p><b>250</b> day streak</p><small>110 more days</small></div>
+                </div>
+                                <div class="achievement stop fire5" style="--i:18">
+                    <button type="button" aria-expanded="false" aria-describedby="stop18"><span>300</span></button>
+                    <div class="popup award" id="stop18" role="tooltip"><p><b>300</b> day streak</p><small>160 more days</small></div>
+                </div>
+                                <div class="achievement stop fire5" style="--i:19">
+                    <button type="button" aria-expanded="false" aria-describedby="stop19"><span>350</span></button>
+                    <div class="popup award" id="stop19" role="tooltip"><p><b>350</b> day streak</p><small>210 more days</small></div>
+                </div>
+                                <div class="achievement stop fire5" style="--i:20">
+                    <button type="button" aria-expanded="false" aria-describedby="stop20"><span>400</span></button>
+                    <div class="popup award" id="stop20" role="tooltip"><p><b>400</b> day streak</p><small>260 more days</small></div>
+                </div>
+                                <div class="achievement stop fire5" style="--i:21">
+                    <button type="button" aria-expanded="false" aria-describedby="stop21"><span>450</span></button>
+                    <div class="popup award" id="stop21" role="tooltip"><p><b>450</b> day streak</p><small>310 more days</small></div>
+                </div>
+                                <div class="achievement stop fire6 main" style="--i:22">
+                    <button type="button" aria-expanded="false" aria-describedby="stop22"><img class="fire" src="../dashboard/fire-6.svg" alt=""><span>Eternal</span></button>
+                    <div class="popup award" id="stop22" role="tooltip"><h3>Eternal</h3><p><b>500</b> day streak</p><small>360 more days</small></div>
+                </div>
+                                <div class="walker" style="--lift:4px"><span class="avatar "><img src="../dashboard/people/kenji.svg" alt=""></span></div>
+                <i id="here" style="--i:14.8"></i>
+            </div>
+        </section>
+</main>
+<!-- The site's script expects these -->
+<div hidden><button class="menu"></button><input id="search"><div id="toast"></div></div>
+</body>
+</html>

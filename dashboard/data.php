@@ -2,14 +2,23 @@
 // Functions only, so tests can load this file without a database.
 
 const BADGES = ['Bronze' => 7, 'Silver' => 30, 'Gold' => 90];
-// Profile medal => [badge, how many habits must have it]
-const MEDALS = ['Bronze' => ['Bronze', 1], 'Silver' => ['Silver', 2], 'Gold' => ['Gold', 3], 'Diamond' => ['Gold', 5]];
+// Profile medal => what it takes 5 of. Only streaks still running count, and a habit gives each badge once
+const MEDALS = ['Bronze' => 'habit', 'Silver' => 'Bronze badge', 'Gold' => 'Silver badge', 'Diamond' => 'Gold badge'];
+const MEDAL_NEEDS = 5;
+// After the highest medal and fire, their bars keep filling up to here
+const GOLD_MAX = 20;
+const STREAK_MAX = 1000;
+// Fire next to the streak => days in a row it needs. The gaps grow, so every new fire is an event
+// The stops on the fire road. Every fire is one of them
+const FIRE_STOPS = [1, 2, 3, 4, 5, 6, 7, 10, 14, 21, 30, 45, 60, 80, 100, 150, 200, 250, 300, 350, 400, 450, 500];
+const FIRES = ['Spark' => 1, 'Flame' => 7, 'Blaze' => 30, 'Inferno' => 100, 'Nova' => 250, 'Eternal' => 500];
 // Habits can be ticked today and this many days back. Below 7, or Bronze could be earned in one go
 const LATE_DAYS = 3;
 const CATEGORIES = ['Fitness' => 'amber', 'Study' => 'purple', 'Sleep' => 'red', 'Nutrition' => 'blue', 'Mindfulness' => 'pink', 'Productivity' => 'green'];
 const MOODS = [1 => ['😞', 'Awful'], ['😕', 'Bad'], ['😐', 'Okay'], ['🙂', 'Good'], ['😄', 'Great']];
 const GENDERS = ['Female', 'Male', 'Other'];
-const AVATARS = ['default' => 'Simple', 'boy' => 'Man', 'girl' => 'Woman'];
+// Saved name => label. Everyone but Simple has a picture in people/
+const AVATARS = ['default' => 'Simple', 'boy' => 'Leo', 'girl' => 'Mia', 'omar' => 'Omar', 'amara' => 'Amara', 'kenji' => 'Kenji', 'sofia' => 'Sofia', 'walter' => 'Walter', 'rose' => 'Rose', 'bruno' => 'Bruno', 'priya' => 'Priya', 'finn' => 'Finn', 'layla' => 'Layla', 'diego' => 'Diego', 'grace' => 'Grace', 'zoe' => 'Zoe', 'nora' => 'Nora'];
 const PHOTO_SIZE = 256;
 const STARTERS = ['Drink 2 litres of water' => 'Nutrition', 'Read 10 pages' => 'Study', 'Walk for 30 minutes' => 'Fitness', 'In bed by 11 pm' => 'Sleep', 'Meditate for 10 minutes' => 'Mindfulness', 'Plan tomorrow' => 'Productivity'];
 const TIPS = [
@@ -33,8 +42,8 @@ function avatar(array $user, $choice = null, $class = '') {
     $choice ??= $user['Avatar'];
     $picture = match ($choice) {
         'photo' => "<img src=\"photo.php?v={$user['PhotoVersion']}\" alt=\"\">",
-        'boy', 'girl' => "<img src=\"$choice.svg\" alt=\"\">",
-        default => icon('user'),
+        'default' => icon('user'),
+        default => "<img src=\"people/$choice.svg\" alt=\"\">",
     };
     return "<span class=\"avatar $class\">$picture</span>";
 }
@@ -199,20 +208,70 @@ function minutes_per_day(array $activities) {
     return $minutes;
 }
 
-// [medal now, next medal, what is still needed for it]
+// [medal now, next medal, what is still needed for it, how full its bar is from 0 to 1]
 function medal(array $habits) {
     $now = null;
-    foreach (MEDALS as $name => [$badge, $needed]) {
-        $days = BADGES[$badge];
-        $left = $needed - count(array_filter($habits, fn($habit) => $habit['best'] >= $days));
+    $counts = medal_counts($habits);
+    foreach (MEDALS as $name => $unit) {
+        $count = $counts[$name];
+        $left = MEDAL_NEEDS - $count;
         if ($left > 0) {
-            return [$now, $name, "$left more $days-day " . ($left === 1 ? 'streak' : 'streaks')];
+            return [$now, $name, "$left more $unit" . ($left === 1 ? '' : 's') . " for $name", $count / MEDAL_NEEDS];
         }
         $now = $name;
     }
-    return [$now, null, ''];
+    return [$now, null, '', min(1, $count / GOLD_MAX)];
 }
 
+// How many habits or badges count for each medal
+function medal_counts(array $habits) {
+    return array_map(fn($unit) => count(array_filter($habits, fn($habit) => $habit['streak'] >= (BADGES[strtok($unit, ' ')] ?? 1))), MEDALS);
+}
+
+// Where someone is on a road: -1 before the first stop, 0 on it, 1.5 halfway from the second to the third
+function road_place($value, array $stops) {
+    foreach ($stops as $i => $stop) {
+        if ($value < $stop) {
+            $last = $stops[$i - 1] ?? 0;
+            return $i - 1 + ($value - $last) / ($stop - $last);
+        }
+    }
+    return count($stops) - 1;
+}
+
+// The medal road has MEDAL_NEEDS stops for each medal
+function medal_place(array $habits) {
+    $place = -1;
+    foreach (medal_counts($habits) as $count) {
+        $place += min($count, MEDAL_NEEDS);
+        if ($count < MEDAL_NEEDS) break;
+    }
+    return $place;
+}
+
+// [level from 0 to 6, name of the fire, name of the next one, days to go, how full its bar is from 0 to 1]
+function fire($streak) {
+    $level = count(array_filter(FIRES, fn($days) => $streak >= $days));
+    $names = array_keys(FIRES);
+    $next = $names[$level] ?? null;
+    return [$level, $names[$level - 1] ?? null, $next, $next ? FIRES[$next] - $streak : 0, min(1, $streak / ($next ? FIRES[$next] : STREAK_MAX))];
+}
+
+// [days to go to beat the highest streak, 0 while it is the running one, and how full its bar is from 0 to 1]
+function record($streak, $best) {
+    return $streak >= $best ? [0, 1] : [$best + 1 - $streak, $streak / ($best + 1)];
+}
+
+// "3 months and 4 days", or "1 year and 2 months". Empty below a month
+function long_time($days, $today) {
+    $time = date_diff(date_create(add_days($today, -$days)), date_create($today));
+    $parts = $time->y ? ['year' => $time->y, 'month' => $time->m] : ['month' => $time->m, 'day' => $time->d];
+    if (!reset($parts)) return '';
+    $parts = array_filter($parts);
+    return implode(' and ', array_map(fn($unit, $count) => "$count $unit" . ($count === 1 ? '' : 's'), array_keys($parts), $parts));
+}
+
+// Active badges: the ones whose streak is still running
 function count_badges(array $habits) {
-    return array_sum(array_map(fn($habit) => count(array_filter(BADGES, fn($days) => $habit['best'] >= $days)), $habits));
+    return array_sum(array_map(fn($habit) => count(array_filter(BADGES, fn($days) => $habit['streak'] >= $days)), $habits));
 }
