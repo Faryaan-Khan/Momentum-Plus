@@ -29,7 +29,7 @@ include 'top.php';
                     </div>
                 </div>
                 <div class="achievement <?= $metal ?>">
-                    <button type="button" aria-expanded="false" aria-describedby="achievement"><img class="medal" src="medal-<?= $metal ?>.svg" alt="<?= $medal ?? 'No medal yet' ?>">Achievement</button>
+                    <button type="button" aria-expanded="false" aria-describedby="achievement"><span class="coin"><img src="medal-<?= $metal ?>.svg#hang" alt=""><span><img src="medal-<?= $metal ?>.svg#coin" alt="<?= $medal ?? 'No medal yet' ?>"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><img src="medal-<?= $metal ?>.svg#coin" alt=""></span></span>Achievement</button>
                     <div class="popup" id="achievement" role="tooltip">
                         <img class="medal" src="medal-<?= $metal ?>.svg" alt="">
                         <h3><?= $medal ?? 'No medal yet' ?></h3>
