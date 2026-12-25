@@ -410,9 +410,13 @@ dialog select, .fields select { appearance: none; padding-right: 48px; backgroun
     .picks { gap: 18px 40px; }
     .picks > .strip { order: -1; flex: 0 0 100%; max-width: 234px; margin: 0 40px; }
     .strip button { transform: translateX(calc(clamp(-2, var(--away, 9), 2) * 78px)) scale(calc(1.08 - .2 * var(--off))); }
-    /* Keeps the pop-up on the screen, with its arrow under the medal */
+    /* Keeps the pop-up on the screen, with its arrow under the fire or medal */
     .facts .achievement:last-child .popup { left: auto; right: 0; transform: none; }
     .facts .achievement:last-child .popup::before { left: auto; right: calc((100vw - 72px) / 6 - 8px); }
+    .facts .achievement:first-child .popup { left: 0; transform: none; }
+    .facts .achievement:first-child .popup::before { left: calc((100vw - 72px) / 6); }
+    .facts > p, .achievement button { font-size: 14px; }
+    .achievement button { padding: 0; white-space: nowrap; }
     .achievement button img { width: 76px; }
     .card { padding: 24px 20px; }
     .metric { padding: 0; }

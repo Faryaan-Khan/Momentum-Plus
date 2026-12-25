@@ -229,6 +229,11 @@ function fire($streak) {
     return [$level, $names[$level - 1] ?? null, $next, $next ? FIRES[$next] - $streak : 0, min(1, $streak / ($next ? FIRES[$next] : STREAK_MAX))];
 }
 
+// [days to go to beat the highest streak, 0 while it is the running one, and how full its bar is from 0 to 1]
+function record($streak, $best) {
+    return $streak >= $best ? [0, 1] : [$best + 1 - $streak, $streak / ($best + 1)];
+}
+
 // "3 months and 4 days", or "1 year and 2 months". Empty below a month
 function long_time($days, $today) {
     $time = date_diff(date_create(add_days($today, -$days)), date_create($today));

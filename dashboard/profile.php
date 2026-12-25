@@ -1,14 +1,10 @@
 <?php
 include 'start.php';
+include 'awards.php';
 $title = 'Profile';
 $habits = load_habits($userID, $today);
 $age = $user['DOB'] ? date_diff(date_create($user['DOB']), date_create($today))->y : null;
 $streak = $habits ? max(array_column($habits, 'streak')) : 0;
-$badges = count_badges($habits);
-[$medal, $next, $left, $medalBar] = medal($habits);
-$metal = strtolower($medal ?? 'none');
-[$level, $fire, $nextFire, $daysLeft, $fireBar] = fire($streak);
-$long = long_time($streak, $today);
 include 'top.php';
 ?>
         <section class="card wide center">
@@ -17,29 +13,8 @@ include 'top.php';
             <p><?= e($user['Email']) ?></p>
             <div class="facts">
                 <p><b><?= $age ?? '-' ?></b>Age</p>
-                <div class="achievement <?= $level ? "fire$level" : 'none' ?>">
-                    <button type="button" aria-expanded="false" aria-describedby="streak"><img class="fire" src="fire-<?= $level ?>.svg" alt="<?= $fire ?? 'No fire yet' ?>">Streak</button>
-                    <div class="popup" id="streak" role="tooltip">
-                        <img class="fire" src="fire-<?= $level ?>.svg" alt="">
-                        <h3><?= $fire ?? 'No fire yet' ?></h3>
-                        <p><?= $streak ? "<b>$streak</b> " . ($streak === 1 ? 'day' : 'days') . ' in a row' : 'Do a habit today to light it' ?></p>
-                        <?= $long ? "<p>That's $long</p>" : '' ?>
-                        <div class="bar <?= $level ? "fire$level" : 'none' ?>" style="--value:<?= $fireBar ?>"></div>
-                        <small><?= $nextFire ? "$daysLeft more " . ($daysLeft === 1 ? 'day' : 'days') . " for $nextFire" : 'This is the highest fire' ?></small>
-                    </div>
-                </div>
-                <?php // ?coin and ?hang load the picture twice, because one shared picture would restart its sparkles on every frame ?>
-                <div class="achievement <?= $metal ?>">
-                    <button type="button" aria-expanded="false" aria-describedby="achievement"><span class="coin"><img src="medal-<?= $metal ?>.svg?hang#hang" alt=""><span><img src="medal-<?= $metal ?>.svg?coin#coin" alt="<?= $medal ?? 'No medal yet' ?>"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><img src="medal-<?= $metal ?>.svg?coin#coin" alt=""></span></span>Achievement</button>
-                    <div class="popup" id="achievement" role="tooltip">
-                        <img class="medal" src="medal-<?= $metal ?>.svg" alt="">
-                        <h3><?= $medal ?? 'No medal yet' ?></h3>
-                        <?= $medal ? '<p>' . (!$next && $medalBar === 1 ? 'Maxed at ' . GOLD_MAX : 'Earned with ' . MEDAL_NEEDS) . ' ' . MEDALS[$medal] . 's</p>' : '' ?>
-                        <p><b><?= $badges ?></b> active <?= $badges === 1 ? 'badge' : 'badges' ?></p>
-                        <div class="bar <?= $metal ?>" style="--value:<?= $medalBar ?>"></div>
-                        <small><?= $next ? $left : 'This is the highest medal' ?></small>
-                    </div>
-                </div>
+                <?php fire_card('Streak', $streak, $today) ?>
+                <?php medal_card($habits) ?>
             </div>
             <h3 class="pick-title">Choose your picture</h3>
             <div class="picks">

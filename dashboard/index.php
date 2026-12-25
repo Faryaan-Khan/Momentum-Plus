@@ -1,5 +1,6 @@
 <?php
 include 'start.php';
+include 'awards.php';
 $title = 'Dashboard';
 $day = $_GET['day'] ?? $today;
 if (!valid_day($day, $today)) {
@@ -157,7 +158,11 @@ include 'top.php';
                 <?= avatar($user, null, 'large') ?>
                 <h2><?= e($name) ?></h2>
                 <p>Building momentum</p>
-                <div class="facts"><p><b><?= $streak ?></b>Current streak</p><p><b><?= $best ?></b>Best streak</p><p><b><?= $badges ?></b>Active badges</p></div>
+                <div class="facts">
+                <?php fire_card('Current streak', $streak, $today) ?>
+                <?php fire_card('Best streak', $streak, $today, $best) ?>
+                <?php medal_card($habits) ?>
+                </div>
             </section>
             <section class="card">
                 <h2>Recommendations</h2>
