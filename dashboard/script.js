@@ -1,8 +1,8 @@
 const body = document.body;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const list = document.getElementById('habits');
-const dialog = document.getElementById('new-habit');
-const form = dialog.querySelector('form');
+const dialog = document.getElementById('habit-form');
+const toast = document.getElementById('toast');
+const search = document.getElementById('search');
 const menuButton = document.querySelector('.menu');
 const phone = matchMedia('(max-width: 900px)');
 
@@ -36,30 +36,97 @@ addEventListener('click', (event) => {
 });
 addEventListener('keydown', (event) => { if (event.key === 'Escape') closeDropdowns(); });
 
-function updateTarget() {
-    const total = list.children.length;
-    const done = list.querySelectorAll(':checked').length;
-    document.getElementById('ring').style.setProperty('--value', done / total);
-    document.getElementById('percent').textContent = `${Math.round(100 * done / total)}%`;
-    document.getElementById('summary').textContent = `${done} of ${total} habits done`;
-}
-list.addEventListener('change', updateTarget);
+let latest = 0;
+let hideToast;
 
-document.getElementById('search').addEventListener('input', (event) => {
-    const query = event.target.value.trim().toLowerCase();
-    for (const item of list.children) item.hidden = !item.textContent.toLowerCase().includes(query);
+function say(message) {
+    toast.textContent = message;
+    toast.className = 'show';
+    clearTimeout(hideToast);
+    hideToast = setTimeout(() => { toast.className = ''; }, 4000);
+}
+
+function filter() {
+    const query = search.value.trim().toLowerCase();
+    for (const item of document.querySelectorAll('[data-search]')) item.hidden = !item.textContent.toLowerCase().includes(query);
+}
+search.addEventListener('input', filter);
+
+// Saves, then swaps in the page the server now shows, so every number stays correct
+async function save(values) {
+    const turn = ++latest;
+    let saved = false;
+    try {
+        const answer = await fetch('save.php', { method: 'POST', headers: { 'X-Momentum': '1' }, body: values instanceof FormData ? values : new URLSearchParams(values) });
+        if (answer.redirected) return location.reload();
+        saved = answer.ok;
+        if (!saved) say(answer.status === 400 ? await answer.text() : 'That did not save. Please try again.');
+        const html = await (await fetch(location.href)).text();
+        if (turn === latest) show(new DOMParser().parseFromString(html, 'text/html'));
+    } catch {
+        say('That did not save. Check your connection and try again.');
+    }
+    return saved;
+}
+
+function show(page) {
+    const focused = document.activeElement;
+    // Someone is still typing: their own save refreshes the page next
+    if (focused.matches('main input:not([type=checkbox])') && focused.value !== focused.defaultValue) return;
+    const rings = [...document.querySelectorAll('.ring')].map((ring) => ring.style.getPropertyValue('--value'));
+    for (const part of document.querySelectorAll('[data-live]')) {
+        const next = page.getElementById(part.id);
+        next.open = part.open;
+        part.replaceWith(next);
+    }
+    // Rings move from the old value to the new one
+    document.querySelectorAll('.ring').forEach((ring, i) => {
+        const value = ring.style.getPropertyValue('--value');
+        ring.style.setProperty('--value', rings[i] ?? 0);
+        ring.getBoundingClientRect();
+        ring.style.setProperty('--value', value);
+    });
+    filter();
+    if (focused.id) document.getElementById(focused.id)?.focus({ preventScroll: true });
+}
+
+addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    if (button.dataset.habit) {
+        const habit = JSON.parse(button.dataset.habit);
+        const form = dialog.querySelector('form');
+        form.reset();
+        form.id.value = habit.id ?? '';
+        form.name.value = habit.name ?? '';
+        if (habit.category) form.category.value = habit.category;
+        document.getElementById('habit-title').textContent = habit.id ? 'Edit Habit' : 'New Habit';
+        dialog.showModal();
+        form.name.focus();
+    } else if (button.dataset.add) {
+        const input = button.parentElement.querySelector('input');
+        input.value = Math.min(Math.max(Number(input.value) + Number(button.dataset.add), 0), input.max);
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+    } else if (button.dataset.save && (!button.dataset.confirm || confirm(button.dataset.confirm))) {
+        save(JSON.parse(button.dataset.save));
+    } else if ('closeDialog' in button.dataset) {
+        dialog.close();
+    }
 });
 
-document.querySelectorAll('[data-open-dialog]').forEach((b) => b.addEventListener('click', () => { form.reset(); dialog.showModal(); }));
-dialog.querySelector('[data-close-dialog]').addEventListener('click', () => dialog.close());
-form.addEventListener('submit', () => {
-    const item = list.firstElementChild.cloneNode(true);
-    const label = item.querySelector('span');
-    item.className = 'habit purple';
-    item.hidden = false;
-    item.querySelector('input').checked = false;
-    label.firstElementChild.textContent = form.category.value;
-    label.lastChild.textContent = form.title.value;
-    list.append(item);
-    updateTarget();
+addEventListener('change', (event) => {
+    const input = event.target;
+    if (!input.dataset.save) return;
+    const value = input.type === 'checkbox' ? (input.checked ? 'done' : '') : input.value;
+    // The typed value is on its way, so the refresh may replace this field
+    input.defaultValue = input.value;
+    save({ ...JSON.parse(input.dataset.save), value });
+});
+
+addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const form = event.target;
+    const values = new FormData(form);
+    form.querySelectorAll('input').forEach((input) => { input.defaultValue = input.value; });
+    if (await save(values)) dialog.close();
 });
