@@ -74,8 +74,8 @@ include 'top.php';
         <section class="card metric">
             <h2 style="background:#7a3fc4"><?= icon('smile') ?>Mood</h2>
             <div class="moods">
-                <?php foreach (MOODS as $level => [$face, $label]): $on = ($entry['Mood'] ?? 0) == $level; ?>
-                <button type="button" id="mood<?= $level ?>" title="<?= $label ?>" aria-label="<?= $label ?>" aria-pressed="<?= $on ? 'true' : 'false' ?>" <?= saves(['action' => 'day', 'field' => 'Mood', 'value' => $on ? '' : $level, 'day' => $day]) ?>><?= $face ?></button>
+                <?php foreach (MOODS as $level => $label): $on = ($entry['Mood'] ?? 0) == $level; ?>
+                <button type="button" id="mood<?= $level ?>" title="<?= $label ?>" aria-label="<?= $label ?>" aria-pressed="<?= $on ? 'true' : 'false' ?>" <?= saves(['action' => 'day', 'field' => 'Mood', 'value' => $on ? '' : $level, 'day' => $day]) ?>><?= icon("mood-$level") ?></button>
                 <?php endforeach ?>
             </div>
         </section>

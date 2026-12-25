@@ -343,11 +343,15 @@ main > .road { height: auto; }
 .metric h2 { grid-column: span 2; display: flex; justify-content: center; gap: 12px; padding: 22px; color: #fff; }
 .moods, .stepper { grid-column: span 2; display: flex; justify-content: center; align-items: center; gap: 8px; min-height: 92px; padding: 14px; }
 .moods button, .stepper button, .week button { border: 0; background: var(--surface); box-shadow: 3px 3px 8px var(--dark), -3px -3px 8px #fff; transition: all .3s ease; }
-.moods button { flex: 0 1 42px; min-width: 0; padding: 0; aspect-ratio: 1; border-radius: 50%; font-size: 21px; line-height: 1; }
+.moods button { flex: 0 1 42px; min-width: 0; padding: 0; aspect-ratio: 1; border-radius: 50%; color: var(--text); }
+.moods .icon { display: block; width: 76%; height: 76%; margin: auto; stroke-width: 2.3; }
+.moods button:hover { color: var(--violet); }
 .stepper button { width: 42px; height: 42px; border-radius: 50%; font-size: 22px; line-height: 1; flex: none; }
 .moods button:hover, .stepper button:hover, .week button:hover { transform: translateY(-2px); }
 .moods button:active, .stepper button:active, .week button:active { transform: scale(.95); box-shadow: var(--pressed); }
-.moods [aria-pressed=true] { box-shadow: var(--pressed); outline: 2px solid var(--deep); }
+.moods [aria-pressed=true] { color: var(--deep); box-shadow: var(--pressed); outline: 2px solid var(--deep); }
+.mood { display: inline-flex; vertical-align: middle; align-items: center; gap: 8px; }
+.mood .icon { padding: 2px; border: 1.8px solid; border-radius: 50%; stroke-width: 2.6; }
 .stepper label { flex: 1; min-width: 0; font-size: 13px; color: var(--muted); }
 .stepper input { display: block; width: 100%; border: 0; border-radius: 8px; background: none; text-align: center; font-size: 22px; font-weight: 600; color: #111; appearance: textfield; transition: box-shadow .3s ease; }
 .stepper input::-webkit-inner-spin-button { appearance: none; }
