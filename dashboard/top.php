@@ -29,7 +29,7 @@ $messages = $weekScore === null
             if (document.cookie.includes(zone)) location.reload();
         }
     </script>
-    <link rel="icon" href="logo.svg">
+    <link rel="icon" href="logo.png">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Poppins:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="style.css">
     <script src="script.js" defer></script>
@@ -58,7 +58,7 @@ $messages = $weekScore === null
 <div id="preloader" aria-hidden="true"><i></i><i></i><i></i></div>
 
 <aside class="sidebar" id="sidebar">
-    <a class="brand" href="./" aria-label="Momentum+"><img src="logo.svg" alt="" width="46" height="46"><span aria-hidden="true">omentum+</span></a>
+    <a class="brand" href="./" aria-label="Momentum+"><img src="logo.png" alt="" width="60" height="60"><span aria-hidden="true">omentum+</span></a>
     <button class="btn" type="button" data-habit="{}">+ New Habit</button>
     <nav aria-label="Main">
         <?php foreach ($pages as $link => [$icon, $label]): ?>
