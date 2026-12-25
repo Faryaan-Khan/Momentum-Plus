@@ -1,0 +1,29 @@
+name: Demo page
+on:
+  push:
+    branches: [main]
+    paths: [demo/**, dashboard/**, .github/workflows/demo.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}demo/
+    steps:
+      - uses: actions/checkout@v4
+      # Only the demo and the styles and pictures it uses, never the PHP pages
+      - run: |
+          mkdir -p site/dashboard
+          cp -r demo site/
+          cp dashboard/*.css dashboard/*.svg dashboard/*.png site/dashboard/
+          echo '<!DOCTYPE html><title>Momentum+</title><meta http-equiv="refresh" content="0; url=demo/">' > site/index.html
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: pages
+        uses: actions/deploy-pages@v5
