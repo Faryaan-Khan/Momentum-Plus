@@ -32,7 +32,7 @@ A habit tracker with a soft, neumorphic interface, built with PHP and MySQL.
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TB
     A[Browser<br>HTML, CSS, JavaScript] -->|form data| B[PHP 8.2 on Apache]
     B -->|JSON reply| A
     B <-->|prepared statements| C[(MySQL)]
