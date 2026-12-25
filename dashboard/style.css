@@ -251,7 +251,7 @@ a.award > .coin { zoom: 1.35; }
 a.award::after { top: 40px !important; }
 a.award p { font-size: 16px; white-space: nowrap; }
 a.award strong { font-size: 42px; line-height: 1.15; }
-a.award .bar { width: calc(100% - 36px); height: 11px; margin: 10px 0 0; padding: 2px; background-color: var(--bg); }
+a.award .bar { width: calc(100% - 36px); height: 11px; margin: 8px 0 14px; padding: 2px; background-color: var(--bg); }
 a.award .bar::before { height: 7px; }
 a.award .bar::after { height: 2px; }
 .award > .emblem { height: 90px; margin: 14px 0 4px; transition: transform .3s ease; }
@@ -264,17 +264,19 @@ a.award .bar::after { height: 2px; }
 @container (max-width: 205px) { .frame > svg > g { scale: .8; } }
 @container (max-width: 175px) { .frame > svg > g { scale: .65; } a.award strong { font-size: 32px; } a.award p { font-size: 14px; } }
 .frame :is(.leaf, .blade) { animation: sway 4s ease-in-out infinite alternate; }
+.frame .bloom { animation: bloom 5s ease-in-out infinite alternate; }
 .frame .blade { animation: gleam 5s ease-in-out infinite; }
 .frame .glint { stroke-dasharray: .1 1.1; stroke-dashoffset: .1; animation: gild 5s ease-in-out infinite; }
 .frame .tick { animation: pop 5s ease-in-out infinite; }
-.frame .lick { animation: lick 1.6s ease-in-out infinite alternate; }
+.frame .lick { transform-box: fill-box; transform-origin: 50% 100%; animation: lick 1.6s ease-in-out infinite alternate; }
 .frame .ember { fill: var(--mid); opacity: 0; animation: ember 4s linear infinite; }
 .frame .star { fill: var(--mid); transform-box: fill-box; transform-origin: center; animation: twinkle 4s ease-in-out infinite; }
 @keyframes sway { from { transform: rotate(-7deg); } to { transform: rotate(9deg); } }
+@keyframes bloom { from { transform: scale(.8) rotate(-12deg); } to { transform: scale(1.1) rotate(12deg); } }
 @keyframes gleam { 12% { filter: brightness(1.25); transform: scale(1.12); } 26% { filter: none; transform: none; } }
 @keyframes gild { 60%, 100% { stroke-dashoffset: -1.1; } }
 @keyframes pop { 0%, 55%, 100% { opacity: 0; transform: scale(.2); } 65%, 90% { opacity: 1; transform: none; } }
-@keyframes lick { from { transform: scale(1.06, .88) skewX(-3deg); } to { transform: scale(.94, 1.12) skewX(4deg); } }
+@keyframes lick { from { transform: scaleY(.86) skewX(-4deg); } 45% { transform: scaleY(1.02) skewX(3deg); } to { transform: scaleY(1.1) skewX(-1deg); } }
 @keyframes ember { 15% { opacity: .9; } 100% { opacity: 0; transform: translate(6px, -170px) scale(.3); } }
 @keyframes twinkle { 0%, 100% { opacity: 0; transform: scale(.2); } 50% { opacity: 1; transform: rotate(20deg); } }
 .award strong { font-size: 58px; line-height: 1.3; color: #000; }
