@@ -28,8 +28,14 @@ include 'top.php';
             <div class="map">
                 <div class="fog" style="--i:<?= min(count($stops) + 2, $place + 2) ?>"></div>
                 <div class="embers" aria-hidden="true"><?= str_repeat('<i></i>', 16) ?></div>
-                <svg width="320" height="<?= $height ?>" aria-hidden="true"><path d="<?= $line ?>"/></svg>
-                <svg class="walked" width="320" height="<?= $height ?>" aria-hidden="true"><path d="<?= $line ?>"/></svg>
+                <svg width="320" height="<?= $height ?>" aria-hidden="true">
+                    <linearGradient id="colours" gradientUnits="userSpaceOnUse" x2="0" y1="<?= $height ?>" y2="0">
+                        <?php foreach ($stops as $i => $stop): ?><stop class="achievement <?= $stop['class'] ?>" offset="<?= round((BOTTOM + $i * STEP) / $height, 4) ?>"/><?php endforeach ?>
+
+                    </linearGradient>
+                    <path stroke="url(#colours)" d="<?= $line ?>"/>
+                </svg>
+                <svg class="walked" width="320" height="<?= $height ?>" aria-hidden="true"><path stroke="url(#colours)" d="<?= $line ?>"/></svg>
                 <?php foreach ($stops as $i => $stop): ?>
                 <div class="achievement stop <?= $stop['class'] . ($stop['name'] ? ' main' : '') . ($i <= $place ? ' done' : '') . ($i === $last ? ' last' : '') . ($i < 3 ? ' low' : '') ?>" style="--i:<?= $i ?>">
                     <button type="button" aria-expanded="false" aria-describedby="stop<?= $i ?>"><?= $stop['picture'] ?><span><?= $stop['name'] ?? $stop['label'] ?></span></button>

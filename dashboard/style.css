@@ -238,9 +238,10 @@ main > .road { height: auto; }
 .fires .map { background-color: #2a1a4e; background-image: url(road-fires.svg); }
 .medals .map { background-color: #35466a; background-image: url(road-medals.svg); }
 @keyframes walk { from { --at: var(--from); } }
-.map > svg { position: absolute; left: 50%; top: 0; margin-left: -160px; fill: none; stroke: rgba(255, 255, 255, .28); stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; }
-.map > .walked { stroke: #ffa14a; clip-path: inset(calc(var(--height) - 130px - var(--at) * 84px) 0 0 0); }
-.medals .map > .walked { stroke: #f0cd7c; }
+.map > svg { position: absolute; left: 50%; top: 0; margin-left: -160px; fill: none; stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; }
+.map > svg:not(.walked) { opacity: .4; }
+.map stop { stop-color: color-mix(in srgb, var(--light) 45%, var(--mid)); }
+.map > .walked { clip-path: inset(calc(var(--height) - 130px - var(--at) * 84px) 0 0 0); }
 /* What is still to come lies in the mist */
 .fog { position: absolute; inset: 0 0 auto; height: max(0px, var(--y)); background: linear-gradient(rgba(24, 16, 52, .5) calc(100% - 200px), transparent); }
 .stop { position: absolute; left: calc(50% + var(--x)); top: var(--y); }
