@@ -17,8 +17,8 @@ $best = $habits ? max(array_column($habits, 'best')) : 0;
 $badges = count_badges($habits);
 $logged = array_sum(array_map(fn($habit) => count(array_keys($habit['log'], 'done')), $habits));
 $stats = [
-    ['Active habits', count($habits), 'blue', 'active.svg'],
-    ['Habits logged', $logged, 'amber', 'logged.svg'],
+    ['Active habits', count($habits), 'blue', 'active.svg', 'vine'],
+    ['Habits logged', $logged, 'amber', 'logged.svg', 'gilt'],
 ];
 
 $recent = last_days($today, 13);
@@ -102,8 +102,8 @@ include 'top.php';
 
         <?php if (!$habits) include 'starters.php' ?>
 
-        <?php foreach ($stats as [$label, $value, $color, $picture]): ?>
-        <section class="card award <?= $color ?>"><img class="emblem" src="<?= $picture ?>" alt=""><strong data-count><?= $value ?></strong><p><?= $label ?></p></section>
+        <?php foreach ($stats as [$label, $value, $color, $picture, $frame]): ?>
+        <section class="card award <?= $color ?>"><?php readfile("frame-$frame.svg") ?><img class="emblem" src="<?= $picture ?>" alt=""><strong data-count><?= $value ?></strong><p><?= $label ?></p></section>
         <?php endforeach ?>
         <?php fire_box($streak) ?>
         <?php medal_box($habits) ?>
