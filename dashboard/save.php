@@ -1,8 +1,10 @@
 <?php
 include 'start.php';
 
-function refuse($message) {
+// $field is the box that turns red
+function refuse($message, $field = '') {
     http_response_code(400);
+    header("X-Field: $field");
     exit($message);
 }
 
@@ -14,10 +16,10 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !isset($_SERVER['HTTP_X_MOMENTUM'])
 // The same check as login, so guessing here locks the account too
 function check_password($user) {
     if (tooManyFailedLogins($user['Email'])) {
-        refuse('Too many wrong passwords. Try again in 15 minutes.');
+        refuse('Too many wrong passwords. Try again in 15 minutes.', 'password');
     }
     if (!loginUser($user['Email'], $_POST['password'] ?? '')) {
-        refuse('Your current password is not right.');
+        refuse('Your current password is not right.', 'password');
     }
 }
 
@@ -80,7 +82,7 @@ switch ($_POST['action'] ?? '') {
         $gender = $_POST['gender'] ?? '';
         $born = $_POST['dob'] ?? '';
         if ($name === '' || mb_strlen($name) > 50 || mb_strlen($last) > 50) {
-            refuse('Add your first name. Names can have up to 50 letters.');
+            refuse('Add your first name. Names can have up to 50 letters.', 'name');
         }
         if (($gender !== '' && !in_array($gender, GENDERS, true)) || ($born !== '' && !valid_day($born, $today, add_days($today, -150 * 365)))) {
             refuse('That date of birth or gender does not look right.');
@@ -91,11 +93,11 @@ switch ($_POST['action'] ?? '') {
     case 'email':
         $email = trim($_POST['email'] ?? '');
         if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 100) {
-            refuse('Please enter a valid email.');
+            refuse('Please enter a valid email.', 'email');
         }
         check_password($user);
         if (query('SELECT 1 FROM Users WHERE Email = ? AND UserID <> ?', $email, $userID)->num_rows) {
-            refuse('Another account already uses that email.');
+            refuse('Another account already uses that email.', 'email');
         }
         query('UPDATE Users SET Email = ? WHERE UserID = ?', $email, $userID);
         break;
@@ -103,10 +105,10 @@ switch ($_POST['action'] ?? '') {
     case 'password':
         $new = $_POST['new'] ?? '';
         if (strlen($new) < 6 || str_contains($new, ' ')) {
-            refuse('Use at least 6 characters and no spaces.');
+            refuse('Use at least 6 characters and no spaces.', 'new');
         }
         if ($new !== ($_POST['repeat'] ?? '')) {
-            refuse('The new passwords do not match.');
+            refuse('The new passwords do not match.', 'repeat');
         }
         if ($user['HasPassword']) {
             check_password($user);

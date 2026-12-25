@@ -2,10 +2,12 @@
 // Functions only, so tests can load this file without a database.
 
 const BADGES = ['Bronze' => 7, 'Silver' => 30, 'Gold' => 90];
+// Badges needed for each medal colour. Every habit can earn three
+const MEDALS = ['Bronze' => 1, 'Silver' => 4, 'Gold' => 8, 'Diamond' => 15];
 const CATEGORIES = ['Fitness' => 'amber', 'Study' => 'purple', 'Sleep' => 'red', 'Nutrition' => 'blue', 'Mindfulness' => 'pink', 'Productivity' => 'green'];
 const MOODS = [1 => ['😞', 'Awful'], ['😕', 'Bad'], ['😐', 'Okay'], ['🙂', 'Good'], ['😄', 'Great']];
 const GENDERS = ['Female', 'Male', 'Other'];
-const AVATARS = ['default' => 'Simple', 'boy' => 'Boy', 'girl' => 'Girl'];
+const AVATARS = ['default' => 'Simple', 'boy' => 'Man', 'girl' => 'Woman'];
 const PHOTO_SIZE = 256;
 const STARTERS = ['Drink 2 litres of water' => 'Nutrition', 'Read 10 pages' => 'Study', 'Walk for 30 minutes' => 'Fitness', 'In bed by 11 pm' => 'Sleep', 'Meditate for 10 minutes' => 'Mindfulness', 'Plan tomorrow' => 'Productivity'];
 const TIPS = [
@@ -29,7 +31,7 @@ function avatar(array $user, $choice = null, $class = '') {
     $choice ??= $user['Avatar'];
     $picture = match ($choice) {
         'photo' => "<img src=\"photo.php?v={$user['PhotoVersion']}\" alt=\"\">",
-        'boy', 'girl' => "<svg viewBox=\"0 0 64 64\" aria-hidden=\"true\"><use href=\"#face-$choice\"/></svg>",
+        'boy', 'girl' => "<img src=\"$choice.svg\" alt=\"\">",
         default => icon('user'),
     };
     return "<span class=\"avatar $class\">$picture</span>";
@@ -193,6 +195,18 @@ function minutes_per_day(array $activities) {
         $minutes[$activity['Day']] = ($minutes[$activity['Day']] ?? 0) + $activity['Minutes'];
     }
     return $minutes;
+}
+
+// [medal now, next medal, badges still needed for it]
+function medal($badges) {
+    $now = null;
+    foreach (MEDALS as $name => $needed) {
+        if ($badges < $needed) {
+            return [$now, $name, $needed - $badges];
+        }
+        $now = $name;
+    }
+    return [$now, null, 0];
 }
 
 function count_badges(array $habits) {

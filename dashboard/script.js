@@ -53,14 +53,16 @@ function filter() {
 search.addEventListener('input', filter);
 
 // Saves, then swaps in the page the server now shows, so every number stays correct
-async function save(values) {
+async function save(values, form) {
     const turn = ++latest;
     let saved = false;
     try {
         const answer = await fetch('save.php', { method: 'POST', headers: { 'X-Momentum': '1' }, body: values instanceof FormData ? values : new URLSearchParams(values) });
         if (answer.redirected) return location.reload();
         saved = answer.ok;
-        if (!saved) say(answer.status === 400 ? await answer.text() : 'That did not save. Please try again.');
+        const field = form?.elements[answer.headers.get('X-Field')];
+        if (field) mark(field, await answer.text());
+        else if (!saved) say(answer.status === 400 ? await answer.text() : 'That did not save. Please try again.');
         // A refused form keeps what was typed
         if (!saved && values instanceof FormData) return false;
         const html = await (await fetch(location.href)).text();
@@ -146,12 +148,53 @@ async function savePhoto(input) {
     if (await save(values)) say('Your picture is saved.', true);
 }
 
+// Profile boxes turn green or red like the login page
+function mark(input, problem) {
+    const label = input.closest('label');
+    label.classList.toggle('bad', Boolean(problem));
+    // Only the server knows if the current password is right, so it never turns green
+    label.classList.toggle('good', !problem && input.value !== '' && input.name !== 'password');
+    input.setAttribute('aria-invalid', Boolean(problem));
+    const text = label.querySelector('.problem') ?? label.appendChild(Object.assign(document.createElement('span'), { className: 'problem' }));
+    text.textContent = problem;
+    return !problem;
+}
+
+function problemWith(input) {
+    if (input.validity.valueMissing) return 'This is required';
+    if (input.name === 'new' && (input.value.length < 6 || input.value.includes(' '))) return 'Use at least 6 characters and no spaces';
+    if (input.name === 'repeat' && input.value !== input.form.elements.new.value) return 'The new passwords do not match';
+    if (input.type === 'date' && !input.validity.valid) return 'That date does not look right';
+    return input.validity.valid ? '' : 'Please enter a valid email';
+}
+
+addEventListener('focusout', async (event) => {
+    const input = event.target;
+    if (!input.matches('.even input, .even select')) return;
+    // Tabbing through an empty box is not a mistake yet
+    if (input.value === '' && input.defaultValue === '' && !input.validity.badInput) return;
+    const problem = problemWith(input);
+    if (problem || input.name !== 'email' || input.value === input.dataset.own) return mark(input, problem);
+    const email = input.value;
+    const answer = await fetch('../php/valmail.php', { method: 'POST', body: JSON.stringify({ email }) }).then((r) => r.json()).catch(() => null);
+    if (answer && input.value === email) mark(input, answer.exists ? 'Another account already uses that email' : '');
+});
+addEventListener('input', (event) => {
+    if (!event.target.matches('.even input, .even select')) return;
+    event.target.closest('label').classList.remove('good', 'bad');
+    event.target.removeAttribute('aria-invalid');
+});
+
 addEventListener('submit', async (event) => {
     event.preventDefault();
     const form = event.target;
+    if (form.matches('.even')) {
+        const wrong = [...form.querySelectorAll('input:not([type=hidden]), select')].filter((input) => !mark(input, problemWith(input)));
+        if (wrong.length) return wrong[0].focus();
+    }
     const values = new FormData(form);
     form.querySelectorAll('input').forEach((input) => { input.defaultValue = input.value; });
-    if (!await save(values)) return;
+    if (!await save(values, form)) return;
     dialog.close();
     if (form.dataset.done) say(form.dataset.done, true);
 });
