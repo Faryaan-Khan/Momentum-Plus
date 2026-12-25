@@ -96,8 +96,68 @@ function show(page) {
         ring.style.setProperty('--value', value);
     });
     filter();
+    if (wheel !== null) turn(wheel);
     if (focused.id) document.getElementById(focused.id)?.focus({ preventScroll: true });
 }
+
+// Profile pictures: an endless wheel that shows three people
+let wheel = null;
+let goal = 0;
+let spinning;
+let drag;
+function turn(to) {
+    const people = [...document.querySelectorAll('.strip button')];
+    const size = people.length;
+    if (!size) return;
+    wheel = to ?? Math.max(0, people.findIndex((person) => person.getAttribute('aria-pressed') === 'true'));
+    people.forEach((person, i) => {
+        person.away = ((i - wheel) % size + size * 1.5) % size - size / 2;
+        person.style.setProperty('--away', person.away);
+        person.inert = Math.abs(person.away) > 1.4;
+    });
+}
+// Starts fast and slows down, like a roulette
+function spin(to) {
+    cancelAnimationFrame(spinning);
+    goal = to;
+    if (calm) return turn(to);
+    const from = wheel;
+    const start = performance.now();
+    const time = 500 + 120 * Math.min(Math.abs(to - from), 8);
+    const step = (now) => {
+        const t = Math.min(Math.max(now - start, 0) / time, 1);
+        turn(from + (to - from) * (1 - (1 - t) ** 4));
+        if (t < 1) spinning = requestAnimationFrame(step);
+    };
+    spinning = requestAnimationFrame(step);
+}
+turn();
+goal = wheel;
+addEventListener('pointerdown', (event) => {
+    const strip = event.target.closest('.strip');
+    if (!strip) return;
+    cancelAnimationFrame(spinning);
+    drag = { strip, x: event.clientX, wheel, speed: 0, at: wheel, moved: false };
+});
+addEventListener('pointermove', (event) => {
+    if (!drag) return;
+    const far = event.clientX - drag.x;
+    // A small wobble is still a click. Capturing the pointer keeps a drag from picking someone
+    if (!drag.moved && Math.abs(far) < 6) return;
+    if (!drag.moved) drag.strip.setPointerCapture(event.pointerId);
+    drag.moved = true;
+    drag.strip.classList.add('held');
+    turn(drag.wheel - far / 88);
+    drag.speed = drag.speed * .6 + (wheel - drag.at) * .4;
+    drag.at = wheel;
+});
+for (const end of ['pointerup', 'pointercancel']) addEventListener(end, () => {
+    if (!drag) return;
+    drag.strip.classList.remove('held');
+    // A flick keeps rolling. It always stops with someone in the middle
+    spin(Math.round(wheel + drag.speed * 14));
+    drag = null;
+});
 
 // Rewards: the badges show one habit, or all of them when none is selected
 function pick(button) {
@@ -123,6 +183,8 @@ function pick(button) {
 addEventListener('click', (event) => {
     const button = event.target.closest('button');
     if (!button) return;
+    if (button.dataset.spin) return spin(goal + Number(button.dataset.spin));
+    if (button.away !== undefined) spin(Math.round(wheel + button.away));
     if (button.dataset.best || 'streakAll' in button.dataset) return pick(button);
     if (button.dataset.habit) {
         const habit = JSON.parse(button.dataset.habit);

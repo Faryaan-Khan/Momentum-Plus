@@ -56,6 +56,7 @@ $bar = fn($count, $days) => medal(array_fill(0, $count, ['streak' => $days]))[3]
 same([.8, .25, .95, 1, 1], [$bar(4, 90), $bar(5, 90), $bar(19, 90), $bar(20, 90), $bar(21, 90)], 'the Diamond bar fills up to 20 Gold badges');
 same([.5, .999, 1, 1], [fire(500)[4], fire(999)[4], fire(1000)[4], fire(1001)[4]], 'the Eternal bar fills up to 1000 days');
 same(1, count_badges([['streak' => 7, 'best' => 90], ['streak' => 0, 'best' => 90]]), 'only running streaks give active badges');
+same(['default'], array_keys(array_filter(AVATARS, fn($name) => strlen($name) > 10 || !is_file(__DIR__ . "/../dashboard/people/$name.svg"), ARRAY_FILTER_USE_KEY)), 'every person has a picture and a name the database can hold');
 same('', long_time(27, '2026-12-25'), 'under a month only shows days');
 same('1 month', long_time(30, '2026-12-25'), 'exactly a month');
 same('3 months and 4 days', long_time(95, '2026-12-25'), 'months and days');

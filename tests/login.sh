@@ -45,6 +45,9 @@ expect 'data-streak="1"' "$(page rewards.php)"
 
 # Notifications and profile
 expect 'All done for today' "$(page notifications.php)"
+save 'action=avatar&value=omar'
+expect 'people/omar.svg' "$(page '')"
+expect 'Pick one' "$(save 'action=avatar&value=../omar')"
 photo() { curl -s -b "PHPSESSID=$SESSION" -H 'X-Momentum: 1' -F action=photo -F "photo=@$1" "$BASE/dashboard/save.php"; }
 save 'action=profile&name=Ada&last=Bee&gender=Female&dob=2000-02-29'
 expect 'value="2000-02-29"' "$(page profile.php)"

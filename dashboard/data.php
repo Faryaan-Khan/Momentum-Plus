@@ -15,7 +15,8 @@ const LATE_DAYS = 3;
 const CATEGORIES = ['Fitness' => 'amber', 'Study' => 'purple', 'Sleep' => 'red', 'Nutrition' => 'blue', 'Mindfulness' => 'pink', 'Productivity' => 'green'];
 const MOODS = [1 => ['😞', 'Awful'], ['😕', 'Bad'], ['😐', 'Okay'], ['🙂', 'Good'], ['😄', 'Great']];
 const GENDERS = ['Female', 'Male', 'Other'];
-const AVATARS = ['default' => 'Simple', 'boy' => 'Man', 'girl' => 'Woman'];
+// Saved name => label. Everyone but Simple has a picture in people/
+const AVATARS = ['default' => 'Simple', 'boy' => 'Leo', 'girl' => 'Mia', 'omar' => 'Omar', 'amara' => 'Amara', 'kenji' => 'Kenji', 'sofia' => 'Sofia', 'walter' => 'Walter', 'rose' => 'Rose', 'bruno' => 'Bruno', 'priya' => 'Priya', 'finn' => 'Finn', 'layla' => 'Layla', 'diego' => 'Diego', 'grace' => 'Grace', 'zoe' => 'Zoe', 'nora' => 'Nora'];
 const PHOTO_SIZE = 256;
 const STARTERS = ['Drink 2 litres of water' => 'Nutrition', 'Read 10 pages' => 'Study', 'Walk for 30 minutes' => 'Fitness', 'In bed by 11 pm' => 'Sleep', 'Meditate for 10 minutes' => 'Mindfulness', 'Plan tomorrow' => 'Productivity'];
 const TIPS = [
@@ -39,8 +40,8 @@ function avatar(array $user, $choice = null, $class = '') {
     $choice ??= $user['Avatar'];
     $picture = match ($choice) {
         'photo' => "<img src=\"photo.php?v={$user['PhotoVersion']}\" alt=\"\">",
-        'boy', 'girl' => "<img src=\"$choice.svg\" alt=\"\">",
-        default => icon('user'),
+        'default' => icon('user'),
+        default => "<img src=\"people/$choice.svg\" alt=\"\">",
     };
     return "<span class=\"avatar $class\">$picture</span>";
 }
