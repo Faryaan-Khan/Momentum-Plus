@@ -79,12 +79,12 @@ include 'top.php';
                 <?php endforeach ?>
             </div>
         </section>
-        <?php foreach ([['Sleep', 'moon', '#3444d5', 'SleepHours', 'hours', 24, 0.5], ['Water', 'drop', '#0077b5', 'WaterLitres', 'litres', 10, 0.25], ['Steps', 'shoe', '#a90d1d', 'Steps', 'steps', 100000, 500]] as [$label, $icon, $color, $field, $unit, $max, $step]): ?>
+        <?php foreach ([['Sleep', 'moon', '#3444d5', 'SleepHours', 'hours', 0.5], ['Water', 'drop', '#0077b5', 'WaterLitres', 'litres', 0.25], ['Steps', 'shoe', '#a90d1d', 'Steps', 'steps', 500]] as [$label, $icon, $color, $field, $unit, $step]): [$max, $decimals] = DAY_LIMITS[$field]; ?>
         <section class="card metric">
             <h2 style="background:<?= $color ?>"><?= icon($icon) . $label ?></h2>
             <div class="stepper">
                 <button type="button" id="<?= $field ?>-less" aria-label="Less <?= strtolower($label) ?>" data-add="-<?= $step ?>">&minus;</button>
-                <label><input type="number" id="<?= $field ?>" min="0" max="<?= $max ?>" step="any" placeholder="0" value="<?= isset($entry[$field]) ? (float) $entry[$field] : '' ?>" <?= saves(['action' => 'day', 'field' => $field, 'day' => $day]) ?>><?= $unit ?></label>
+                <label><input id="<?= $field ?>" inputmode="<?= $decimals ? 'decimal' : 'numeric' ?>" autocomplete="off" data-max="<?= $max ?>" data-decimals="<?= $decimals ?>" placeholder="0" value="<?= isset($entry[$field]) ? (float) $entry[$field] : '' ?>" <?= saves(['action' => 'day', 'field' => $field, 'day' => $day]) ?>><?= $unit ?></label>
                 <button type="button" id="<?= $field ?>-more" aria-label="More <?= strtolower($label) ?>" data-add="<?= $step ?>">+</button>
             </div>
         </section>

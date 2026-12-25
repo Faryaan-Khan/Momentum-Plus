@@ -37,7 +37,15 @@ expect 'earlier day' "$(save 'action=log&id=1&value=done&day=2999-01-01')"
 save 'action=day&field=Mood&value=5'
 save 'action=day&field=SleepHours&value=7.5'
 expect '7.5 h' "$(page log.php)"
-expect 'does not look right' "$(save 'action=day&field=SleepHours&value=25')"
+expect '0 to 24 hours' "$(save 'action=day&field=SleepHours&value=25')"
+expect '0 to 24 hours' "$(save 'action=day&field=SleepHours&value=7.55')"
+expect '0 to 10 litres' "$(save 'action=day&field=WaterLitres&value=-1')"
+expect '0 to 100,000 steps' "$(save 'action=day&field=Steps&value=abc')"
+expect '0 to 100,000 steps' "$(save 'action=day&field=Steps&value=12.5')"
+expect '0 to 100,000 steps' "$(save 'action=day&field=Steps&value=1e3')"
+expect '0 to 100,000 steps' "$(save 'action=day&field=Steps&value[]=5')"
+expect 'five moods' "$(save 'action=day&field=Mood&value=0')"
+expect '7.5 h' "$(page log.php)"
 save 'action=activity&name=Yoga&minutes=45'
 expect 'Yoga' "$(page fitness.php)"
 expect '1 of 7 days' "$(page rewards.php)"

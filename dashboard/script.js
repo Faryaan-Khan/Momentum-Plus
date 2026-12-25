@@ -213,7 +213,10 @@ addEventListener('click', (event) => {
         form.name.focus();
     } else if (button.dataset.add) {
         const input = button.parentElement.querySelector('input');
-        input.value = Math.min(Math.max(Number(input.value) + Number(button.dataset.add), 0), input.max);
+        // Less than nothing logged is still nothing logged
+        if (input.value === '' && button.dataset.add < 0) return;
+        const sum = Number(input.value.replace(',', '.')) + Number(button.dataset.add);
+        input.value = Number(Math.min(Math.max(sum, 0), input.dataset.max).toFixed(input.dataset.decimals));
         input.dispatchEvent(new Event('change', { bubbles: true }));
     } else if (button.dataset.save && (!button.dataset.confirm || confirm(button.dataset.confirm))) {
         save(JSON.parse(button.dataset.save));
@@ -222,8 +225,23 @@ addEventListener('click', (event) => {
     }
 });
 
+// Sleep, water and steps: a key or paste that would not leave a number is undone
+addEventListener('beforeinput', ({ target }) => { if (target.dataset.max) target.before = target.value; });
+addEventListener('input', ({ target }) => {
+    const decimals = Number(target.dataset.decimals);
+    if (target.dataset.max && !(decimals ? new RegExp(`^\\d{0,2}([.,]\\d{0,${decimals}})?$`) : /^\d{0,6}$/).test(target.value)) target.value = target.before;
+});
+
 addEventListener('change', (event) => {
     const input = event.target;
+    if (input.dataset.max && input.value !== '') {
+        const number = Number(input.value.replace(',', '.'));
+        if (!(number <= input.dataset.max)) {
+            input.value = input.defaultValue;
+            return say(`Enter 0 to ${Number(input.dataset.max).toLocaleString('en')} ${input.parentElement.textContent.trim()}.`);
+        }
+        input.value = number;
+    }
     if (input.dataset.photo) return savePhoto(input);
     if (!input.dataset.save) return;
     const value = input.type === 'checkbox' ? (input.checked ? 'done' : '') : input.value;

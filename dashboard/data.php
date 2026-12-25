@@ -16,6 +16,8 @@ const FIRES = ['Spark' => 1, 'Flame' => 7, 'Blaze' => 30, 'Inferno' => 100, 'Nov
 const LATE_DAYS = 3;
 const CATEGORIES = ['Fitness' => 'amber', 'Study' => 'purple', 'Sleep' => 'red', 'Nutrition' => 'blue', 'Mindfulness' => 'pink', 'Productivity' => 'green'];
 const MOODS = [1 => 'Awful', 'Bad', 'Okay', 'Good', 'Great'];
+// The most a day can hold, and how many decimals the database keeps
+const DAY_LIMITS = ['SleepHours' => [24, 1, 'hours of sleep'], 'WaterLitres' => [10, 2, 'litres of water'], 'Steps' => [100000, 0, 'steps']];
 const GENDERS = ['Female', 'Male', 'Other'];
 // Saved name => label. Everyone but Simple has a picture in people/
 const AVATARS = ['default' => 'Simple', 'boy' => 'Leo', 'girl' => 'Mia', 'omar' => 'Omar', 'amara' => 'Amara', 'kenji' => 'Kenji', 'sofia' => 'Sofia', 'walter' => 'Walter', 'rose' => 'Rose', 'bruno' => 'Bruno', 'priya' => 'Priya', 'finn' => 'Finn', 'layla' => 'Layla', 'diego' => 'Diego', 'grace' => 'Grace', 'zoe' => 'Zoe', 'nora' => 'Nora'];
@@ -65,6 +67,19 @@ function add_days($day, $days) {
 function valid_day($day, $today, $from = '2000-01-01') {
     $date = DateTime::createFromFormat('!Y-m-d', (string) $day);
     return $date && $date->format('Y-m-d') === $day && $day >= $from && $day <= $today;
+}
+
+// Says what is wrong with a mood, sleep, water or steps value; an empty one clears it
+function day_problem($field, $value) {
+    if ($field === 'Mood') {
+        return $value === '' || (is_string($value) && preg_match('/^[1-5]$/D', $value)) ? '' : 'Pick one of the five moods.';
+    }
+    if (!isset(DAY_LIMITS[$field])) {
+        return 'That did not save. Please try again.';
+    }
+    [$max, $decimals, $unit] = DAY_LIMITS[$field];
+    $number = $decimals ? "/^\d+(\.\d{1,$decimals})?$/D" : '/^\d+$/D';
+    return $value === '' || (is_string($value) && preg_match($number, $value) && $value <= $max) ? '' : 'Enter 0 to ' . number_format($max) . " $unit.";
 }
 
 function day_name($day, $today) {
