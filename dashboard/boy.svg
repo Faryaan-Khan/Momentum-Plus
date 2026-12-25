@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8f7bff"/><stop offset="1" stop-color="#4906a0"/></linearGradient>
+    <linearGradient id="skin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6c7a1"/><stop offset="1" stop-color="#e2a077"/></linearGradient>
+    <linearGradient id="hair" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a3445"/><stop offset="1" stop-color="#1d1424"/></linearGradient>
+    <linearGradient id="top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c2450"/><stop offset="1" stop-color="#17112f"/></linearGradient>
+  </defs>
+  <path fill="url(#bg)" d="M0 0h200v200H0z"/>
+  <circle cx="100" cy="96" r="74" fill="#fff" opacity=".1"/>
+  <!-- Jacket, shirt and neck -->
+  <path fill="url(#top)" d="M18 206c2-34 24-48 58-55h48c34 7 56 21 58 55z"/>
+  <path fill="#f4f1fb" d="M76 150c6 18 42 18 48 0l8 4c-4 30-60 30-64 0z"/>
+  <path fill="#d18f68" d="M82 122h36v30c-6 13-30 13-36 0z"/>
+  <path fill="#3b3168" d="m72 150-12 7 26 45h10zM128 150l12 7-26 45h-10z"/>
+  <!-- Ears and face -->
+  <path fill="#dd9b73" d="M60 88c-9-3-12 5-9 14 2 8 7 12 13 10zM140 88c9-3 12 5 9 14-2 8-7 12-13 10z"/>
+  <path fill="url(#skin)" d="M61 70c0-24 16-34 39-34s39 10 39 34v28c0 20-9 32-21 40-11 7-25 7-36 0-12-8-21-20-21-40z"/>
+  <!-- Short beard -->
+  <path fill="#2b1d2b" opacity=".9" d="M61 92c4 11 8 17 16 19 7-5 15-6 23-3 8-3 16-2 23 3 8-2 12-8 16-19v6c0 20-9 32-21 40-11 7-25 7-36 0-12-8-21-20-21-40z"/>
+  <path fill="none" stroke="#f7d3c0" stroke-width="3.500" stroke-linecap="round" d="M89 120c6 5 16 5 22 0"/>
+  <!-- Brows, eyes and nose -->
+  <path fill="none" stroke="#2b1d2b" stroke-width="4.500" stroke-linecap="round" d="M71 78c5-4 12-4 17-1M112 77c5-3 12-3 17 1"/>
+  <ellipse cx="80" cy="89" rx="3.800" ry="4.600" fill="#22172a"/><ellipse cx="120" cy="89" rx="3.800" ry="4.600" fill="#22172a"/>
+  <circle cx="81.500" cy="87.300" r="1.300" fill="#fff"/><circle cx="121.500" cy="87.300" r="1.300" fill="#fff"/>
+  <path fill="none" stroke="#c07f5a" stroke-width="3" stroke-linecap="round" d="M100 90c-2 5-3 8-3 10 2 2 5 2 7 0"/>
+  <!-- Swept hair with faded sides -->
+  <path fill="#2b1d2b" opacity=".85" d="M61 98c-5-18-4-34 1-44l10 3c-6 10-7 24-11 41zM139 98c5-18 4-34-1-44l-10 3c6 10 7 24 11 41z"/>
+  <path fill="url(#hair)" d="M61 66c-8-20 2-40 24-43 22-10 54-5 60 16 3 10 0 20-4 28-3-8-8-13-15-16-18 6-40 4-52-1-7 3-11 8-13 16z"/>
+  <path fill="none" stroke="#7c5f77" stroke-width="2.500" stroke-linecap="round" opacity=".7" d="M78 42c12-10 32-13 48-6M90 47c12-5 26-6 38-1"/>
+</svg>

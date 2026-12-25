@@ -95,7 +95,7 @@ header { display: grid; grid-template-columns: 1fr minmax(0, 380px) 1fr; align-i
 .who b, .who small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .who b { font-weight: 600; color: #111; }
 .avatar { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; flex: none; overflow: hidden; background: var(--surface); color: #6c7293; font-size: 26px; box-shadow: var(--raised); }
-.avatar img, .avatar svg:not(.icon) { width: 100%; height: 100%; object-fit: cover; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
 .avatar.large { width: 110px; height: 110px; margin: 0 auto 20px; }
 .avatar.large .icon { width: 52px; height: 52px; }
 

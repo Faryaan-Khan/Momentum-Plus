@@ -40,17 +40,6 @@ $pages = ['./' => ['grid', 'Dashboard'], 'habits.php' => ['list', 'My Habits'], 
     <symbol id="icon-drop" viewBox="0 0 24 24"><path d="M12 2s7 8 7 13a7 7 0 0 1-14 0c0-5 7-13 7-13z"/></symbol>
     <symbol id="icon-shoe" viewBox="0 0 24 24"><path d="M3 7v11h18v-3c0-2-6-2-9-8-3 2-6 2-9 0zM3 14h18"/></symbol>
     <symbol id="icon-user" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/></symbol>
-    <symbol id="face-boy" viewBox="0 0 64 64">
-        <path d="M0 0h64v64H0z" fill="#ffb84d"/><path d="M9 66c0-13 10-19 23-19s23 6 23 19z" fill="#4906a0"/><path d="M27 38h10v9a5 5 0 0 1-10 0z" fill="#e6ab84"/>
-        <circle cx="19.500" cy="29" r="3" fill="#f0bd98"/><circle cx="44.500" cy="29" r="3" fill="#f0bd98"/><path d="M20 24c0-8 5-12 12-12s12 4 12 12v5c0 8-6 14-12 14s-12-6-12-14z" fill="#f7cda9"/>
-        <path d="M18 27c-2-12 5-19 15-19 9 0 15 7 13 19-2-2-3-5-3-8-7 2-14 1-19-2-3 2-4 6-6 10z" fill="#2d2340"/><circle cx="27" cy="29" r="1.600" fill="#2d2340"/><circle cx="37" cy="29" r="1.600" fill="#2d2340"/>
-        <path d="M28 35.500c2 2.500 6 2.500 8 0" fill="none" stroke="#b5654a" stroke-width="1.600" stroke-linecap="round"/>
-    </symbol>
-    <symbol id="face-girl" viewBox="0 0 64 64">
-        <path d="M0 0h64v64H0z" fill="#cdb0ff"/><path d="M15 50c-3-12-2-42 17-42s20 30 17 42c-8 4-26 4-34 0z" fill="#4a2a22"/><path d="M9 66c0-13 10-18 23-18s23 5 23 18z" fill="#bc00ff"/><path d="M27 38h10v9a5 5 0 0 1-10 0z" fill="#e6ab84"/>
-        <path d="M20 25c0-8 5-12 12-12s12 4 12 12v4c0 8-6 14-12 14s-12-6-12-14z" fill="#f7cda9"/><path d="M19 29c-1-11 4-18 13-18s14 7 13 18c-3-3-5-6-6-10-5 4-13 5-17 4-1 2-2 4-3 6z" fill="#4a2a22"/>
-        <circle cx="27" cy="29.500" r="1.600" fill="#2d2340"/><circle cx="37" cy="29.500" r="1.600" fill="#2d2340"/><path d="M28 35.500c2 2.500 6 2.500 8 0" fill="none" stroke="#b5485a" stroke-width="1.600" stroke-linecap="round"/>
-    </symbol>
     <symbol id="icon-logout" viewBox="0 0 24 24"><path d="M9 21H4V3h5M16 17l5-5-5-5M21 12H9"/></symbol>
 </svg>
 
