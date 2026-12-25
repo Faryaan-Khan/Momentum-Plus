@@ -18,9 +18,9 @@ include 'top.php';
             <div class="facts">
                 <p><b><?= $age ?? '-' ?></b>Age</p>
                 <div class="achievement">
-                    <button type="button" aria-describedby="streak"><img class="fire <?= $level ? '' : 'cold' ?>" src="fire-<?= max($level, 1) ?>.svg" alt="<?= $fire ?? 'No fire yet' ?>">Streak</button>
+                    <button type="button" aria-describedby="streak"><img class="fire" src="fire-<?= $level ?>.svg" alt="<?= $fire ?? 'No fire yet' ?>">Streak</button>
                     <div class="popup" id="streak" role="tooltip">
-                        <img class="fire <?= $level ? '' : 'cold' ?>" src="fire-<?= max($level, 1) ?>.svg" alt="">
+                        <img class="fire" src="fire-<?= $level ?>.svg" alt="">
                         <h3><?= $fire ?? 'No fire yet' ?></h3>
                         <p><?= $streak ? "<b>$streak</b> " . ($streak === 1 ? 'day' : 'days') . ' in a row' : 'Do a habit today to light it' ?></p>
                         <?= $long ? "<p>That is $long</p>" : '' ?>

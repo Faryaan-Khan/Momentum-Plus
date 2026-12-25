@@ -152,9 +152,6 @@ main > .card { height: 100%; }
 .achievement { position: relative; }
 .achievement button { border: 0; border-radius: 15px; background: none; }
 .achievement button img { display: block; width: 90px; height: 80px; object-fit: contain; margin: auto; }
-.fire { transform-origin: bottom; animation: flicker 1.8s ease-in-out infinite; }
-.fire.cold { filter: grayscale(1); opacity: .45; animation: none; }
-@keyframes flicker { 30% { transform: scale(1.03, .96) rotate(-1deg); } 65% { transform: scale(.97, 1.05) rotate(1deg); } }
 .popup { position: absolute; z-index: 5; top: 100%; left: 50%; width: 290px; margin-top: 14px; padding: 22px; border-radius: 20px; background: var(--bg); box-shadow: 0 14px 40px rgba(61, 68, 104, .35); opacity: 0; visibility: hidden; transform: translate(-50%, -8px); transition: all .2s ease; }
 /* The arrow, and a bridge so the cursor can reach the pop-up */
 .popup::before { content: ''; position: absolute; top: -7px; left: 50%; width: 16px; height: 16px; margin-left: -8px; background: inherit; transform: rotate(45deg); }
@@ -264,7 +261,7 @@ h2 + .bars { margin-top: 24px; }
 .fire3 { --light: #ff8a70; --mid: #d81f33; --low: #8a0826; --deep: #4a0216; }
 .fire4 { --light: #ff7af0; --mid: #bc00ff; --low: #6a08b8; --deep: #35046e; }
 .fire5 { --light: #a8f3ff; --mid: #2a95ff; --low: #1240b4; --deep: #0a1a66; }
-.fire6 { --light: #fff1a8; --mid: #ffab2a; --low: #e0319a; --deep: #5a10c8; }
+.fire6 { --light: #ffd9f2; --mid: #b44bf0; --low: #5a1ac0; --deep: #1c0c5c; }
 /* The dashboard's badge button is made of the medal above it: brushed metal, or a cut diamond */
 .btn:is(.bronze, .silver, .gold, .diamond) { --dim: color-mix(in srgb, var(--mid) 82%, var(--surface)); --lit: color-mix(in srgb, var(--light) 80%, var(--surface)); isolation: isolate; color: var(--deep); background: url(metal-grain.png) center / 200px, linear-gradient(100deg, color-mix(in srgb, var(--low) 55%, var(--dim)), var(--dim) 20%, var(--lit) 46%, var(--dim) 72%, color-mix(in srgb, var(--low) 35%, var(--dim))); background-blend-mode: soft-light; box-shadow: var(--raised), var(--edge); --edge: inset 1px 1px 1px rgba(255, 255, 255, .55), inset -1px -1px 1px color-mix(in srgb, var(--deep) 45%, transparent); }
 .btn.diamond { text-shadow: 0 0 3px #fff, 0 0 6px #fff, 0 0 10px #fff; background: radial-gradient(closest-side, rgba(236, 245, 251, .72), rgba(236, 245, 251, 0)) center / 92% 130% no-repeat, url(diamond-cut.png) center / 100% 100%; background-blend-mode: normal; }
