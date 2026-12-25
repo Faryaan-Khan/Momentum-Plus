@@ -549,22 +549,6 @@ body {
     transform: translateY(0);
 }
 
-/* Optional: Success checkmark icon next to input */
-.form-group.success .neu-input::after {
-    content: '✓';
-    color: #00c896;
-    position: absolute;
-    right: 15px;
-    top: 50%;
-    transform: translateY(-50%);
-    font-weight: bold;
-    font-size: 14px;
-}
-
-/* Keep the tick beside the eye button, not on it */
-.form-group.success .password-group::after {
-    right: 60px;
-} /* End of Success States */
 
 /* Success Message */
 .success-message {
