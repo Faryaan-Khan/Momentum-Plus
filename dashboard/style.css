@@ -245,10 +245,17 @@ h2 + .bars { margin-top: 24px; }
 .bar.silver, .btn.silver { --light: #d3dae5; --mid: #98a3b5; --low: #5f697b; --deep: #363e4d; }
 .bar.gold, .btn.gold { --light: #ffdf80; --mid: #dba524; --low: #8f6105; --deep: #573800; }
 .btn.diamond { --light: #e4eff7; --mid: #86abc8; --low: #55799a; --deep: #1c3450; }
-/* The dashboard's badge button is liquid metal like the Rewards lines, with its darkest and brightest parts kept off the text */
-.btn:is(.bronze, .silver, .gold, .diamond) { --edge: inset 0 1px 1px rgba(255, 255, 255, .9), inset 0 -2px 3px -1px var(--deep), inset 3px 0 5px -3px var(--deep); color: var(--deep); text-shadow: 0 1px 0 rgba(255, 255, 255, .5); background: radial-gradient(16px 5px at calc(100% - 20px) 24%, #fff, transparent), linear-gradient(rgba(0, 0, 0, .16), rgba(255, 255, 255, .5) 9%, rgba(255, 255, 255, .72) 24%, rgba(255, 255, 255, .2) 36%, rgba(255, 255, 255, .12) 62%, rgba(0, 0, 0, .2) 82%, rgba(255, 255, 255, .4) 95%, rgba(0, 0, 0, .15)), linear-gradient(90deg, var(--low), var(--mid) 18%, color-mix(in srgb, var(--mid), var(--light)) 55%, var(--light) 90%, var(--mid)); box-shadow: var(--raised), var(--edge); }
-.btn:is(.bronze, .silver, .gold, .diamond):hover { box-shadow: var(--lifted), var(--edge); filter: brightness(1.06); }
-.btn:is(.bronze, .silver, .gold, .diamond):active { box-shadow: inset 0 4px 9px var(--deep), inset 0 -1px 2px rgba(255, 255, 255, .7); filter: brightness(.94); }
+/* The dashboard's badge button is made of the medal above it: brushed metal, or a cut diamond. The shine keeps passing while the cursor is on it */
+.btn:is(.bronze, .silver, .gold, .diamond) { --dim: color-mix(in srgb, var(--mid) 82%, var(--surface)); --lit: color-mix(in srgb, var(--light) 80%, var(--surface)); isolation: isolate; color: var(--deep); background: repeating-linear-gradient(100deg, rgba(255, 255, 255, .05) 0 1px, transparent 1px 3px), linear-gradient(100deg, color-mix(in srgb, var(--low) 55%, var(--dim)), var(--dim) 20%, var(--lit) 46%, var(--dim) 72%, color-mix(in srgb, var(--low) 35%, var(--dim))); }
+.btn.diamond { text-shadow: 0 0 5px #fff, 0 0 2px #fff; background: url(diamond-cut.svg) center / 100% 100%; }
+.btn:is(.bronze, .silver, .gold, .diamond)::before { background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, .3) 42%, rgba(255, 255, 255, .8) 50%, rgba(255, 255, 255, .3) 58%, transparent 70%); transition: none; z-index: -1; }
+.btn.diamond::before { background: linear-gradient(105deg, transparent 25%, rgba(255, 170, 215, .45) 38%, rgba(255, 255, 255, .85) 48%, rgba(150, 235, 255, .5) 58%, rgba(190, 170, 255, .35) 66%, transparent 75%); }
+.btn:is(.bronze, .silver, .gold, .diamond):hover { filter: brightness(1.05); }
+@media (prefers-reduced-motion: no-preference) { .btn:is(.bronze, .silver, .gold, .diamond):hover::before { animation: shine 1.8s ease-in-out infinite; } }
+.btn.diamond::after { content: ''; position: absolute; inset: 0; z-index: -1; background: url(sparkle.svg) center / 100% 100%; opacity: 0; transition: opacity .3s ease; pointer-events: none; }
+.btn.diamond:hover::after { opacity: 1; }
+.btn:is(.bronze, .silver, .gold, .diamond):active { box-shadow: inset 3px 3px 9px var(--deep), inset -3px -3px 8px rgba(255, 255, 255, .5); filter: brightness(.95); }
+@keyframes shine { from { left: -100%; } 70%, to { left: 100%; } }
 .bar::before { content: ''; display: block; height: 14px; width: max(100% * var(--value), min(14px, 9999px * var(--value))); border-radius: 7px; background: radial-gradient(5px 3px at calc(100% - 7px) 32%, #fff, transparent), linear-gradient(rgba(0, 0, 0, .28), rgba(255, 255, 255, .35) 14%, rgba(255, 255, 255, .72) 27%, rgba(255, 255, 255, .12) 44%, rgba(0, 0, 0, .24) 63%, rgba(255, 255, 255, .08) 78%, rgba(255, 255, 255, .4) 91%, rgba(0, 0, 0, .22)), linear-gradient(90deg, var(--deep), var(--low) 22%, var(--mid) 60%, var(--light)); box-shadow: 0 2px 3px rgba(40, 46, 66, .4), inset -2px 0 3px -1px var(--deep), inset 2px 0 2px -1px #fff; }
 .bar::after { content: ''; position: absolute; inset: 2px 7px auto; height: 5px; border-radius: 5px; background: linear-gradient(rgba(255, 255, 255, .75), rgba(255, 255, 255, .08)); }
 .badge .bar { width: 100%; }
