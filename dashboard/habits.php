@@ -15,7 +15,7 @@ if (!$habits) include 'starters.php';
             </div>
             <div class="week">
                 <?php foreach ($week as $date): $status = $habit['log'][$date] ?? ''; ?>
-                <button type="button" id="d<?= $id . $date ?>" class="<?= $status ?>" aria-pressed="<?= $status === 'done' ? 'true' : 'false' ?>" aria-label="<?= day_name($date, $today) . ($status === 'skipped' ? ', skipped' : '') ?>" <?= saves(['action' => 'log', 'id' => $id, 'day' => $date, 'value' => $status === 'done' ? '' : 'done']) ?>><?= date('D', strtotime($date)) ?></button>
+                <button type="button" id="d<?= $id . $date ?>" class="<?= $status ?>" aria-pressed="<?= $status === 'done' ? 'true' : 'false' ?>" aria-label="<?= day_name($date, $today) . ($status === 'skipped' ? ', skipped' : '') ?>" <?= saves(['action' => 'log', 'id' => $id, 'day' => $date, 'value' => $status === 'done' ? '' : 'done']) ?> <?= $date < add_days($today, -LATE_DAYS) ? 'disabled title="Too late to change"' : '' ?>><?= date('D', strtotime($date)) ?></button>
                 <?php endforeach ?>
             </div>
             <div class="row">

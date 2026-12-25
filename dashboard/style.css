@@ -216,6 +216,7 @@ h2 + .bars { margin-top: 24px; }
 .manage h2 { overflow-wrap: anywhere; }
 .week { display: flex; gap: 10px; margin: 22px 0 14px; }
 .week button { flex: 1; min-width: 0; padding: 12px 0; border-radius: 12px; font-size: 13px; }
+.week button:disabled, .habit button:disabled, .habit input:disabled { opacity: .5; pointer-events: none; }
 .week .done { background: linear-gradient(135deg, var(--deep), #9d00d4); color: #fff; }
 .week .skipped { box-shadow: var(--pressed); color: var(--muted); text-decoration: line-through; }
 .fields { display: flex; flex-wrap: wrap; align-items: end; gap: 18px; margin: 20px 0; }

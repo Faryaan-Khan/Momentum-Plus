@@ -28,6 +28,11 @@ expect 'aria-label="Yesterday"' "$(page habits.php)"
 expect '0 of 1 habits done' "$(page '')"
 save 'action=log&id=1&value=done'
 expect 'All done' "$(page '')"
+ago() { date -d "-$1 days" +%F; }
+save "action=log&id=1&value=done&day=$(ago 2)"
+expect 'All done' "$(page "?day=$(ago 2)")"
+expect 'last 3 days' "$(save "action=log&id=1&value=done&day=$(ago 5)")"
+expect 'disabled' "$(page "?day=$(ago 5)")"
 expect 'earlier day' "$(save 'action=log&id=1&value=done&day=2999-01-01')"
 save 'action=day&field=Mood&value=5'
 save 'action=day&field=SleepHours&value=7.5'

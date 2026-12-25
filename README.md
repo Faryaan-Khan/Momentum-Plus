@@ -25,7 +25,7 @@ A habit tracker with a soft, neumorphic interface, built with PHP and MySQL.
 | Profile with picture, details, email and password | Ready |
 | Habits: add, edit, delete, tick off or skip | Ready |
 | Mood, sleep, water and steps, saved in one tap | Ready |
-| Filling in days you forgot | Ready |
+| Filling in days you forgot (habits up to 3 days back) | Ready |
 | Fitness log | Ready |
 | Streaks, Bronze, Silver and Gold badges, and tips | Ready |
 
