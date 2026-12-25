@@ -23,7 +23,7 @@ include 'top.php';
                         <img class="fire" src="fire-<?= $level ?>.svg" alt="">
                         <h3><?= $fire ?? 'No fire yet' ?></h3>
                         <p><?= $streak ? "<b>$streak</b> " . ($streak === 1 ? 'day' : 'days') . ' in a row' : 'Do a habit today to light it' ?></p>
-                        <?= $long ? "<p>That is $long</p>" : '' ?>
+                        <?= $long ? "<p>That's $long</p>" : '' ?>
                         <div class="bar <?= $level ? "fire$level" : 'none' ?>" style="--value:<?= $nextFire ? $streak / FIRES[$nextFire] : 1 ?>"></div>
                         <small><?= $nextFire ? "$daysLeft more " . ($daysLeft === 1 ? 'day' : 'days') . " for $nextFire" : 'This is the highest fire' ?></small>
                     </div>

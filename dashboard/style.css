@@ -261,7 +261,7 @@ h2 + .bars { margin-top: 24px; }
 .fire3 { --light: #ff8a70; --mid: #d81f33; --low: #8a0826; --deep: #4a0216; }
 .fire4 { --light: #ff7af0; --mid: #bc00ff; --low: #6a08b8; --deep: #35046e; }
 .fire5 { --light: #a8f3ff; --mid: #2a95ff; --low: #1240b4; --deep: #0a1a66; }
-.fire6 { --light: #ffd9f2; --mid: #b44bf0; --low: #5a1ac0; --deep: #1c0c5c; }
+.fire6 { --light: #ffdf8a; --mid: #e27be6; --low: #6a22d0; --deep: #1c0c5c; }
 /* The dashboard's badge button is made of the medal above it: brushed metal, or a cut diamond */
 .btn:is(.bronze, .silver, .gold, .diamond) { --dim: color-mix(in srgb, var(--mid) 82%, var(--surface)); --lit: color-mix(in srgb, var(--light) 80%, var(--surface)); isolation: isolate; color: var(--deep); background: url(metal-grain.png) center / 200px, linear-gradient(100deg, color-mix(in srgb, var(--low) 55%, var(--dim)), var(--dim) 20%, var(--lit) 46%, var(--dim) 72%, color-mix(in srgb, var(--low) 35%, var(--dim))); background-blend-mode: soft-light; box-shadow: var(--raised), var(--edge); --edge: inset 1px 1px 1px rgba(255, 255, 255, .55), inset -1px -1px 1px color-mix(in srgb, var(--deep) 45%, transparent); }
 .btn.diamond { text-shadow: 0 0 3px #fff, 0 0 6px #fff, 0 0 10px #fff; background: radial-gradient(closest-side, rgba(236, 245, 251, .72), rgba(236, 245, 251, 0)) center / 92% 130% no-repeat, url(diamond-cut.png) center / 100% 100%; background-blend-mode: normal; }
