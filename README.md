@@ -19,5 +19,6 @@ The dashboard is not in the repo yet, so logging in ends on a missing page.
 
 ## Credits
 
+- Momentum+ began as a group project by Hammad Hassan, Fathima Wazna Mohamed Sarafathulla, Faryaan Khan Boodhoo and Maria Saibaa. The v0.0.1 code comes from that project, with web development led by Hammad Hassan: [imhammad/momentum-plus](https://github.com/imhammad/momentum-plus).
 - Login form based on [Colorlib login-forms](https://github.com/puikinsh/login-forms) by Aigars Silkalns.
 - Date picker files from [Neumorphism UI](https://github.com/themesberg/neumorphism-ui-bootstrap) by Themesberg (MIT).

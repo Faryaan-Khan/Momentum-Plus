@@ -14,7 +14,7 @@ jobs:
         env:
           MYSQL_ROOT_PASSWORD: test
         ports: ["3306:3306"]
-        options: --health-cmd "mysqladmin ping -ptest" --health-interval 5s --health-retries 20
+        options: --health-cmd "mysqladmin ping -h 127.0.0.1 -ptest" --health-interval 5s --health-retries 20
     steps:
       - uses: actions/checkout@v4
       - run: mysql -h 127.0.0.1 -u root -ptest < database/schema.sql
