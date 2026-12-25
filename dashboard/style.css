@@ -148,18 +148,36 @@ main > .card { height: 100%; }
 .facts { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 22px; }
 /* The number stands on the same line as the fire and the medal, 80px high like them */
 .facts > p b { display: block; padding-top: 40px; font-size: 42px; font-weight: 500; line-height: 40px; color: #111; }
-/* The fire and the medal open their details on hover, tap or keyboard focus */
+/* The fire and the medal open their details on hover or keyboard focus, and a click keeps them open */
 .achievement { position: relative; }
 .achievement button { position: relative; border: 0; border-radius: 15px; background: none; }
 /* The small fires leave a lot of empty room in their picture, so only the fire and its name react */
 .achievement button:has([src="fire-0.svg"], [src="fire-1.svg"]) { pointer-events: none; }
 .achievement button:has([src="fire-0.svg"], [src="fire-1.svg"])::before { content: ''; position: absolute; inset: 28px 18px 0; pointer-events: auto; }
-.achievement button img { display: block; width: 90px; height: 80px; object-fit: contain; margin: auto; }
+.achievement button img { display: block; width: 90px; height: 80px; object-fit: contain; margin: auto; transition: transform .15s ease, filter .3s ease; }
+.achievement button:active img { transform: scale(.88); }
+.achievement [aria-expanded=true] { color: var(--low); }
+.achievement [aria-expanded=true] img { filter: drop-shadow(0 0 7px var(--mid)); }
+.achievement [aria-expanded=true] + .popup { box-shadow: 0 0 0 2px var(--mid), 0 14px 40px rgba(61, 68, 104, .35); }
+.achievement [aria-expanded=true] + .popup::before { box-shadow: -2px -2px 0 var(--mid); }
+/* Clicked: the fire flares up and throws sparks, the medal spins like a coin in a ring of light */
+.achievement button::after { content: ''; position: absolute; top: 0; left: 50%; width: 80px; height: 80px; margin-left: -40px; opacity: 0; pointer-events: none; }
+[aria-expanded=true] .fire { transform-origin: bottom; animation: flare .7s ease-out; }
+[aria-expanded=true]:has(.fire)::after { background: radial-gradient(circle at 18% 62%, var(--mid) 3px, transparent 4px), radial-gradient(circle at 34% 36%, var(--light) 2.5px, transparent 3.5px), radial-gradient(circle at 52% 14%, var(--mid) 3px, transparent 4px), radial-gradient(circle at 70% 34%, var(--light) 3px, transparent 4px), radial-gradient(circle at 84% 58%, var(--mid) 2.5px, transparent 3.5px); animation: sparks .8s ease-out; }
+[aria-expanded=true] .medal { animation: coin .9s cubic-bezier(.2, .7, .3, 1); }
+[aria-expanded=true]:has(.medal)::after { border-radius: 50%; background: conic-gradient(var(--ring, var(--mid), #fff, var(--mid), var(--light), var(--mid))); mask: radial-gradient(closest-side, transparent 80%, #000 84%); animation: ring .9s ease-out; }
+.achievement.diamond { --ring: #ff9ad6, #ffe9a0, #8fe9ff, #b7a2ff, #ff9ad6; }
+@keyframes flare { 20% { transform: scale(1.2, .78); } 50% { transform: scale(.94, 1.5); } 75% { transform: scale(1.06, .94); } }
+@keyframes sparks { 15% { opacity: 1; transform: scale(.6); } to { opacity: 0; transform: translateY(-34px) scale(1.5); } }
+@keyframes coin { from { transform: perspective(300px) scale(.88); } 50% { transform: perspective(300px) rotateY(200deg) scale(1.18); } to { transform: perspective(300px) rotateY(360deg); } }
+@keyframes ring { 15% { opacity: 1; transform: scale(.7); } to { opacity: 0; transform: scale(1.7); } }
 .popup { position: absolute; z-index: 5; top: 100%; left: 50%; width: 290px; margin-top: 14px; padding: 22px; border-radius: 20px; background: var(--bg); box-shadow: 0 14px 40px rgba(61, 68, 104, .35); opacity: 0; visibility: hidden; transform: translate(-50%, -8px); transition: all .2s ease; }
 /* The arrow, and a bridge so the cursor can reach the pop-up */
 .popup::before { content: ''; position: absolute; top: -7px; left: 50%; width: 16px; height: 16px; margin-left: -8px; background: inherit; transform: rotate(45deg); }
 .popup::after { content: ''; position: absolute; inset: -16px 0 auto; height: 16px; }
-.achievement button:hover + .popup, .popup:hover, .achievement:focus-within .popup { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+.achievement [aria-expanded=true] + .popup, .achievement button:focus-visible + .popup { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+/* Not on touch screens: there a tap opens and closes it */
+@media (hover: hover) { .achievement button:hover + .popup, .popup:hover { opacity: 1; visibility: visible; transform: translate(-50%, 0); } }
 .popup .medal { width: 110px; margin-bottom: 8px; }
 .popup .fire { width: 130px; margin-bottom: 4px; }
 .popup h3 { font-size: 20px; }
@@ -253,12 +271,13 @@ h2 + .bars { margin-top: 24px; }
 .plain li { padding: 16px 0; border-bottom: 1px solid #d5dae2; }
 .plain li:last-child { border: 0; }
 /* Liquid metal in a glass tube, in the colour of the badge it fills up to */
-.bar, .btn.bronze { --light: #eebb90; --mid: #c07a45; --low: #7a4019; --deep: #4c230a; }
+.bar, .btn.bronze, .achievement.bronze { --light: #eebb90; --mid: #c07a45; --low: #7a4019; --deep: #4c230a; }
 .bar { display: block; position: relative; height: 20px; margin: 14px 0 10px; padding: 3px; border-radius: 10px; overflow: hidden; background: linear-gradient(rgba(96, 106, 130, .34), rgba(150, 158, 178, .16) 45%, rgba(255, 255, 255, .5) 88%, rgba(170, 178, 196, .3)); box-shadow: inset 0 2px 4px rgba(50, 58, 84, .38), inset 0 -1px 1px rgba(255, 255, 255, .9), inset 0 0 0 1px rgba(125, 135, 158, .35), 0 1px 1px #fff; }
-.bar.silver, .btn.silver { --light: #d3dae5; --mid: #98a3b5; --low: #5f697b; --deep: #363e4d; }
-.bar.gold, .btn.gold { --light: #ffdf80; --mid: #dba524; --low: #8f6105; --deep: #573800; }
-.bar.diamond, .btn.diamond { --light: #e4eff7; --mid: #86abc8; --low: #55799a; --deep: #1c3450; }
+.bar.silver, .btn.silver, .achievement.silver { --light: #d3dae5; --mid: #98a3b5; --low: #5f697b; --deep: #363e4d; }
+.bar.gold, .btn.gold, .achievement.gold { --light: #ffdf80; --mid: #dba524; --low: #8f6105; --deep: #573800; }
+.bar.diamond, .btn.diamond, .achievement.diamond { --light: #e4eff7; --mid: #86abc8; --low: #55799a; --deep: #1c3450; }
 .bar.none { --light: rgba(255, 255, 255, .7); --mid: rgba(214, 220, 232, .5); --low: rgba(186, 194, 212, .4); --deep: rgba(160, 170, 192, .35); }
+.achievement.none { --light: #dfe4ec; --mid: #aab2c2; --low: #6d768a; }
 .fire1 { --light: #ffd98a; --mid: #f9a02c; --low: #c4600c; --deep: #7a3604; }
 .fire2 { --light: #ffb066; --mid: #f05a18; --low: #a32a08; --deep: #5e1204; }
 .fire3 { --light: #ff8a70; --mid: #d81f33; --low: #8a0826; --deep: #4a0216; }

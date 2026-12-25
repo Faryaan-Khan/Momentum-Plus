@@ -30,11 +30,16 @@ menuState();
 
 // Dropdowns close on an outside click or Escape
 const closeDropdowns = (keep) => document.querySelectorAll('.dropdown[open]').forEach((d) => { if (d !== keep) d.open = false; });
+// The streak and achievement pop-ups stay open after a click, until the next click or Escape
+const closePopups = (keep) => document.querySelectorAll('.achievement [aria-expanded=true]').forEach((b) => { if (b.parentElement !== keep) b.setAttribute('aria-expanded', false); });
 addEventListener('click', (event) => {
     closeDropdowns(event.target.closest('.dropdown'));
+    closePopups(event.target.closest('.achievement'));
+    const opener = event.target.closest('.achievement button');
+    if (opener) opener.setAttribute('aria-expanded', opener.getAttribute('aria-expanded') === 'false');
     if (phone.matches && body.classList.contains('toggled') && !event.target.closest('.sidebar, .menu')) menuButton.click();
 });
-addEventListener('keydown', (event) => { if (event.key === 'Escape') closeDropdowns(); });
+addEventListener('keydown', (event) => { if (event.key === 'Escape') { closeDropdowns(); closePopups(); document.activeElement.closest('.achievement button')?.blur(); } });
 
 let latest = 0;
 let hideToast;

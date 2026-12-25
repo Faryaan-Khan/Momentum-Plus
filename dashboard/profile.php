@@ -17,8 +17,8 @@ include 'top.php';
             <p><?= e($user['Email']) ?></p>
             <div class="facts">
                 <p><b><?= $age ?? '-' ?></b>Age</p>
-                <div class="achievement">
-                    <button type="button" aria-describedby="streak"><img class="fire" src="fire-<?= $level ?>.svg" alt="<?= $fire ?? 'No fire yet' ?>">Streak</button>
+                <div class="achievement <?= $level ? "fire$level" : 'none' ?>">
+                    <button type="button" aria-expanded="false" aria-describedby="streak"><img class="fire" src="fire-<?= $level ?>.svg" alt="<?= $fire ?? 'No fire yet' ?>">Streak</button>
                     <div class="popup" id="streak" role="tooltip">
                         <img class="fire" src="fire-<?= $level ?>.svg" alt="">
                         <h3><?= $fire ?? 'No fire yet' ?></h3>
@@ -28,8 +28,8 @@ include 'top.php';
                         <small><?= $nextFire ? "$daysLeft more " . ($daysLeft === 1 ? 'day' : 'days') . " for $nextFire" : 'This is the highest fire' ?></small>
                     </div>
                 </div>
-                <div class="achievement">
-                    <button type="button" aria-describedby="achievement"><img class="medal" src="medal-<?= $metal ?>.svg" alt="<?= $medal ?? 'No medal yet' ?>">Achievement</button>
+                <div class="achievement <?= $metal ?>">
+                    <button type="button" aria-expanded="false" aria-describedby="achievement"><img class="medal" src="medal-<?= $metal ?>.svg" alt="<?= $medal ?? 'No medal yet' ?>">Achievement</button>
                     <div class="popup" id="achievement" role="tooltip">
                         <img class="medal" src="medal-<?= $metal ?>.svg" alt="">
                         <h3><?= $medal ?? 'No medal yet' ?></h3>
