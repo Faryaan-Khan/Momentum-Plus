@@ -7,8 +7,8 @@ include 'top.php';
 if (!$habits) include 'starters.php';
 ?>
         <?php if ($habits): ?>
-        <div class="notice row picked">
-            <p aria-live="polite">Badges from <b>all your habits</b></p>
+        <div class="row full picked">
+            <p class="notice" aria-live="polite">Badges from <b>all your habits</b></p>
             <button class="btn" type="button" data-streak-all hidden>Show all habits</button>
         </div>
         <?php endif ?>

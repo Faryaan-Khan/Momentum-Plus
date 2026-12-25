@@ -247,9 +247,9 @@ h2 + .bars { margin-top: 24px; }
 .badge:not(.locked) .bar, .badge:not(.locked) .left, .locked .earned { display: none; }
 /* As tall as the line and its text, so nothing jumps when a habit is selected */
 .trio .earned { min-height: 68px; }
-.picked { min-height: 60px; scroll-margin-top: 20px; }
-.picked p { min-width: 0; overflow-wrap: anywhere; }
-.picked .btn { flex: none; width: auto; margin: 0; padding: 8px 20px; border-radius: 12px; font-size: 14px; }
+.picked { align-items: stretch; scroll-margin-top: 20px; }
+.picked p { flex: 1; min-width: 0; padding-block: 16px; overflow-wrap: anywhere; }
+.picked .btn { flex: none; width: auto; margin: 0; padding: 8px 24px; }
 /* Scrolls by itself, so a long list never pushes the badges out of reach */
 .streaks { max-height: 640px; margin: 14px -14px 0; padding: 4px 14px; overflow-y: auto; }
 .plain.streaks li { padding: 6px 0; content-visibility: auto; contain-intrinsic-height: 122px; }
