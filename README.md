@@ -1,24 +1,87 @@
-# Momentum-Plus---Habit-Management-System
-Sign in , Log in Page &amp; Blueprint of Dashboard using Neumorphism styling (ios26 vibe)
+# Momentum+
 
-| Login | Sign up |
+A habit tracker with a soft, neumorphic interface, built with PHP and MySQL.
+
+[![Tests](https://github.com/Faryaan-Khan/Momentum-Plus---Habit-Management-System/actions/workflows/test.yml/badge.svg)](https://github.com/Faryaan-Khan/Momentum-Plus---Habit-Management-System/actions/workflows/test.yml)
+[![Release](https://img.shields.io/github/v/release/Faryaan-Khan/Momentum-Plus---Habit-Management-System?include_prereleases&label=release&color=3d4468)](https://github.com/Faryaan-Khan/Momentum-Plus---Habit-Management-System/releases)
+![PHP 8.2](https://img.shields.io/badge/PHP-8.2-777bb4?logo=php&logoColor=white)
+![MySQL 8](https://img.shields.io/badge/MySQL-8-4479a1?logo=mysql&logoColor=white)
+
+![Momentum+ login and sign-up pages](docs/banner.png)
+
+> **In active development.** Sign-up and login work today. The dashboard is next, so logging in currently ends on a missing page.
+
+## Features
+
+| Feature | Status |
 |---|---|
-| ![Login page](docs/login.png) | ![Sign-up page](docs/sign-up.png) |
+| Sign-up, login and logout | Ready |
+| Setup for hosting on Render | Ready, [not online yet](https://github.com/Faryaan-Khan/Momentum-Plus---Habit-Management-System/issues/5) |
+| Dashboard | [Next](https://github.com/Faryaan-Khan/Momentum-Plus---Habit-Management-System/issues/3) |
+| Habits, daily check-ins and streaks | [Planned](https://github.com/Faryaan-Khan/Momentum-Plus---Habit-Management-System/issues/4) |
+| Mood, sleep, water and fitness logs | [Planned](https://github.com/Faryaan-Khan/Momentum-Plus---Habit-Management-System/issues/4) |
+| Badges and recommendations | [Planned](https://github.com/Faryaan-Khan/Momentum-Plus---Habit-Management-System/issues/4) |
+
+### Account security
+
+- Passwords are stored as hashes, never as plain text.
+- Every query that takes user input is a prepared statement.
+- Five wrong passwords lock an account for 15 minutes.
+- The session ID is renewed at login.
+
+## How it works
+
+```mermaid
+flowchart TB
+    A[Browser<br>HTML, CSS, JavaScript] -->|form data| B[PHP 8.2 on Apache]
+    B -->|JSON reply| A
+    B <-->|prepared statements| C[(MySQL)]
+```
+
+| Folder | Contents |
+|---|---|
+| `html/` | Pages, styles and form checks |
+| `php/` | Sign-up, login and logout |
+| `config/` | Database connection |
+| `database/` | Table definitions |
+| `tests/` | Sign-up and login test |
 
 ## Run it locally
 
-1. Install XAMPP and clone this repo into `C:\xampp\htdocs\momentum-plus`.
-2. Start Apache and MySQL, then import `database/schema.sql` in phpMyAdmin.
-3. Open http://localhost/momentum-plus/html/login.html
+You need [XAMPP](https://www.apachefriends.org/) with PHP 8.2.
 
-The dashboard is not in the repo yet, so logging in ends on a missing page.
+1. Clone the repo into the XAMPP web folder:
 
-## History
+   ```sh
+   git clone https://github.com/Faryaan-Khan/Momentum-Plus---Habit-Management-System.git C:/xampp/htdocs/momentum-plus
+   ```
 
-[v0.0.1](https://github.com/Faryaan-Khan/Momentum-Plus---Habit-Management-System/releases/tag/v0.0.1) is the first prototype.
+2. Start Apache and MySQL in the XAMPP Control Panel.
+3. Import `database/schema.sql` in [phpMyAdmin](http://localhost/phpmyadmin).
+4. Open http://localhost/momentum-plus/
+
+The default settings match XAMPP. To use another database, set `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` and, for an encrypted connection, `DB_SSL_CA`.
+
+## Tests
+
+Every pull request builds the Docker image and tests sign-up, login and the account lock against MySQL 8. To run the same test against an empty database:
+
+```sh
+sh tests/login.sh http://localhost/momentum-plus
+```
+
+## Project history
+
+| Version | What it is |
+|---|---|
+| [v0.0.1](https://github.com/Faryaan-Khan/Momentum-Plus---Habit-Management-System/releases/tag/v0.0.1) | The first prototype, kept for the record |
+| v0.1.0 | Next: the new design with a dashboard |
 
 ## Credits
 
-- Momentum+ began as a group project by Hammad Hassan, Fathima Wazna Mohamed Sarafathulla, Faryaan Khan Boodhoo and Maria Saibaa. The v0.0.1 code comes from that project, with web development led by Hammad Hassan: [imhammad/momentum-plus](https://github.com/imhammad/momentum-plus).
+Momentum+ began as a university group project by Hammad Hassan, Fathima Wazna Mohamed Sarafathulla, Faryaan Khan Boodhoo and Maria Saibaa. The v0.0.1 code comes from that project, with web development led by Hammad Hassan: [imhammad/momentum-plus](https://github.com/imhammad/momentum-plus).
+
+This version is designed and maintained by [Faryaan Khan](https://github.com/Faryaan-Khan).
+
 - Login form based on [Colorlib login-forms](https://github.com/puikinsh/login-forms) by Aigars Silkalns.
-- Date picker files from [Neumorphism UI](https://github.com/themesberg/neumorphism-ui-bootstrap) by Themesberg (MIT).
+- Date picker from [Neumorphism UI](https://github.com/themesberg/neumorphism-ui-bootstrap) by Themesberg (MIT).
