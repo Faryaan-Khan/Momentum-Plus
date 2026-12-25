@@ -145,6 +145,9 @@ main > .card { height: 100%; }
 /* Lists */
 .facts { display: flex; justify-content: space-around; margin-top: 26px; }
 .facts b { display: block; font-size: 24px; font-weight: 500; color: #111; }
+.facts .fire { width: 30px; margin-right: 8px; vertical-align: -5px; transform-origin: bottom; animation: flicker 1.8s ease-in-out infinite; }
+.facts .cold .fire { filter: grayscale(1); opacity: .45; animation: none; }
+@keyframes flicker { 30% { transform: scale(1.04, .95) rotate(-1.5deg); } 65% { transform: scale(.96, 1.07) rotate(1.5deg); } }
 .tip { display: flex; gap: 22px; margin-top: 26px; }
 .tip .icon { color: #8a00b8; }
 .goal { padding: 24px 0; border-bottom: 1px solid #d5dae2; }

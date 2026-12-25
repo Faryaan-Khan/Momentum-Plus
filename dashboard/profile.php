@@ -3,6 +3,7 @@ include 'start.php';
 $title = 'Profile';
 $habits = load_habits($userID, $today);
 $age = $user['DOB'] ? date_diff(date_create($user['DOB']), date_create($today))->y : null;
+$streak = $habits ? max(array_column($habits, 'streak')) : 0;
 include 'top.php';
 ?>
         <section class="card wide center">
@@ -11,7 +12,7 @@ include 'top.php';
             <p><?= e($user['Email']) ?></p>
             <div class="facts">
                 <p><b><?= $age ?? '-' ?></b>Age</p>
-                <p><b><?= $habits ? max(array_column($habits, 'streak')) : 0 ?></b>Day streak</p>
+                <p><b class="<?= $streak ? '' : 'cold' ?>"><img class="fire" src="fire.svg" alt=""><?= $streak ?></b>Day streak</p>
                 <p><b><?= count_badges($habits) ?></b>Badges</p>
             </div>
             <h3 class="pick-title">Choose your picture</h3>
