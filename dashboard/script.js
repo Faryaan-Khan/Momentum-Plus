@@ -50,7 +50,15 @@ addEventListener('click', (event) => {
     setTimeout(() => { location.href = box.href; }, 750);
 });
 addEventListener('pageshow', () => document.querySelector('.go')?.classList.remove('go'));
-document.getElementById('here')?.scrollIntoView({ block: 'center' });
+
+// A road opens where the user is now, also after a reload
+const here = document.getElementById('here');
+if (here) {
+    history.scrollRestoration = 'manual';
+    const show = () => here.scrollIntoView({ block: 'center' });
+    show();
+    addEventListener('load', show);
+}
 
 let latest = 0;
 let hideToast;

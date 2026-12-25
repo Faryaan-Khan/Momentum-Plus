@@ -3,8 +3,6 @@ include 'start.php';
 include 'awards.php';
 $title = 'Medals';
 $habits = load_habits($userID, $today);
-$badges = count_badges($habits);
-[$medal, $nextMedal, $left] = medal($habits);
 
 $counts = medal_counts($habits);
 $place = medal_place($habits);
@@ -26,8 +24,4 @@ foreach (MEDALS as $name => $unit) {
     $before = $name;
 }
 $road = 'medals';
-$picture = '<img src="medal-' . strtolower($medal ?? 'none') . '.svg" alt="">';
-$now = $medal ?? 'No medal yet';
-$text = "$badges active " . ($badges === 1 ? 'badge' : 'badges');
-$goal = $nextMedal ? $left : 'This is the highest medal';
 include 'road.php';

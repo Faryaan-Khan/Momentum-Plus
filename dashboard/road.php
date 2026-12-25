@@ -20,22 +20,16 @@ foreach ($stops as $i => $stop) {
     }
 }
 if ($from == $place) $from = $place - 2;
-// The picture floats above a fire or medal, above a number, or right on the road between two stops
-$lift = $place != floor($place) || $place < 0 ? 4 : ($stops[(int) $place]['name'] ? 54 : 30);
+// The picture floats above a fire or medal, above a dot, or right on the road between two stops
+$lift = $place != floor($place) || $place < 0 ? 4 : ($stops[(int) $place]['name'] ? 54 : 14);
 include 'top.php';
 ?>
-        <section class="card road <?= $road ?>" style="--height:<?= $height ?>px;--last:<?= count($stops) - 1 ?>;--from:<?= $from ?>;--to:<?= round($place, 3) ?>">
-            <div class="road-top">
-                <a class="round" href="./" aria-label="Back to the dashboard">&lsaquo;</a>
-                <?= $picture ?>
-                <p><b><?= $now ?></b><?= $text ?></p>
-                <p class="right"><?= $goal ?></p>
-            </div>
+        <section class="card road <?= $road ?>" style="--height:<?= $height ?>px;--from:<?= $from ?>;--to:<?= round($place, 3) ?>">
             <div class="map">
                 <div class="fog" style="--i:<?= min(count($stops) + 2, $place + 2) ?>"></div>
                 <div class="embers" aria-hidden="true"><?= str_repeat('<i></i>', 16) ?></div>
-                <svg width="320" height="<?= $height ?>" aria-hidden="true"><path class="edge" d="<?= $line ?>"/><path class="stone" d="<?= $line ?>"/><path class="dots" d="<?= $line ?>"/></svg>
-                <svg class="walked" width="320" height="<?= $height ?>" aria-hidden="true"><path class="heat" d="<?= $line ?>"/><path class="shine" d="<?= $line ?>"/></svg>
+                <svg width="320" height="<?= $height ?>" aria-hidden="true"><path d="<?= $line ?>"/></svg>
+                <svg class="walked" width="320" height="<?= $height ?>" aria-hidden="true"><path d="<?= $line ?>"/></svg>
                 <?php foreach ($stops as $i => $stop): ?>
                 <div class="achievement stop <?= $stop['class'] . ($stop['name'] ? ' main' : '') . ($i <= $place ? ' done' : '') . ($i === $last ? ' last' : '') . ($i < 3 ? ' low' : '') ?>" style="--i:<?= $i ?>">
                     <button type="button" aria-expanded="false" aria-describedby="stop<?= $i ?>"><?= $stop['picture'] ?><span><?= $stop['name'] ?? $stop['label'] ?></span></button>

@@ -5,7 +5,6 @@ $title = 'Fires';
 $habits = load_habits($userID, $today);
 $streak = $habits ? max(array_column($habits, 'streak')) : 0;
 $best = $habits ? max(array_column($habits, 'best')) : 0;
-[$level, $fire, $nextFire, $left] = fire($streak);
 
 $place = road_place($streak, FIRE_STOPS);
 $stops = [];
@@ -22,8 +21,4 @@ foreach (FIRE_STOPS as $i => $days) {
     ];
 }
 $road = 'fires';
-$picture = "<img src=\"fire-$level.svg\" alt=\"\">";
-$now = $fire ?? 'No fire yet';
-$text = "$streak day streak";
-$goal = $nextFire ? "$left more " . ($left === 1 ? 'day' : 'days') . " for $nextFire" : 'This is the highest fire';
 include 'road.php';
