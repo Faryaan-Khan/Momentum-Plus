@@ -42,6 +42,15 @@ class NeumorphismLoginForm {
         this.setupNeumorphicEffects();
         // ADD THIS:
         this.initCheckboxSync();
+        this.showGoogleResult();
+    }
+
+    // google.php sends people back here with ?google=... when it could not log them in
+    showGoogleResult() {
+        const result = new URLSearchParams(window.location.search).get('google');
+        if (result === 'off') this.showError('email', 'Google login is not set up yet');
+        if (result === 'failed') this.showError('email', 'Google login failed. Please try again.');
+        if (result === 'link') this.showError('password', 'Enter your password once to connect Google');
     }
     
     bindEvents() {
@@ -524,6 +533,10 @@ clearError(field) {
     }
     
     async handleSocialLogin(provider, button) {
+        if (provider === 'Google') {
+            window.location.href = '../php/google.php';
+            return;
+        }
         console.log(`Initiating ${provider} login...`);
         
         // Add loading state to button

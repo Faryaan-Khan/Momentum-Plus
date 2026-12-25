@@ -550,7 +550,7 @@ body {
 }
 
 /* Optional: Success checkmark icon next to input */
-.form-group.success::after {
+.form-group.success .neu-input::after {
     content: '✓';
     color: #00c896;
     position: absolute;
@@ -559,6 +559,11 @@ body {
     transform: translateY(-50%);
     font-weight: bold;
     font-size: 14px;
+}
+
+/* Keep the tick beside the eye button, not on it */
+.form-group.success .password-group::after {
+    right: 60px;
 } /* End of Success States */
 
 /* Success Message */

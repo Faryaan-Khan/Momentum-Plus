@@ -57,7 +57,7 @@ summary:active .round { transform: scale(.95); box-shadow: var(--pressed); }
 .page { margin-left: var(--side); transition: margin .3s ease; }
 header { display: flex; align-items: center; gap: 22px; padding: 14px 40px; }
 .menu { border: 0; background: none; width: 34px; height: 34px; display: grid; align-content: center; gap: 6px; flex: none; }
-.menu i { height: 3px; border-radius: 3px; background: var(--purple); transition: width .3s ease; width: 100%; }
+.menu i { height: 3px; border-radius: 3px; background: #6a1bc2; transition: width .3s ease; width: 100%; }
 .menu i:nth-child(2) { width: 65%; }
 .menu:hover i, .toggled .menu i { width: 100%; }
 .display { font-size: 40px; letter-spacing: 4px; text-shadow: 4px 4px 1px rgba(0, 0, 0, .1); margin-right: auto; -webkit-text-stroke-width: 1px; }

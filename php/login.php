@@ -25,10 +25,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $userID = loginUser($email, $pwd);
     
     if ($userID) {
-        // A fresh ID stops a session planted before login from being reused
-        session_regenerate_id(true);
-        $_SESSION['userID'] = $userID;
-        $_SESSION['user'] = getUserByID($userID);
+        startUserSession($userID);
+        linkGoogle($userID);
         
         // Return success JSON
         echo json_encode([

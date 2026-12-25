@@ -47,7 +47,7 @@ function registerUser($fname, $lname, $email, $pwd, $dob) {
     $stmt->bind_param("sssss", $fname, $lname, $email, $hashedPwd, $dobFormatted);
 
     if ($stmt->execute()) {
-        return true;
+        return $conn->insert_id;
     } else {
         error_log("SQL Error: " . $stmt->error);
         return false;
@@ -80,6 +80,48 @@ function tooManyFailedLogins($email) {
     $stmt->bind_param("s", $email);
     $stmt->execute();
     return $stmt->get_result()->num_rows > 0;
+}
+
+function startUserSession($userID) {
+    // A fresh ID stops a session planted before login from being reused
+    session_regenerate_id(true);
+    $_SESSION['userID'] = $userID;
+    $_SESSION['user'] = getUserByID($userID);
+}
+
+// Returns the UserID for a Google account, making a new user if needed.
+// Returns false if the email already has a password: sign-up does not check who owns
+// an email, so the password must be entered once before Google can open that account.
+function googleUser($google) {
+    global $conn;
+
+    $user = $conn->execute_query("SELECT UserID FROM Users WHERE GoogleID = ?", [$google['sub']])->fetch_assoc();
+    if ($user) {
+        return $user['UserID'];
+    }
+    if ($conn->execute_query("SELECT 1 FROM Users WHERE Email = ?", [$google['email']])->num_rows > 0) {
+        return false;
+    }
+
+    // Nobody knows this password, so the account only opens through Google
+    $conn->execute_query("INSERT INTO Users (FirstName, LastName, Email, Password, GoogleID) VALUES (?, ?, ?, ?, ?)", [
+        mb_substr($google['given_name'] ?? strtok($google['email'], '@'), 0, 50),
+        mb_substr($google['family_name'] ?? '', 0, 50),
+        $google['email'],
+        hashPassword(bin2hex(random_bytes(32))),
+        $google['sub'],
+    ]);
+    return $conn->insert_id;
+}
+
+// Connects the Google account the user just chose, once their password was right
+function linkGoogle($userID) {
+    global $conn;
+
+    if ($link = $_SESSION['googleLink'] ?? null) {
+        $conn->execute_query("UPDATE Users SET GoogleID = ? WHERE UserID = ? AND Email = ?", [$link['id'], $userID, $link['email']]);
+        unset($_SESSION['googleLink']);
+    }
 }
 
 function getUserByID($userID) {
