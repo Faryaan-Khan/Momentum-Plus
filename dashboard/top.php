@@ -69,9 +69,12 @@ $messages = $weekScore === null
 
 <div class="page">
     <header>
-        <button class="menu" type="button" aria-label="Toggle menu" aria-controls="sidebar"><i></i><i></i><i></i></button>
-        <h1 class="display"><?= $title ?></h1>
+        <div class="side">
+            <button class="menu" type="button" aria-label="Toggle menu" aria-controls="sidebar"><i></i><i></i><i></i></button>
+            <h1 class="display"><?= $title ?></h1>
+        </div>
         <label class="search"><?= icon('search') ?><input type="search" id="search" placeholder="Search this page" aria-label="Search this page"></label>
+        <div class="side">
         <?php foreach ([['Messages', 'mail', $messages], ['Reminders', 'bell', $alerts]] as [$label, $icon, $items]): ?>
         <details class="dropdown" id="<?= $icon ?>-menu" data-live>
             <summary aria-label="<?= $label . ', ' . count($items) ?>"><span class="round"><?= icon($icon) ?></span><?php if ($items): ?><span class="count-badge"><?= count($items) ?></span><?php endif ?></summary>
@@ -88,6 +91,7 @@ $messages = $weekScore === null
             <summary><span class="avatar"><?= e($initial) ?></span><span class="who"><b><?= e($name) ?></b><small>Active User</small></span></summary>
             <div class="menu-panel"><a href="../php/logout.php"><?= icon('logout') ?>Log out</a></div>
         </details>
+        </div>
     </header>
 
     <main id="main" data-live>

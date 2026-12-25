@@ -55,13 +55,16 @@ summary:active .round { transform: scale(.95); box-shadow: var(--pressed); }
 
 /* Header */
 .page { margin-left: var(--side); transition: margin .3s ease; }
-header { display: flex; align-items: center; gap: 22px; padding: 14px 40px; }
+/* Equal sides keep the search in the middle */
+header { display: grid; grid-template-columns: 1fr minmax(0, 380px) 1fr; align-items: center; gap: 22px; padding: 14px 40px; }
+.side { display: flex; align-items: center; gap: 22px; }
+.side:last-child { justify-content: end; }
 .menu { border: 0; background: none; width: 34px; height: 34px; display: grid; align-content: center; gap: 6px; flex: none; }
 .menu i { height: 3px; border-radius: 3px; background: #6a1bc2; transition: width .3s ease; width: 100%; }
 .menu i:nth-child(2) { width: 65%; }
 .menu:hover i, .toggled .menu i { width: 100%; }
-.display { font-size: 40px; letter-spacing: 4px; text-shadow: 4px 4px 1px rgba(0, 0, 0, .1); margin-right: auto; -webkit-text-stroke-width: 1px; }
-.search { display: flex; align-items: center; gap: 16px; height: 52px; width: 300px; padding: 0 24px; border-radius: 26px; box-shadow: var(--raised); transition: box-shadow .3s ease; }
+.display { font-size: 40px; letter-spacing: 4px; text-shadow: 4px 4px 1px rgba(0, 0, 0, .1); -webkit-text-stroke-width: 1px; }
+.search { display: flex; align-items: center; gap: 16px; height: 52px; padding: 0 24px; border-radius: 26px; box-shadow: var(--raised); transition: box-shadow .3s ease; }
 .search:focus-within { box-shadow: var(--pressed); outline: 2px solid #8a00b8; }
 .search input { border: 0; background: none; outline: 0; width: 100%; }
 .dropdown { position: relative; }
@@ -232,12 +235,14 @@ dialog input:not([type=hidden]), dialog select, .fields input:not([type=hidden])
 @media (max-width: 1200px) {
     main > .stat, main > .metric { grid-column: span 2; }
     .search { display: none; }
+    header { grid-template-columns: 1fr auto; }
 }
 @media (max-width: 900px) {
     .sidebar { transform: translateX(-105%); visibility: hidden; }
     .toggled .sidebar { transform: none; visibility: visible; }
     .page { margin-left: 0; }
-    header { padding: 14px 16px; gap: 14px; }
+    header { padding: 14px 16px; }
+    header, .side { gap: 14px; }
     .display { font-size: 24px; letter-spacing: 2px; }
     .who { display: none; }
     .round { width: 46px; height: 46px; }
@@ -259,7 +264,7 @@ dialog input:not([type=hidden]), dialog select, .fields input:not([type=hidden])
     .metric { padding: 0; }
     .bars { gap: 4px; }
     .bars > * { font-size: 11px; }
-    header { gap: 10px; }
+    header, .side { gap: 10px; }
     .menu { width: 28px; }
     .display { font-size: 20px; letter-spacing: 1px; }
     .menu-panel { position: fixed; left: 16px; right: 16px; top: 76px; width: auto !important; }
