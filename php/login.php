@@ -33,7 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         // Return success JSON
         echo json_encode([
             'success' => true, 
-            'redirect' => '../dashborard/demo.html'
+            'redirect' => '../dashboard/'
         ]);
         exit;
     } else {

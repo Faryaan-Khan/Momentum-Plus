@@ -14,7 +14,7 @@ $conn->real_connect(
     getenv('DB_HOST') ?: 'localhost',
     getenv('DB_USER') ?: 'root',
     getenv('DB_PASSWORD') ?: '',
-    getenv('DB_NAME') ?: 'momentum_db',
+    getenv('DB_NAME') ?: 'momentum_v2',
     (int) (getenv('DB_PORT') ?: ini_get('mysqli.default_port')),
     null,
     $flags

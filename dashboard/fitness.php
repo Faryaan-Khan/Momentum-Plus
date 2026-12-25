@@ -1,0 +1,60 @@
+<?php
+include 'start.php';
+$title = 'Fitness';
+$habits = load_habits($userID, $today);
+$from = add_days($today, -29);
+$activities = load_activities($userID, $from);
+$minutes = minutes_per_day($activities);
+$steps = array_column(load_days($userID, $from), 'Steps', 'Day');
+$week = last_days($today, 7);
+$weekMinutes = array_sum(array_intersect_key($minutes, array_flip($week)));
+$weekSteps = array_filter(array_intersect_key($steps, array_flip($week)));
+$stats = [
+    ['Minutes this week', $weekMinutes, 'blue', 'bolt'],
+    ['Activities in 30 days', count($activities), 'amber', 'check'],
+    ['Steps this week', array_sum($weekSteps), 'red', 'shoe'],
+    ['Daily average', $weekSteps ? (int) round(array_sum($weekSteps) / count($weekSteps)) : 0, 'sky', 'chart'],
+];
+$types = array_unique([...array_column($activities, 'Name'), 'Running', 'Walking', 'Cycling', 'Swimming', 'Yoga', 'Gym', 'Football']);
+$most = max(1, ...array_map(fn($day) => $minutes[$day] ?? 0, $week));
+include 'top.php';
+
+foreach ($stats as [$label, $value, $color, $icon]): ?>
+        <section class="card stat <?= $color ?>">
+            <div><strong data-count <?= $value > 9999 ? 'class="long"' : '' ?>><?= $value ?></strong><span><?= $label ?></span></div><?= icon($icon) ?>
+        </section>
+        <?php endforeach ?>
+
+        <section class="card wide">
+            <h2>Log an Activity</h2>
+            <form class="fields" data-form>
+                <input type="hidden" name="action" value="activity">
+                <label>Activity<input name="name" list="types" required maxlength="50" placeholder="Pick one or type your own"></label>
+                <datalist id="types"><?php foreach ($types as $type): ?><option value="<?= e($type) ?>"><?php endforeach ?></datalist>
+                <label>Minutes<input type="number" name="minutes" required min="1" max="1440" value="30"></label>
+                <label>Day<input type="date" name="day" required max="<?= $today ?>" value="<?= $today ?>"></label>
+                <button class="btn" type="submit">Add</button>
+            </form>
+            <p>Log your steps on the <a href="./#Steps">dashboard</a>.</p>
+        </section>
+
+        <section class="card wide">
+            <h2>Activity Minutes</h2>
+            <div class="bars">
+                <?php foreach ($week as $day): $value = $minutes[$day] ?? 0; ?>
+                <div title="<?= $value ?> minutes"><span><i style="height:<?= 100 * $value / $most ?>%"></i></span><?= date('D', strtotime($day)) ?><br><small><?= $value ?></small></div>
+                <?php endforeach ?>
+            </div>
+        </section>
+
+        <section class="card full">
+            <h2>Last 30 Days</h2>
+            <ul class="plain">
+                <?php foreach ($activities as $activity): ?>
+                <li class="row" data-search><span><b><?= e($activity['Name']) ?></b> <?= $activity['Minutes'] ?> minutes<br><small><?= day_name($activity['Day'], $today) ?></small></span>
+                <button class="text danger" type="button" aria-label="Delete <?= e($activity['Name']) ?>" data-confirm="Delete this activity?" <?= saves(['action' => 'delete_activity', 'id' => $activity['ActivityID']]) ?>>Delete</button></li>
+                <?php endforeach ?>
+            </ul>
+            <?php if (!$activities): ?><p class="empty">No activities yet.</p><?php endif ?>
+        </section>
+<?php include 'bottom.php' ?>

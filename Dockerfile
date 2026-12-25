@@ -8,5 +8,6 @@ EXPOSE 10000
 COPY index.php ./
 COPY html html
 COPY php php
+COPY dashboard dashboard
 COPY config config
 COPY neumorphism-ui-v1.0.0 neumorphism-ui-v1.0.0
