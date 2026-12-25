@@ -1,20 +1,8 @@
 <?php
 // Expects start.php, $title and $habits
-$user = $_SESSION['user'];
 $name = trim($user['FirstName'] . ' ' . $user['LastName']);
-$initial = mb_strtoupper(mb_substr($user['FirstName'], 0, 1));
 $pages = ['./' => ['grid', 'Dashboard'], 'habits.php' => ['list', 'My Habits'], 'log.php' => ['calendar', 'Daily Log'], 'fitness.php' => ['chart', 'Fitness'], 'rewards.php' => ['trophy', 'Rewards']];
-
-$alerts = [];
-foreach ($habits as $habit) {
-    if (!isset($habit['log'][$today])) {
-        $alerts[] = [$habit['Name'], $habit['streak'] ? "Keep your {$habit['streak']} day streak" : 'Not done yet today'];
-    }
-}
-$weekScore = percent($habits, last_days($today, 7));
-$messages = $weekScore === null
-    ? [['Welcome to Momentum+', 'Add your first habit to begin.']]
-    : [["You completed $weekScore% of your habits", 'Last 7 days']];
+[$openNotes, $pastNotes] = notifications($habits, $today);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -45,13 +33,24 @@ $messages = $weekScore === null
     <symbol id="icon-star" viewBox="0 0 24 24"><path d="m12 2 3 7 7 .6-5.300 4.700 1.600 7.200L12 17.600 5.700 21.500l1.600-7.200L2 9.600 9 9z"/></symbol>
     <symbol id="icon-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.500"/><path d="m8 12 3 3 5-6"/></symbol>
     <symbol id="icon-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 10-13h-7z"/></symbol>
-    <symbol id="icon-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 7 9-7"/></symbol>
     <symbol id="icon-bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 22h4"/></symbol>
     <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></symbol>
     <symbol id="icon-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7 14c2 4 8 4 10 0M9 9h.010M15 9h.010"/></symbol>
     <symbol id="icon-moon" viewBox="0 0 24 24"><path d="M20 14A9 9 0 1 1 10 4a7 7 0 0 0 10 10z"/></symbol>
     <symbol id="icon-drop" viewBox="0 0 24 24"><path d="M12 2s7 8 7 13a7 7 0 0 1-14 0c0-5 7-13 7-13z"/></symbol>
     <symbol id="icon-shoe" viewBox="0 0 24 24"><path d="M3 7v11h18v-3c0-2-6-2-9-8-3 2-6 2-9 0zM3 14h18"/></symbol>
+    <symbol id="icon-user" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/></symbol>
+    <symbol id="face-boy" viewBox="0 0 64 64">
+        <path d="M0 0h64v64H0z" fill="#ffb84d"/><path d="M9 66c0-13 10-19 23-19s23 6 23 19z" fill="#4906a0"/><path d="M27 38h10v9a5 5 0 0 1-10 0z" fill="#e6ab84"/>
+        <circle cx="19.500" cy="29" r="3" fill="#f0bd98"/><circle cx="44.500" cy="29" r="3" fill="#f0bd98"/><path d="M20 24c0-8 5-12 12-12s12 4 12 12v5c0 8-6 14-12 14s-12-6-12-14z" fill="#f7cda9"/>
+        <path d="M18 27c-2-12 5-19 15-19 9 0 15 7 13 19-2-2-3-5-3-8-7 2-14 1-19-2-3 2-4 6-6 10z" fill="#2d2340"/><circle cx="27" cy="29" r="1.600" fill="#2d2340"/><circle cx="37" cy="29" r="1.600" fill="#2d2340"/>
+        <path d="M28 35.500c2 2.500 6 2.500 8 0" fill="none" stroke="#b5654a" stroke-width="1.600" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="face-girl" viewBox="0 0 64 64">
+        <path d="M0 0h64v64H0z" fill="#cdb0ff"/><path d="M15 50c-3-12-2-42 17-42s20 30 17 42c-8 4-26 4-34 0z" fill="#4a2a22"/><path d="M9 66c0-13 10-18 23-18s23 5 23 18z" fill="#bc00ff"/><path d="M27 38h10v9a5 5 0 0 1-10 0z" fill="#e6ab84"/>
+        <path d="M20 25c0-8 5-12 12-12s12 4 12 12v4c0 8-6 14-12 14s-12-6-12-14z" fill="#f7cda9"/><path d="M19 29c-1-11 4-18 13-18s14 7 13 18c-3-3-5-6-6-10-5 4-13 5-17 4-1 2-2 4-3 6z" fill="#4a2a22"/>
+        <circle cx="27" cy="29.500" r="1.600" fill="#2d2340"/><circle cx="37" cy="29.500" r="1.600" fill="#2d2340"/><path d="M28 35.500c2 2.500 6 2.500 8 0" fill="none" stroke="#b5485a" stroke-width="1.600" stroke-linecap="round"/>
+    </symbol>
     <symbol id="icon-logout" viewBox="0 0 24 24"><path d="M9 21H4V3h5M16 17l5-5-5-5M21 12H9"/></symbol>
 </svg>
 
@@ -69,25 +68,30 @@ $messages = $weekScore === null
 
 <div class="page">
     <header>
-        <button class="menu" type="button" aria-label="Toggle menu" aria-controls="sidebar"><i></i><i></i><i></i></button>
-        <h1 class="display"><?= $title ?></h1>
+        <div class="side">
+            <button class="menu" type="button" aria-label="Toggle menu" aria-controls="sidebar"><i></i><i></i><i></i></button>
+            <h1 class="display"><?= $title ?></h1>
+        </div>
         <label class="search"><?= icon('search') ?><input type="search" id="search" placeholder="Search this page" aria-label="Search this page"></label>
-        <?php foreach ([['Messages', 'mail', $messages], ['Reminders', 'bell', $alerts]] as [$label, $icon, $items]): ?>
-        <details class="dropdown" id="<?= $icon ?>-menu" data-live>
-            <summary aria-label="<?= $label . ', ' . count($items) ?>"><span class="round"><?= icon($icon) ?></span><?php if ($items): ?><span class="count-badge"><?= count($items) ?></span><?php endif ?></summary>
+        <div class="side">
+        <details class="dropdown" id="bell-menu" data-live>
+            <summary aria-label="Notifications, <?= count($openNotes) ?> to do"><span class="round"><?= icon('bell') ?></span><?php if ($openNotes): ?><span class="count-badge"><?= count($openNotes) ?></span><?php endif ?></summary>
             <div class="menu-panel">
-                <h2><?= $label ?></h2>
-                <?php foreach ($items as [$text, $detail]): ?>
-                <p><?= e($text) ?><small><?= $detail ?></small></p>
-                <?php endforeach ?>
-                <?php if (!$items): ?><p>Nothing left for today.</p><?php endif ?>
+                <h2>Notifications</h2>
+                <?php foreach (array_slice([...$openNotes, ...$pastNotes], 0, 4) as $note) echo note($note) ?>
+                <?php if (!$openNotes && !$pastNotes): ?><p>All done for today.</p><?php endif ?>
+                <a class="see-all" href="notifications.php">See all notifications</a>
             </div>
         </details>
-        <?php endforeach ?>
-        <details class="dropdown profile">
-            <summary><span class="avatar"><?= e($initial) ?></span><span class="who"><b><?= e($name) ?></b><small>Active User</small></span></summary>
-            <div class="menu-panel"><a href="../php/logout.php"><?= icon('logout') ?>Log out</a></div>
+        <details class="dropdown profile" id="profile-menu" data-live>
+            <summary><?= avatar($user) ?><span class="who"><b><?= e($name) ?></b><small>Active User</small></span></summary>
+            <div class="menu-panel">
+                <a href="profile.php"><?= icon('user') ?>Profile</a>
+                <a href="notifications.php"><?= icon('bell') ?>Notifications</a>
+                <a href="../php/logout.php"><?= icon('logout') ?>Log out</a>
+            </div>
         </details>
+        </div>
     </header>
 
     <main id="main" data-live>

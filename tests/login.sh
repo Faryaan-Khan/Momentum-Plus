@@ -37,6 +37,18 @@ save 'action=activity&name=Yoga&minutes=45'
 expect 'Yoga' "$(page fitness.php)"
 expect '1 of 7 days' "$(page rewards.php)"
 
+# Notifications and profile
+expect 'All done for today' "$(page notifications.php)"
+photo() { curl -s -b "PHPSESSID=$SESSION" -H 'X-Momentum: 1' -F action=photo -F "photo=@$1" "$BASE/dashboard/save.php"; }
+save 'action=profile&name=Ada&last=Bee&gender=Female&dob=2000-02-29'
+expect 'value="2000-02-29"' "$(page profile.php)"
+expect 'gender does not look right' "$(save 'action=profile&name=Ada&dob=2999-01-01')"
+expect 'did not work' "$(photo "$0")"
+photo "$(dirname "$0")/photo.jpg"
+expect 'same picture' "$(page photo.php | cmp - "$(dirname "$0")/photo.jpg" && echo same picture)"
+expect 'not right' "$(save 'action=email&email=new@example.com&password=wrong1')"
+expect 'do not match' "$(save 'action=password&password=123456&new=654321&repeat=111111')"
+
 # Another user must not see or change these
 OWNER=$SESSION
 SESSION=$(curl -s -c - -o /dev/null -d 'fname=Other&email=o@example.com&dob=15/08/2000&pwd=123456' "$BASE/php/register.php" | awk '$6 == "PHPSESSID" { print $7 }')
@@ -45,6 +57,12 @@ save 'action=habit&id=1&name=Stolen&category=Study'
 save 'action=delete_habit&id=1'
 save 'action=delete_activity&id=1'
 expect 'Start with one' "$(page '')"
+expect '404' "$(curl -s -o /dev/null -w '%{http_code}' -b "PHPSESSID=$SESSION" "$BASE/dashboard/photo.php")"
+expect 'already uses' "$(save 'action=email&email=t@example.com&password=123456')"
+save 'action=email&email=o2@example.com&password=123456'
+SESSION=$(curl -s -c - -o /dev/null -b "PHPSESSID=$SESSION" -H 'X-Momentum: 1' -d 'action=password&password=123456&new=654321&repeat=654321' "$BASE/dashboard/save.php" | awk '$6 == "PHPSESSID" { print $7 }')
+expect 'o2@example.com' "$(page profile.php)"
+expect '"success":true' "$(post login 'email=o2@example.com&pwd=654321')"
 SESSION=$OWNER
 expect 'All done' "$(page '')"
 expect '&lt;i&gt;Run' "$(page habits.php)"
@@ -52,5 +70,6 @@ expect 'Yoga' "$(page fitness.php)"
 save 'action=delete_habit&id=1'
 expect 'Start with one' "$(page habits.php)"
 
-for _ in 1 2 3 4 5; do expect 'Invalid' "$(post login 'email=t@example.com&pwd=wrong')"; done
+# The wrong password on the profile page was the first of five
+for _ in 1 2 3 4; do expect 'Invalid' "$(post login 'email=t@example.com&pwd=wrong')"; done
 expect 'Too many' "$(post login 'email=t@example.com&pwd=123456')"

@@ -220,12 +220,13 @@ class NeumorphismLoginForm {
                 return false;
             }
             console.log("Email available");
+            // Green means "free to use", so only on sign-up and only if it was not edited meanwhile
+            if (this.firstNameInput && this.emailInput.value.trim() === email) this.showSuccess('email');
         } catch (error) {
             console.log('Email check failed (continuing):', error);
             // Don't block the form if the check fails
         }
         
-        //this.showSuccess('email');
         return true;
     }
     
@@ -248,9 +249,8 @@ class NeumorphismLoginForm {
             return false;
         }
         
-        // Password is valid - show success styling
-        this.showSuccess('password');  // <-- Add this line
         this.clearError('password');
+        if (this.firstNameInput) this.showSuccess('password');
         return true;
     }
     validateFirstName() {

@@ -4,6 +4,9 @@
 const BADGES = ['Bronze' => 7, 'Silver' => 30, 'Gold' => 90];
 const CATEGORIES = ['Fitness' => 'amber', 'Study' => 'purple', 'Sleep' => 'red', 'Nutrition' => 'blue', 'Mindfulness' => 'pink', 'Productivity' => 'green'];
 const MOODS = [1 => ['😞', 'Awful'], ['😕', 'Bad'], ['😐', 'Okay'], ['🙂', 'Good'], ['😄', 'Great']];
+const GENDERS = ['Female', 'Male', 'Other'];
+const AVATARS = ['default' => 'Simple', 'boy' => 'Boy', 'girl' => 'Girl'];
+const PHOTO_SIZE = 256;
 const STARTERS = ['Drink 2 litres of water' => 'Nutrition', 'Read 10 pages' => 'Study', 'Walk for 30 minutes' => 'Fitness', 'In bed by 11 pm' => 'Sleep', 'Meditate for 10 minutes' => 'Mindfulness', 'Plan tomorrow' => 'Productivity'];
 const TIPS = [
     'Fitness' => ['Lay out your shoes the night before, so starting is easier.', 'On a low day, do five minutes. It still counts.'],
@@ -22,6 +25,21 @@ function icon($name) {
     return "<svg class=\"icon\" aria-hidden=\"true\"><use href=\"#icon-$name\"/></svg>";
 }
 
+function avatar(array $user, $choice = null, $class = '') {
+    $choice ??= $user['Avatar'];
+    $picture = match ($choice) {
+        'photo' => "<img src=\"photo.php?v={$user['PhotoVersion']}\" alt=\"\">",
+        'boy', 'girl' => "<svg viewBox=\"0 0 64 64\" aria-hidden=\"true\"><use href=\"#face-$choice\"/></svg>",
+        default => icon('user'),
+    };
+    return "<span class=\"avatar $class\">$picture</span>";
+}
+
+function note(array $note) {
+    [$icon, $color, $text, $detail, $link] = $note;
+    return "<a class=\"note $color\" href=\"$link\"><i>" . icon($icon) . '</i><span>' . e($text) . '<small>' . e($detail) . '</small></span></a>';
+}
+
 // Clicking an element with this attribute sends the values to save.php
 function saves(array $values) {
     return 'data-save="' . e(json_encode($values)) . '"';
@@ -31,9 +49,9 @@ function add_days($day, $days) {
     return date('Y-m-d', strtotime("$day $days days"));
 }
 
-function valid_day($day, $today) {
+function valid_day($day, $today, $from = '2000-01-01') {
     $date = DateTime::createFromFormat('!Y-m-d', (string) $day);
-    return $date && $date->format('Y-m-d') === $day && $day >= '2000-01-01' && $day <= $today;
+    return $date && $date->format('Y-m-d') === $day && $day >= $from && $day <= $today;
 }
 
 function day_name($day, $today) {
@@ -44,18 +62,23 @@ function day_name($day, $today) {
     };
 }
 
+// [streak now, best streak, day each badge was earned]
 // Skipped days do not break a streak, and today still has time to be done.
 function streaks(array $log, $today) {
     $run = $best = 0;
+    $earned = [];
     for ($day = $log ? min(array_keys($log)) : $today; $day <= $today; $day = add_days($day, 1)) {
         $status = $log[$day] ?? null;
         if ($status === 'done') {
             $best = max($best, ++$run);
+            if ($badge = array_search($run, BADGES)) {
+                $earned[$badge] ??= $day;
+            }
         } elseif (!$status && $day !== $today) {
             $run = 0;
         }
     }
-    return [$run, $best];
+    return [$run, $best, $earned];
 }
 
 // [done, due] for one day. Skipped habits and habits that did not exist yet are not due.
@@ -83,6 +106,44 @@ function next_badge(array $habit) {
         }
     }
     return null;
+}
+
+// [things to do now, what happened before], worked out from the habits, so nothing extra is stored
+function notifications(array $habits, $today) {
+    if (!$habits) {
+        return [[['star', 'purple', 'Welcome to Momentum+', 'Add your first habit to begin.', './']], []];
+    }
+    $yesterday = add_days($today, -1);
+    $open = $past = [];
+    $missed = 0;
+    foreach ($habits as $habit) {
+        if (!isset($habit['log'][$today])) {
+            $next = next_badge($habit);
+            $detail = match (true) {
+                $next && $next[2] === 1 => "Do it today to earn $next[0]",
+                $habit['streak'] > 0 => "Keep your {$habit['streak']} day streak",
+                default => 'Not done yet today',
+            };
+            $open[] = ['check', CATEGORIES[$habit['Category']], $habit['Name'], $detail, './'];
+        }
+        $missed += $habit['CreatedOn'] <= $yesterday && !isset($habit['log'][$yesterday]);
+        foreach ($habit['earned'] as $badge => $day) {
+            $past[] = [$day, ['trophy', 'amber', "You earned $badge", "{$habit['Name']}, " . day_name($day, $today), 'rewards.php']];
+        }
+    }
+    if ($missed) {
+        $open[] = ['calendar', 'red', 'Yesterday is not complete', "Tick or skip $missed " . ($missed === 1 ? 'habit' : 'habits'), "./?day=$yesterday"];
+    }
+    $monday = date('Y-m-d', strtotime('monday this week', strtotime($today)));
+    foreach ([0, -7, -14, -21] as $ago) {
+        $day = add_days($monday, $ago);
+        $score = percent($habits, last_days(add_days($day, -1), 7));
+        if ($score !== null) {
+            $past[] = [$day, ['chart', 'blue', "You completed $score% of your habits", 'Week of ' . date('j F', strtotime("$day -7 days")), 'log.php']];
+        }
+    }
+    usort($past, fn($a, $b) => $b[0] <=> $a[0]);
+    return [$open, array_column($past, 1)];
 }
 
 function last_days($today, $count) {
@@ -113,7 +174,7 @@ function load_habits($userID, $today) {
         $habits[$log['HabitID']]['log'][$log['Day']] = $log['Status'];
     }
     foreach ($habits as &$habit) {
-        [$habit['streak'], $habit['best']] = streaks($habit['log'], $today);
+        [$habit['streak'], $habit['best'], $habit['earned']] = streaks($habit['log'], $today);
     }
     return $habits;
 }

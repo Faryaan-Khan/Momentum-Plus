@@ -11,6 +11,16 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !isset($_SERVER['HTTP_X_MOMENTUM'])
     refuse('Not allowed.');
 }
 
+// The same check as login, so guessing here locks the account too
+function check_password($user) {
+    if (tooManyFailedLogins($user['Email'])) {
+        refuse('Too many wrong passwords. Try again in 15 minutes.');
+    }
+    if (!loginUser($user['Email'], $_POST['password'] ?? '')) {
+        refuse('Your current password is not right.');
+    }
+}
+
 $id = (int) ($_POST['id'] ?? 0);
 $day = $_POST['day'] ?? $today;
 $name = trim($_POST['name'] ?? '');
@@ -63,6 +73,63 @@ switch ($_POST['action'] ?? '') {
 
     case 'delete_activity':
         query('DELETE FROM Activities WHERE ActivityID = ? AND UserID = ?', $id, $userID);
+        break;
+
+    case 'profile':
+        $last = trim($_POST['last'] ?? '');
+        $gender = $_POST['gender'] ?? '';
+        $born = $_POST['dob'] ?? '';
+        if ($name === '' || mb_strlen($name) > 50 || mb_strlen($last) > 50) {
+            refuse('Add your first name. Names can have up to 50 letters.');
+        }
+        if (($gender !== '' && !in_array($gender, GENDERS, true)) || ($born !== '' && !valid_day($born, $today, add_days($today, -150 * 365)))) {
+            refuse('That date of birth or gender does not look right.');
+        }
+        query('UPDATE Users SET FirstName = ?, LastName = ?, Gender = ?, DOB = ? WHERE UserID = ?', $name, $last, $gender ?: null, $born ?: null, $userID);
+        break;
+
+    case 'email':
+        $email = trim($_POST['email'] ?? '');
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 100) {
+            refuse('Please enter a valid email.');
+        }
+        check_password($user);
+        if (query('SELECT 1 FROM Users WHERE Email = ? AND UserID <> ?', $email, $userID)->num_rows) {
+            refuse('Another account already uses that email.');
+        }
+        query('UPDATE Users SET Email = ? WHERE UserID = ?', $email, $userID);
+        break;
+
+    case 'password':
+        $new = $_POST['new'] ?? '';
+        if (strlen($new) < 6 || str_contains($new, ' ')) {
+            refuse('Use at least 6 characters and no spaces.');
+        }
+        if ($new !== ($_POST['repeat'] ?? '')) {
+            refuse('The new passwords do not match.');
+        }
+        if ($user['HasPassword']) {
+            check_password($user);
+        }
+        query('UPDATE Users SET Password = ? WHERE UserID = ?', hashPassword($new), $userID);
+        session_regenerate_id(true);
+        break;
+
+    case 'avatar':
+        if (!isset(AVATARS[$value])) {
+            refuse('Pick one of the pictures.');
+        }
+        query('UPDATE Users SET Avatar = ?, Photo = NULL WHERE UserID = ?', $value, $userID);
+        break;
+
+    case 'photo':
+        // The browser already shrank it, so anything else did not come from the profile page
+        $file = $_FILES['photo']['tmp_name'] ?? '';
+        $size = is_uploaded_file($file) && filesize($file) <= 100000 ? getimagesize($file) : false;
+        if (!$size || [$size[0], $size[1], $size[2]] !== [PHOTO_SIZE, PHOTO_SIZE, IMAGETYPE_JPEG]) {
+            refuse('That picture did not work. Try a JPG or PNG.');
+        }
+        query("UPDATE Users SET Avatar = 'photo', Photo = ? WHERE UserID = ?", file_get_contents($file), $userID);
         break;
 
     default:
