@@ -18,7 +18,7 @@ include 'top.php';
                         <tr data-search>
                             <th scope="row"><a href="./?day=<?= $day ?>"><?= day_name($day, $today) ?></a></th>
                             <td><?= $due ? "$done of $due" : '&ndash;' ?></td>
-                            <td><?= isset($entry['Mood']) ? '<span class="mood">' . icon("mood-{$entry['Mood']}") . MOODS[$entry['Mood']] . '</span>' : '&ndash;' ?></td>
+                            <td><?= isset($entry['Mood']) ? '<span class="mood">' . MOODS[$entry['Mood']] . icon("mood-{$entry['Mood']}") . '</span>' : '&ndash;' ?></td>
                             <td><?= isset($entry['SleepHours']) ? (float) $entry['SleepHours'] . ' h' : '&ndash;' ?></td>
                             <td><?= isset($entry['WaterLitres']) ? (float) $entry['WaterLitres'] . ' L' : '&ndash;' ?></td>
                             <td><?= isset($entry['Steps']) ? number_format($entry['Steps']) : '&ndash;' ?></td>
