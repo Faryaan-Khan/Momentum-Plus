@@ -202,11 +202,7 @@ class NeumorphismLoginForm {
             console.log("Database result:", result);
     
             if (!this.firstNameInput && result.exists === false) {
-                this.showError('email', 'No account with this email yet. ');
-                const link = document.createElement('a');
-                link.href = 'register.html';
-                link.textContent = 'Sign up';
-                document.getElementById('emailError').append(link);
+                this.showError('email', 'No account found');
                 return false;
             }
             if (this.firstNameInput && result.exists) {
