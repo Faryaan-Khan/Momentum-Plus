@@ -38,7 +38,7 @@ include 'top.php';
                         <?php endif ?>
                         <p><b><?= $badges ?></b> <?= $badges === 1 ? 'badge' : 'badges' ?> earned</p>
                         <div class="bar <?= $metal ?>" style="--value:<?= $next ? 1 - (int) $left / MEDALS[$next][1] : 1 ?>"></div>
-                        <small><?= $next ? "$left for $next" : 'This is the highest medal' ?></small>
+                        <small><?= $next ? $left : 'This is the highest medal' ?></small>
                     </div>
                 </div>
             </div>

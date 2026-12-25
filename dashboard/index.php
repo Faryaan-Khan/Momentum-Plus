@@ -214,7 +214,7 @@ include 'top.php';
             <section class="card center badge">
                 <img class="medal" src="medal-<?= $metal ?>.svg" alt="">
                 <h2><?= $badges ? "$badges " . ($badges === 1 ? 'badge' : 'badges') . ' earned' : "You don't have badges yet" ?></h2>
-                <p><?= !$medal ? 'Keep a habit for ' . BADGES['Bronze'] . ' days for Bronze' : ($next ? "$left for $next" : 'Diamond, the highest') ?></p>
+                <p><?= !$medal ? 'Keep a habit for ' . BADGES['Bronze'] . ' days for Bronze' : ($next ? $left : 'Diamond, the highest') ?></p>
                 <a class="btn <?= $metal ?>" href="rewards.php"><?= $badges ? 'See Badges' : 'Earn Badges' ?></a>
             </section>
         </div>

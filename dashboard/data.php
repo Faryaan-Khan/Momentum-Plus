@@ -208,7 +208,7 @@ function medal(array $habits) {
         $days = BADGES[$badge];
         $left = $needed - count(array_filter($habits, fn($habit) => $habit['best'] >= $days));
         if ($left > 0) {
-            return [$now, $name, "$left more $days-day " . ($left === 1 ? 'streak' : 'streaks')];
+            return [$now, $name, "$left more $badge " . ($left === 1 ? 'badge' : 'badges') . ($name === $badge ? '' : " for $name")];
         }
         $now = $name;
     }
