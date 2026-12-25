@@ -8,11 +8,14 @@ NEW="fname=<b>Test&email=t@example.com&dob=15/08/2000"
 
 expect 'html/login.html' "$(curl -s -o /dev/null -w '%{redirect_url}' "$BASE/")"
 expect 'at least 6' "$(post register "$NEW&pwd=12345")"
-expect '"success":true' "$(post register "$NEW&pwd=123456")"
+expect 'dashboard' "$(post register "$NEW&pwd=123456")"
 expect 'already registered' "$(post register "$NEW&pwd=123456")"
 expect '"success":true' "$(post login 'email=t@example.com&pwd=123456')"
+expect '"exists":true' "$(curl -s -d '{"email":"t@example.com"}' "$BASE/php/valmail.php")"
+expect '"exists":false' "$(curl -s -d '{"email":"new@example.com"}' "$BASE/php/valmail.php")"
 
 expect 'html/login.html' "$(curl -s -o /dev/null -w '%{redirect_url}' "$BASE/dashboard/")"
+expect 'google=' "$(curl -s -o /dev/null -w '%{redirect_url}' "$BASE/php/google.php?code=fake&state=fake")"
 SESSION=$(curl -s -c - -o /dev/null -d 'email=t@example.com&pwd=123456' "$BASE/php/login.php" | awk '$6 == "PHPSESSID" { print $7 }')
 expect '&lt;b&gt;Test' "$(curl -s -b "PHPSESSID=$SESSION" "$BASE/dashboard/")"
 
@@ -36,8 +39,7 @@ expect '1 of 7 days' "$(page rewards.php)"
 
 # Another user must not see or change these
 OWNER=$SESSION
-post register 'fname=Other&email=o@example.com&dob=15/08/2000&pwd=123456' > /dev/null
-SESSION=$(curl -s -c - -o /dev/null -d 'email=o@example.com&pwd=123456' "$BASE/php/login.php" | awk '$6 == "PHPSESSID" { print $7 }')
+SESSION=$(curl -s -c - -o /dev/null -d 'fname=Other&email=o@example.com&dob=15/08/2000&pwd=123456' "$BASE/php/register.php" | awk '$6 == "PHPSESSID" { print $7 }')
 save 'action=log&id=1&value='
 save 'action=habit&id=1&name=Stolen&category=Study'
 save 'action=delete_habit&id=1'

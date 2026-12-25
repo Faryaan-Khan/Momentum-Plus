@@ -19,6 +19,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: php tests/streaks.php
       - run: mysql -h 127.0.0.1 -u root -ptest < database/schema.sql
+      - run: DB_HOST=127.0.0.1 DB_USER=root DB_PASSWORD=test php tests/google.php
       - run: docker build -t momentum .
       - run: docker run -d --name app --network host -e DB_HOST=127.0.0.1 -e DB_USER=root -e DB_PASSWORD=test momentum
       - run: curl -s --retry 10 --retry-connrefused --retry-delay 1 -o /dev/null http://localhost:10000/

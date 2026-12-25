@@ -42,6 +42,15 @@ class NeumorphismLoginForm {
         this.setupNeumorphicEffects();
         // ADD THIS:
         this.initCheckboxSync();
+        this.showGoogleResult();
+    }
+
+    // google.php sends people back here with ?google=... when it could not log them in
+    showGoogleResult() {
+        const result = new URLSearchParams(window.location.search).get('google');
+        if (result === 'off') this.showError('email', 'Google login is not set up yet');
+        if (result === 'failed') this.showError('email', 'Google login failed. Please try again.');
+        if (result === 'link') this.showError('password', 'Enter your password once to connect Google');
     }
     
     bindEvents() {
@@ -167,9 +176,10 @@ class NeumorphismLoginForm {
     }
     
     animateSoftPress(element) {
-        element.style.transform = 'scale(0.95)';
+        // "scale" leaves "transform" alone, which keeps the eye button centred
+        element.style.scale = '0.95';
         setTimeout(() => {
-            element.style.transform = 'scale(1)';
+            element.style.scale = '';
         }, 150);
     }
     
@@ -188,29 +198,31 @@ class NeumorphismLoginForm {
             return false;
         }
 
-        // ADD THIS: Check email exists only on REGISTER page
-        if (this.firstNameInput) { // Register page
-            try {
-                const response = await fetch('../php/valmail.php', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({ email: email })
-                });
-                
-                console.log("Response status:", response.status);
-                const result = await response.json();
-                console.log("Database result:", result);
-        
-                if (result.exists) {
-                    console.log("EMAIL EXISTS - returning false");
-                    this.showError('email', 'Email already registered. Please login instead.');
-                    return false;
-                }
-                console.log("Email available");
-            } catch (error) {
-                console.log('Email check failed (continuing):', error);
-                // Don't block registration if check fails
+        // Sign-up needs a new email, login needs one that has an account
+        try {
+            const response = await fetch('../php/valmail.php', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ email: email })
+            });
+            
+            console.log("Response status:", response.status);
+            const result = await response.json();
+            console.log("Database result:", result);
+    
+            if (!this.firstNameInput && result.exists === false) {
+                this.showError('email', 'No account found');
+                return false;
             }
+            if (this.firstNameInput && result.exists) {
+                console.log("EMAIL EXISTS - returning false");
+                this.showError('email', 'Email already registered. Please login instead.');
+                return false;
+            }
+            console.log("Email available");
+        } catch (error) {
+            console.log('Email check failed (continuing):', error);
+            // Don't block the form if the check fails
         }
         
         //this.showSuccess('email');
@@ -521,6 +533,10 @@ clearError(field) {
     }
     
     async handleSocialLogin(provider, button) {
+        if (provider === 'Google') {
+            window.location.href = '../php/google.php';
+            return;
+        }
         console.log(`Initiating ${provider} login...`);
         
         // Add loading state to button
@@ -602,6 +618,10 @@ clearError(field) {
             setTimeout(() => {
                 errorMsg.classList.remove('show');
                 this.form.style.display = 'block';
+                if (socialLogin) socialLogin.style.display = '';
+                if (signupLink) signupLink.style.display = '';
+                // Hiding the form blurs the emptied password field, which marks it as missing
+                this.clearError('password');
                 setTimeout(() => {
                     this.form.style.opacity = '1';
                     this.form.style.transform = 'scale(1)';

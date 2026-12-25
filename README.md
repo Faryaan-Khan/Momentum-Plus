@@ -18,6 +18,7 @@ A habit tracker with a soft, neumorphic interface, built with PHP and MySQL.
 | Feature | Status |
 |---|---|
 | Sign-up, login and logout | Ready |
+| Google login | Built, needs its keys (see [Google login](#google-login)) |
 | Setup for hosting on Render | Ready, [not online yet](https://github.com/Faryaan-Khan/Momentum-Plus/issues/5) |
 | Dashboard with charts and reminders | Ready |
 | Habits: add, edit, delete, tick off or skip | Ready |
@@ -32,6 +33,7 @@ A habit tracker with a soft, neumorphic interface, built with PHP and MySQL.
 - Every query that takes user input is a prepared statement.
 - Five wrong passwords lock an account for 15 minutes.
 - The session ID is renewed at login.
+- Google login opens an existing password account only after its password was entered once.
 - Each user can only see and change their own data, and a test checks it.
 
 ## How it works
@@ -68,12 +70,21 @@ You need [XAMPP](https://www.apachefriends.org/) with PHP 8.2.
 
 The default settings match XAMPP. To use another database, set `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` and, for an encrypted connection, `DB_SSL_CA`.
 
+### Google login
+
+1. Create an OAuth client of type "Web application" in the [Google Cloud console](https://console.cloud.google.com/auth/clients).
+2. Add your address followed by `/php/google.php` as an authorized redirect URI, for example `http://localhost/momentum-plus/php/google.php`.
+3. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` as environment variables. Without them, the button says Google login is not set up yet.
+
+A database made with v0.1.0 also needs this once: `ALTER TABLE Users MODIFY DOB DATE NULL, ADD COLUMN GoogleID VARCHAR(255) NULL UNIQUE;`
+
 ## Tests
 
 Every pull request builds the Docker image and tests sign-up, login, saving, privacy between users and the account lock against MySQL 8. To run the same tests against an empty database:
 
 ```sh
 php tests/streaks.php
+php tests/google.php
 sh tests/login.sh http://localhost/momentum-plus
 ```
 
@@ -85,7 +96,14 @@ sh tests/login.sh http://localhost/momentum-plus
 | By March 2026 | New login, sign-up and dashboard design by Faryaan Khan, and this repo created |
 | December 2026 | Login, sign-up and dashboard published here, with tests and hosting setup |
 | December 2026 | The full habit tracker: [v0.1.0](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.1.0) |
+| December 2026 | Better login and sign-up: [v0.1.1](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.1.1) |
 | Next | v0.2.0: design changes and the live site |
+
+### Versions
+
+| [v0.0.1](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.0.1): first prototype | [v0.1.0](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.1.0): the habit tracker | [v0.1.1](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.1.1): better login |
+|---|---|---|
+| <img src="https://github.com/Faryaan-Khan/Momentum-Plus/raw/v0.0.1/docs/v0.0.1-prototype-login.png" alt="The orange login page of v0.0.1" width="400"> | <img src="https://github.com/Faryaan-Khan/Momentum-Plus/raw/v0.1.0/docs/dashboard.png" alt="The purple dashboard of v0.1.0" width="400"> | <img src="https://github.com/Faryaan-Khan/Momentum-Plus/raw/v0.1.1/docs/login.png" alt="The login and sign-up pages of v0.1.1" width="400"> |
 
 ## Credits
 

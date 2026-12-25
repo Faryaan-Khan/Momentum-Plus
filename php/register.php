@@ -57,11 +57,11 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     }
 
     // Register user
-    if (registerUser($fname, $lname, $email, $pwd, $dob)) {
+    if ($userID = registerUser($fname, $lname, $email, $pwd, $dob)) {
+        startUserSession($userID);
         echo json_encode([
             'success' => true, 
-            'redirect' => '../html/login.html',
-            'message' => 'Registration successful! Login now.'
+            'redirect' => '../dashboard/'
         ]);
         exit;
     } else {
