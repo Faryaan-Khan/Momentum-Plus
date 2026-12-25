@@ -6,6 +6,7 @@ $age = $user['DOB'] ? date_diff(date_create($user['DOB']), date_create($today))-
 $streak = $habits ? max(array_column($habits, 'streak')) : 0;
 $badges = count_badges($habits);
 [$medal, $next, $left] = medal($habits);
+$metal = strtolower($medal ?? 'none');
 include 'top.php';
 ?>
         <section class="card wide center">
@@ -15,7 +16,23 @@ include 'top.php';
             <div class="facts">
                 <p><b><?= $age ?? '-' ?></b>Age</p>
                 <p><b class="<?= $streak ? '' : 'cold' ?>"><img class="fire" src="fire.svg" alt=""><?= $streak ?></b>Day streak</p>
-                <p><b><img class="medal" src="medal-<?= strtolower($medal ?? 'none') ?>.svg" alt="<?= $medal ?>"><?= $badges ?></b>Badges<small><?= $next ? "$left for $next" : 'Diamond, the highest' ?></small></p>
+                <div class="achievement">
+                    <button type="button" aria-describedby="achievement"><img class="medal" src="medal-<?= $metal ?>.svg" alt="<?= $medal ?? 'No medal yet' ?>">Achievement</button>
+                    <div class="popup" id="achievement" role="tooltip">
+                        <img class="medal" src="medal-<?= $metal ?>.svg" alt="">
+                        <h3><?= $medal ?? 'No medal yet' ?></h3>
+                        <?php if ($medal): [$badge, $needed] = MEDALS[$medal]; ?>
+                        <p><?= $needed . ($needed === 1 ? ' habit' : ' habits') ?> kept for <?= BADGES[$badge] ?> days</p>
+                        <?php endif ?>
+                        <p><b><?= $badges ?></b> <?= $badges === 1 ? 'badge' : 'badges' ?> earned</p>
+                        <?php if ($next): $needed = MEDALS[$next][1]; ?>
+                        <div class="bar <?= strtolower($next) ?>" style="--value:<?= ($needed - (int) $left) / $needed ?>"></div>
+                        <small><?= "$left for $next" ?></small>
+                        <?php else: ?>
+                        <small>This is the highest medal</small>
+                        <?php endif ?>
+                    </div>
+                </div>
             </div>
             <h3 class="pick-title">Choose your picture</h3>
             <div class="picks">

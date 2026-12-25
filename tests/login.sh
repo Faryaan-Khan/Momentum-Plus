@@ -48,6 +48,7 @@ expect 'All done for today' "$(page notifications.php)"
 photo() { curl -s -b "PHPSESSID=$SESSION" -H 'X-Momentum: 1' -F action=photo -F "photo=@$1" "$BASE/dashboard/save.php"; }
 save 'action=profile&name=Ada&last=Bee&gender=Female&dob=2000-02-29'
 expect 'value="2000-02-29"' "$(page profile.php)"
+expect 'id="achievement"' "$(page profile.php)"
 expect 'gender does not look right' "$(save 'action=profile&name=Ada&dob=2999-01-01')"
 expect 'did not work' "$(photo "$0")"
 photo "$(dirname "$0")/photo.jpg"
