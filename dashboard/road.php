@@ -20,8 +20,8 @@ foreach ($stops as $i => $stop) {
     }
 }
 if ($from == $place) $from = $place - 2;
-// The picture floats above a fire or medal, above a dot, or right on the road between two stops
-$lift = $place != floor($place) || $place < 0 ? 4 : ($stops[(int) $place]['name'] ? 54 : 14);
+// The picture floats above a fire or medal, above a number, or right on the road between two stops
+$lift = $place != floor($place) || $place < 0 ? 4 : ($stops[(int) $place]['name'] ? 54 : 18);
 include 'top.php';
 ?>
         <section class="card road <?= $road ?>" style="--height:<?= $height ?>px;--from:<?= $from ?>;--to:<?= round($place, 3) ?>">

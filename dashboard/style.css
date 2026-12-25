@@ -245,12 +245,14 @@ main > .road { height: auto; }
 .fog { position: absolute; inset: 0 0 auto; height: max(0px, var(--y)); background: linear-gradient(rgba(24, 16, 52, .5) calc(100% - 200px), transparent); }
 .stop { position: absolute; left: calc(50% + var(--x)); top: var(--y); }
 .stop:hover, .stop:focus-within, .stop:has([aria-expanded=true]) { z-index: 6; }
-/* A day is a small dot, with a bigger area to touch and its number in the pop-up */
+/* A day is a small circle in the colour of its fire or medal, with a bigger area to touch */
 .stop button { position: absolute; left: -23px; top: -23px; width: 46px; height: 46px; padding: 0; border-radius: 50%; background: none; box-shadow: none; transition: transform .15s ease, filter .2s ease; }
-.stop:not(.main) button { font-size: 0; }
-.stop:not(.main) button::before { content: ''; position: absolute; inset: 14px; border-radius: 50%; background: #a9a3c4; transition: transform .2s ease; }
-.stop.done:not(.main) button::before { background: #fff; }
-.stop:not(.main) button:is(:hover, :focus-visible, [aria-expanded=true])::before { transform: scale(1.35); }
+.stop:not(.main) button { font-size: 11px; font-weight: 700; line-height: 1; color: rgba(255, 255, 255, .75); }
+.stop:not(.main) button::before { content: ''; position: absolute; inset: 8px; border-radius: 50%; background: color-mix(in srgb, var(--low) 30%, #4a4560); box-shadow: 0 0 0 2px color-mix(in srgb, var(--mid) 45%, #6f698a); transition: transform .2s ease; }
+.stop.done:not(.main) button { color: #fff; }
+.stop.done:not(.main) button::before { background: var(--low); box-shadow: 0 0 0 2px var(--light); }
+.stop:not(.main) button span { position: relative; }
+.stop:not(.main) button:is(:hover, :focus-visible, [aria-expanded=true])::before { transform: scale(1.15); }
 .stop button[aria-expanded]:is(:hover, :focus-visible, [aria-expanded=true]) { color: #fff; }
 .stop button:hover { filter: brightness(1.12); transform: translateY(-2px); }
 .stop button:active { transform: translateY(4px); }
@@ -268,10 +270,10 @@ main > .road { height: auto; }
 .stop.last button > :is(.fire, .coin) { animation: arrive .9s 1s ease-out; }
 @keyframes arrive { 40% { transform: scale(1.22) translateY(-6px); filter: brightness(1.35) drop-shadow(0 0 14px var(--light)); } }
 /* The pop-up stays in the middle of the road, so phones show all of it, and its arrow points at the stop */
-.stop .popup { top: 16px; left: calc(-1 * var(--x)); width: 236px; padding: 16px; text-align: center; }
+.stop .popup { top: 22px; left: calc(-1 * var(--x)); width: 236px; padding: 16px; text-align: center; }
 .stop.main .popup { top: 58px; }
 .stop .popup::before { left: calc(50% + var(--x)); }
-.stop.low .popup { top: auto; bottom: 16px; margin: 0 0 14px; }
+.stop.low .popup { top: auto; bottom: 22px; margin: 0 0 14px; }
 .stop.low.main .popup { bottom: 58px; }
 .stop.low .popup::before { top: auto; bottom: -7px; transform: rotate(225deg); }
 .stop.low .popup::after { inset: auto 0 -16px; }
