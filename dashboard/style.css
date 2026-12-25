@@ -85,6 +85,7 @@ header { display: grid; grid-template-columns: 1fr minmax(0, 380px) 1fr; align-i
 .profile .menu-panel a { padding: 10px 6px; color: var(--muted); }
 .profile .menu-panel a:hover { color: #8a00b8; }
 .profile .menu-panel .icon { color: #8a00b8; }
+.profile .menu-panel a:first-child .icon { color: #c2570c; }
 .profile .menu-panel a:last-child .icon { color: var(--red); }
 @keyframes drop { from { opacity: 0; transform: translateY(-10px); } }
 .profile summary { display: flex; align-items: center; gap: 16px; border-radius: 30px; }
