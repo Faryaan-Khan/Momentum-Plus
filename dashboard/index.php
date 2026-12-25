@@ -71,14 +71,6 @@ include 'top.php';
             <?php endif ?>
         </nav>
 
-        <?php foreach ($stats as [$label, $value, $color, $picture]): ?>
-        <section class="card award <?= $color ?>"><?= $picture ?><strong data-count><?= $value ?></strong><p><?= $label ?></p></section>
-        <?php endforeach ?>
-        <?php fire_box($streak) ?>
-        <?php medal_box($habits) ?>
-
-        <?php if (!$habits) include 'starters.php' ?>
-
         <section class="card metric">
             <h2 style="background:#7a3fc4"><?= icon('smile') ?>Mood</h2>
             <div class="moods">
@@ -97,6 +89,14 @@ include 'top.php';
             </div>
         </section>
         <?php endforeach ?>
+
+        <?php if (!$habits) include 'starters.php' ?>
+
+        <?php foreach ($stats as [$label, $value, $color, $picture]): ?>
+        <section class="card award <?= $color ?>"><?= $picture ?><strong data-count><?= $value ?></strong><p><?= $label ?></p></section>
+        <?php endforeach ?>
+        <?php fire_box($streak) ?>
+        <?php medal_box($habits) ?>
 
         <section class="card wide">
             <h2>Habits Completed</h2>
