@@ -210,7 +210,7 @@ include 'top.php';
                 <?php if (!$habits): ?><p class="empty">No habits yet.</p><?php endif ?>
             </section>
             <section class="card center badge">
-                <?= icon('trophy') ?>
+                <img class="medal" src="medal-<?= strtolower(medal($badges)[0] ?? 'none') ?>.svg" alt="">
                 <h2><?= $badges ? "$badges " . ($badges === 1 ? 'badge' : 'badges') . ' earned' : "You don't have badges yet" ?></h2>
                 <p>Keep a habit for 7 days for Bronze, 30 for Silver and 90 for Gold.</p>
                 <a class="btn" href="rewards.php"><?= $badges ? 'See Badges' : 'Earn Badges' ?></a>

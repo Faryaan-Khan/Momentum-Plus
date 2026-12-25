@@ -145,17 +145,10 @@ main > .card { height: 100%; }
 /* Lists */
 .facts { display: flex; justify-content: space-around; margin-top: 26px; }
 .facts b { display: block; font-size: 24px; font-weight: 500; color: #111; }
-.facts:has(.medal) b { display: flex; align-items: center; justify-content: center; gap: 8px; height: 42px; }
+.facts .medal { width: 40px; }
+.facts:has(.medal) b { display: flex; align-items: center; justify-content: center; gap: 8px; height: 50px; }
 .facts small { display: block; }
-.medal { --edge: #aab0bf; --face: #c9ced9; --star: #eef1f5; --ribbon: #b9bfcc; }
-.medal.bronze { --edge: #9a5323; --face: #d98a4e; --star: #ffe3c8; --ribbon: #7a18d6; }
-.medal.silver { --edge: #7f8aa3; --face: #c3ccdd; --star: #fff; --ribbon: #7a18d6; }
-.medal.gold { --edge: #d18a00; --face: #ffc93d; --star: #fff6d6; --ribbon: #7a18d6; }
-.medal.diamond { --edge: #2f8fe0; --face: #7fe0ff; --star: #fff; --ribbon: #bc00ff; }
-.medal svg { width: 32px; }
-.medal .ribbon { fill: var(--ribbon); } .medal .edge { fill: var(--edge); } .medal .face { fill: var(--face); } .medal .star { fill: var(--star); }
-.medal .shine { fill: #fff; opacity: .28; }
-.facts .fire { width: 30px; transform-origin: bottom; animation: flicker 1.8s ease-in-out infinite; }
+.facts .fire { width: 34px; transform-origin: bottom; animation: flicker 1.8s ease-in-out infinite; }
 .facts .cold .fire { filter: grayscale(1); opacity: .45; animation: none; }
 @keyframes flicker { 30% { transform: scale(1.04, .95) rotate(-1.5deg); } 65% { transform: scale(.96, 1.07) rotate(1.5deg); } }
 .tip { display: flex; gap: 22px; margin-top: 26px; }
@@ -191,7 +184,9 @@ main > .card { height: 100%; }
 .habit button[aria-pressed=true] { color: #8a00b8; font-weight: 600; }
 .text.danger:hover { color: var(--red); }
 .badge { display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.badge .icon { width: 64px; height: 64px; color: #8a00b8; margin-bottom: 12px; }
+.trio .badge { justify-content: start; }
+.badge .medal { width: 110px; margin-bottom: 14px; }
+.locked .medal { filter: grayscale(.7); opacity: .45; }
 .metric { padding: 0; display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; text-align: center; }
 .metric h2 { grid-column: span 2; display: flex; justify-content: center; gap: 12px; padding: 22px; color: #fff; }
 .moods, .stepper { grid-column: span 2; display: flex; justify-content: center; align-items: center; gap: 8px; min-height: 92px; padding: 14px; }
@@ -245,8 +240,6 @@ h2 + .bars { margin-top: 24px; }
 .bar::before { content: ''; display: block; height: 100%; width: calc(100% * var(--value)); border-radius: 6px; background: linear-gradient(90deg, #7a18d6, var(--purple)); }
 .badge .bar { width: 100%; }
 .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
-.bronze .icon { color: #a8622a; } .silver .icon { color: #7f8796; } .gold .icon { color: #c79200; }
-.locked .icon { opacity: .35; }
 .pick-title { margin: 28px 0 16px; }
 .picks { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; }
 .picks > * { display: grid; justify-items: center; gap: 8px; min-width: 70px; border: 0; background: none; font-size: 14px; color: var(--muted); cursor: pointer; }

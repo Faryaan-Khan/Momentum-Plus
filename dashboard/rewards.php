@@ -11,7 +11,7 @@ if (!$habits) include 'starters.php';
                 $earned = array_filter($habits, fn($habit) => $habit['best'] >= $days);
                 $closest = $habits ? max(array_column($habits, 'streak')) : 0; ?>
             <section class="card center badge <?= strtolower($badge) . ($earned ? '' : ' locked') ?>">
-                <?= icon('trophy') ?>
+                <img class="medal" src="medal-<?= strtolower($badge) ?>.svg" alt="">
                 <h2><?= $badge ?></h2>
                 <p>Keep a habit for <?= $days ?> days in a row</p>
                 <?php if ($earned): ?>
