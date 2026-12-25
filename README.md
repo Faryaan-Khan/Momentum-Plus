@@ -20,7 +20,9 @@ A habit tracker with a soft, neumorphic interface, built with PHP and MySQL.
 | Sign-up, login and logout | Ready |
 | Google login | Built, needs its keys (see [Google login](#google-login)) |
 | Setup for hosting on Render | Ready, [not online yet](https://github.com/Faryaan-Khan/Momentum-Plus/issues/5) |
-| Dashboard with charts and reminders | Ready |
+| Dashboard with charts | Ready |
+| Notifications for habits, badges and weekly results | Ready |
+| Profile with picture, details, email and password | Ready |
 | Habits: add, edit, delete, tick off or skip | Ready |
 | Mood, sleep, water and steps, saved in one tap | Ready |
 | Filling in days you forgot | Ready |
@@ -49,7 +51,7 @@ flowchart TB
 |---|---|
 | `html/` | Pages, styles and form checks |
 | `php/` | Sign-up, login and logout |
-| `dashboard/` | Dashboard, habits, daily log, fitness and rewards pages |
+| `dashboard/` | Dashboard, habits, daily log, fitness, rewards, notifications and profile pages |
 | `config/` | Database connection |
 | `database/` | Table definitions |
 | `tests/` | Site and streak tests |
@@ -76,7 +78,16 @@ The default settings match XAMPP. To use another database, set `DB_HOST`, `DB_PO
 2. Add your address followed by `/php/google.php` as an authorized redirect URI, for example `http://localhost/momentum-plus/php/google.php`.
 3. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` as environment variables. Without them, the button says Google login is not set up yet.
 
-A database made with v0.1.0 also needs this once: `ALTER TABLE Users MODIFY DOB DATE NULL, ADD COLUMN GoogleID VARCHAR(255) NULL UNIQUE;`
+### Updating an older database
+
+Run the lines for every version after yours, once and in order.
+
+```sql
+-- v0.2
+ALTER TABLE Users MODIFY DOB DATE NULL, ADD COLUMN GoogleID VARCHAR(255) NULL UNIQUE;
+-- v0.3
+ALTER TABLE Users ADD COLUMN Gender VARCHAR(20) NULL, ADD COLUMN Avatar VARCHAR(10) NOT NULL DEFAULT 'default', ADD COLUMN Photo MEDIUMBLOB NULL;
+```
 
 ## Tests
 
@@ -97,13 +108,14 @@ sh tests/login.sh http://localhost/momentum-plus
 | December 2026 | Login, sign-up and dashboard published here, with tests and hosting setup |
 | December 2026 | The full habit tracker: [v0.1.0](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.1.0) |
 | December 2026 | Better login and sign-up: [v0.2](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.2) |
+| December 2026 | Notifications and profile: [v0.3](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.3) |
 | Next | v1.0: all design changes and the live site |
 
 ### Versions
 
-| [v0.0.1](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.0.1): first prototype | [v0.1.0](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.1.0): the habit tracker | [v0.2](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.2): better login |
-|---|---|---|
-| <img src="https://github.com/Faryaan-Khan/Momentum-Plus/raw/v0.0.1/docs/v0.0.1-prototype-login.png" alt="The orange login page of v0.0.1" width="400"> | <img src="https://github.com/Faryaan-Khan/Momentum-Plus/raw/v0.1.0/docs/dashboard.png" alt="The purple dashboard of v0.1.0" width="400"> | <img src="https://github.com/Faryaan-Khan/Momentum-Plus/raw/v0.2/docs/login.png" alt="The login and sign-up pages of v0.2" width="400"> |
+| [v0.0.1](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.0.1): first prototype | [v0.1.0](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.1.0): the habit tracker | [v0.2](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.2): better login | [v0.3](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.3): profile |
+|---|---|---|---|
+| <img src="https://github.com/Faryaan-Khan/Momentum-Plus/raw/v0.0.1/docs/v0.0.1-prototype-login.png" alt="The orange login page of v0.0.1" width="400"> | <img src="https://github.com/Faryaan-Khan/Momentum-Plus/raw/v0.1.0/docs/dashboard.png" alt="The purple dashboard of v0.1.0" width="400"> | <img src="https://github.com/Faryaan-Khan/Momentum-Plus/raw/v0.2/docs/login.png" alt="The login and sign-up pages of v0.2" width="400"> | <img src="https://github.com/Faryaan-Khan/Momentum-Plus/raw/v0.3/docs/profile.png" alt="The profile page of v0.3" width="400"> |
 
 ## Credits
 
