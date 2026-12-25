@@ -19,8 +19,6 @@ $logged = array_sum(array_map(fn($habit) => count(array_keys($habit['log'], 'don
 $stats = [
     ['Active habits', count($habits), 'blue', icon('star')],
     ['Habits logged', $logged, 'amber', icon('check')],
-    ['Day streak', $streak, 'red', '<img src="fire-' . fire($streak)[0] . '.svg" alt="">'],
-    ['Active badges', $badges, 'sky', '<img src="medal-' . strtolower(medal($habits)[0] ?? 'none') . '.svg" alt="">'],
 ];
 
 $recent = last_days($today, 13);
@@ -74,10 +72,10 @@ include 'top.php';
         </nav>
 
         <?php foreach ($stats as [$label, $value, $color, $picture]): ?>
-        <section class="card stat <?= $color ?>">
-            <div><strong data-count <?= $color === 'red' && $value > 99 ? 'class="long"' : '' ?>><?= $value ?></strong><span><?= $label ?></span></div><?= $picture ?>
-        </section>
+        <section class="card award <?= $color ?>"><?= $picture ?><strong data-count><?= $value ?></strong><p><?= $label ?></p></section>
         <?php endforeach ?>
+        <section class="card award achievement <?= $streak ? 'fire' . fire($streak)[0] : 'none' ?>"><?php fire_details($streak, $today) ?></section>
+        <section class="card award achievement <?= strtolower(medal($habits)[0] ?? 'none') ?>"><?php medal_details($habits) ?></section>
 
         <?php if (!$habits) include 'starters.php' ?>
 
