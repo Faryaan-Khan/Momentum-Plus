@@ -102,7 +102,6 @@ function show(page) {
 
 // Profile pictures: an endless wheel that shows three people
 let wheel = null;
-let goal = 0;
 let spinning;
 let drag;
 function turn(to) {
@@ -119,7 +118,6 @@ function turn(to) {
 // Starts fast and slows down, like a roulette
 function spin(to) {
     cancelAnimationFrame(spinning);
-    goal = to;
     if (calm) return turn(to);
     const from = wheel;
     const start = performance.now();
@@ -132,7 +130,6 @@ function spin(to) {
     spinning = requestAnimationFrame(step);
 }
 turn();
-goal = wheel;
 addEventListener('pointerdown', (event) => {
     const strip = event.target.closest('.strip');
     if (!strip) return;
@@ -183,7 +180,6 @@ function pick(button) {
 addEventListener('click', (event) => {
     const button = event.target.closest('button');
     if (!button) return;
-    if (button.dataset.spin) return spin(goal + Number(button.dataset.spin));
     if (button.away !== undefined) spin(Math.round(wheel + button.away));
     if (button.dataset.best || 'streakAll' in button.dataset) return pick(button);
     if (button.dataset.habit) {
