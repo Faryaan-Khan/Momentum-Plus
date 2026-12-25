@@ -97,6 +97,12 @@ sh tests/login.sh http://localhost/momentum-plus
 | December 2026 | The full habit tracker: [v0.1.0](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.1.0) |
 | Next | v0.2.0: design changes and the live site |
 
+### Versions
+
+| [v0.0.1](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.0.1): first prototype | [v0.1.0](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.1.0): the habit tracker |
+|---|---|
+| <img src="https://github.com/Faryaan-Khan/Momentum-Plus/raw/v0.0.1/docs/v0.0.1-prototype-login.png" alt="The orange login page of v0.0.1" width="400"> | <img src="https://github.com/Faryaan-Khan/Momentum-Plus/raw/v0.1.0/docs/dashboard.png" alt="The purple dashboard of v0.1.0" width="400"> |
+
 ## Credits
 
 Momentum+ began as a university group project by Hammad Hassan, Fathima Wazna Mohamed Sarafathulla, Faryaan Khan Boodhoo and Maria Saibaa. The v0.0.1 code comes from that project: [imhammad/momentum-plus](https://github.com/imhammad/momentum-plus).
