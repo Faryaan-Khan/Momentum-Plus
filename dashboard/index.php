@@ -84,7 +84,7 @@ include 'top.php';
             <h2 style="background:<?= $color ?>"><?= icon($icon) . $label ?></h2>
             <div class="stepper">
                 <button type="button" id="<?= $field ?>-less" aria-label="Less <?= strtolower($label) ?>" data-add="-<?= $step ?>">&minus;</button>
-                <label><input id="<?= $field ?>" inputmode="<?= $decimals ? 'decimal' : 'numeric' ?>" autocomplete="off" data-max="<?= $max ?>" data-decimals="<?= $decimals ?>" placeholder="0" value="<?= isset($entry[$field]) ? (float) $entry[$field] : '' ?>" <?= saves(['action' => 'day', 'field' => $field, 'day' => $day]) ?>><?= $unit ?></label>
+                <label><input id="<?= $field ?>" inputmode="<?= $decimals ? 'decimal' : 'numeric' ?>" autocomplete="off" aria-description="0 to <?= $max ?>" data-max="<?= $max ?>" data-decimals="<?= $decimals ?>" placeholder="0" value="<?= isset($entry[$field]) ? (float) $entry[$field] : '' ?>" <?= saves(['action' => 'day', 'field' => $field, 'day' => $day]) ?>><?= $unit ?></label>
                 <button type="button" id="<?= $field ?>-more" aria-label="More <?= strtolower($label) ?>" data-add="<?= $step ?>">+</button>
             </div>
         </section>

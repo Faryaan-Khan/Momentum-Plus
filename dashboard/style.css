@@ -388,7 +388,7 @@ h2 + .bars { margin-top: 24px; }
 .problem { display: none; margin-top: 8px; font-size: 13px; color: var(--red); }
 .bad .problem { display: block; }
 .fields.even .good input, .fields.even .good select { box-shadow: inset 4px 4px 10px #b8ffd1, inset -4px -4px 10px #fff, 0 0 0 2px #00c896; }
-.fields.even .bad input, .fields.even .bad select { box-shadow: inset 4px 4px 10px #ffb8c4, inset -4px -4px 10px #fff, 0 0 0 2px #ff3b5c; }
+.fields.even .bad input, .fields.even .bad select, .stepper input[aria-invalid=true][aria-invalid] { box-shadow: inset 4px 4px 10px #ffb8c4, inset -4px -4px 10px #fff, 0 0 0 2px #ff3b5c; }
 .notes h2 { margin-bottom: 16px; }
 .plain li { padding: 16px 0; border-bottom: 1px solid #d5dae2; }
 .plain li:last-child { border: 0; }

@@ -213,10 +213,10 @@ addEventListener('click', (event) => {
         form.name.focus();
     } else if (button.dataset.add) {
         const input = button.parentElement.querySelector('input');
-        // Less than nothing logged is still nothing logged
-        if (input.value === '' && button.dataset.add < 0) return;
-        const sum = Number(input.value.replace(',', '.')) + Number(button.dataset.add);
-        input.value = Number(Math.min(Math.max(sum, 0), input.dataset.max).toFixed(input.dataset.decimals));
+        const old = Number(input.value.replace(',', '.'));
+        const next = Number(Math.min(Math.max(old + Number(button.dataset.add), 0), input.dataset.max).toFixed(input.dataset.decimals));
+        if (next === old) return shake(input);
+        input.value = next;
         input.dispatchEvent(new Event('change', { bubbles: true }));
     } else if (button.dataset.save && (!button.dataset.confirm || confirm(button.dataset.confirm))) {
         save(JSON.parse(button.dataset.save));
@@ -225,22 +225,32 @@ addEventListener('click', (event) => {
     }
 });
 
-// Sleep, water and steps: a key or paste that would not leave a number is undone
+// Sleep, water and steps: a number that is too high turns red
+const wrong = (input) => !(Number(input.value.replace(',', '.')) <= input.dataset.max);
+function shake(input) {
+    input.setAttribute('aria-invalid', true);
+    input.animate(calm ? [] : { transform: [0, -7, 7, -5, 5, -2, 0].map((x) => `translateX(${x}px)`) }, 450)
+        .onfinish = () => input.setAttribute('aria-invalid', wrong(input));
+}
+// A key or paste that would not leave a number is undone
 addEventListener('beforeinput', ({ target }) => { if (target.dataset.max) target.before = target.value; });
 addEventListener('input', ({ target }) => {
+    if (!target.dataset.max) return;
     const decimals = Number(target.dataset.decimals);
-    if (target.dataset.max && !(decimals ? new RegExp(`^\\d{0,2}([.,]\\d{0,${decimals}})?$`) : /^\d{0,6}$/).test(target.value)) target.value = target.before;
+    const undo = !(decimals ? new RegExp(`^\\d{0,2}([.,]\\d{0,${decimals}})?$`) : /^\d{0,6}$/).test(target.value);
+    if (undo) target.value = target.before;
+    if (undo || (wrong(target) && /\d/.test(target.value))) shake(target);
+    else target.setAttribute('aria-invalid', false);
 });
 
 addEventListener('change', (event) => {
     const input = event.target;
     if (input.dataset.max && input.value !== '') {
-        const number = Number(input.value.replace(',', '.'));
-        if (!(number <= input.dataset.max)) {
+        if (wrong(input)) {
             input.value = input.defaultValue;
-            return say(`Enter 0 to ${Number(input.dataset.max).toLocaleString('en')} ${input.parentElement.textContent.trim()}.`);
+            return shake(input);
         }
-        input.value = number;
+        input.value = Number(input.value.replace(',', '.'));
     }
     if (input.dataset.photo) return savePhoto(input);
     if (!input.dataset.save) return;
