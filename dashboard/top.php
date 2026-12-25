@@ -35,14 +35,11 @@ $pages = ['./' => ['grid', 'Dashboard'], 'habits.php' => ['list', 'My Habits'], 
     <symbol id="icon-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 10-13h-7z"/></symbol>
     <symbol id="icon-bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 22h4"/></symbol>
     <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></symbol>
-    <symbol id="icon-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7 14c2 4 8 4 10 0M9 9h.010M15 9h.010"/></symbol>
     <symbol id="icon-mood-1" viewBox="0 0 24 24"><path d="M4.500 9c.8 1.600 3.200 1.600 4 0M15.500 9c.8 1.600 3.200 1.600 4 0M7.500 18c2-3.600 7-3.600 9 0"/></symbol>
     <symbol id="icon-mood-2" viewBox="0 0 24 24"><path d="M7.500 7.500v2M16.500 7.500v2M8 17c2-2 6-2 8 0"/></symbol>
     <symbol id="icon-mood-3" viewBox="0 0 24 24"><path d="M7.500 7.500v2M16.500 7.500v2M8 16h8"/></symbol>
     <symbol id="icon-mood-4" viewBox="0 0 24 24"><path d="M7.500 7.500v2M16.500 7.500v2M7.500 14.500c2 3 7 3 9 0"/></symbol>
     <symbol id="icon-mood-5" viewBox="0 0 24 24"><path d="M4.500 9.500c.8-2 3.200-2 4 0M15.500 9.500c.8-2 3.200-2 4 0M6.500 13.500h11c0 6.500-11 6.500-11 0z"/></symbol>
-    <symbol id="icon-moon" viewBox="0 0 24 24"><path d="M20 14A9 9 0 1 1 10 4a7 7 0 0 0 10 10z"/></symbol>
-    <symbol id="icon-drop" viewBox="0 0 24 24"><path d="M12 2s7 8 7 13a7 7 0 0 1-14 0c0-5 7-13 7-13z"/></symbol>
     <symbol id="icon-shoe" viewBox="0 0 24 24"><path d="M3 7v11h18v-3c0-2-6-2-9-8-3 2-6 2-9 0zM3 14h18"/></symbol>
     <symbol id="icon-user" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/></symbol>
     <symbol id="icon-logout" viewBox="0 0 24 24"><path d="M9 21H4V3h5M16 17l5-5-5-5M21 12H9"/></symbol>

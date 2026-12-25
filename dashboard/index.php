@@ -71,21 +71,21 @@ include 'top.php';
             <?php endif ?>
         </nav>
 
-        <section class="card metric">
-            <h2 style="background:#7a3fc4"><?= icon('smile') ?>Mood</h2>
+        <section class="card metric mood-glass">
+            <h2><img src="glass-mood-icon.svg" alt="">Mood</h2>
             <div class="moods">
                 <?php foreach (MOODS as $level => $label): $on = ($entry['Mood'] ?? 0) == $level; ?>
                 <button type="button" id="mood<?= $level ?>" title="<?= $label ?>" aria-label="<?= $label ?>" aria-pressed="<?= $on ? 'true' : 'false' ?>" <?= saves(['action' => 'day', 'field' => 'Mood', 'value' => $on ? '' : $level, 'day' => $day]) ?>><?= icon("mood-$level") ?></button>
                 <?php endforeach ?>
             </div>
         </section>
-        <?php foreach ([['Sleep', 'moon', '#3444d5', 'SleepHours', 'hours', 0.5], ['Water', 'drop', '#0077b5', 'WaterLitres', 'litres', 0.25], ['Steps', 'shoe', '#a90d1d', 'Steps', 'steps', 500]] as [$label, $icon, $color, $field, $unit, $step]): [$max, $decimals] = DAY_LIMITS[$field]; ?>
-        <section class="card metric">
-            <h2 style="background:<?= $color ?>"><?= icon($icon) . $label ?></h2>
+        <?php foreach ([['Sleep', 'SleepHours', 'hours', 0.5], ['Water', 'WaterLitres', 'litres', 0.25], ['Steps', 'Steps', 'steps', 500]] as [$label, $field, $unit, $step]): $name = strtolower($label); [$max, $decimals] = DAY_LIMITS[$field]; ?>
+        <section class="card metric <?= $name ?>-glass">
+            <h2><img src="glass-<?= $name ?>-icon.svg" alt=""><?= $label ?></h2>
             <div class="stepper">
-                <button type="button" id="<?= $field ?>-less" aria-label="Less <?= strtolower($label) ?>" data-add="-<?= $step ?>">&minus;</button>
+                <button type="button" id="<?= $field ?>-less" aria-label="Less <?= $name ?>" data-add="-<?= $step ?>">&minus;</button>
                 <label><input id="<?= $field ?>" inputmode="<?= $decimals ? 'decimal' : 'numeric' ?>" autocomplete="off" aria-description="0 to <?= $max ?>" data-max="<?= $max ?>" data-decimals="<?= $decimals ?>" placeholder="0" value="<?= isset($entry[$field]) ? (float) $entry[$field] : '' ?>" <?= saves(['action' => 'day', 'field' => $field, 'day' => $day]) ?>><?= $unit ?></label>
-                <button type="button" id="<?= $field ?>-more" aria-label="More <?= strtolower($label) ?>" data-add="<?= $step ?>">+</button>
+                <button type="button" id="<?= $field ?>-more" aria-label="More <?= $name ?>" data-add="<?= $step ?>">+</button>
             </div>
         </section>
         <?php endforeach ?>
