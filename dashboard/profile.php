@@ -4,6 +4,8 @@ $title = 'Profile';
 $habits = load_habits($userID, $today);
 $age = $user['DOB'] ? date_diff(date_create($user['DOB']), date_create($today))->y : null;
 $streak = $habits ? max(array_column($habits, 'streak')) : 0;
+$badges = count_badges($habits);
+[$medal, $next, $left] = medal($badges);
 include 'top.php';
 ?>
         <section class="card wide center">
@@ -13,7 +15,7 @@ include 'top.php';
             <div class="facts">
                 <p><b><?= $age ?? '-' ?></b>Age</p>
                 <p><b class="<?= $streak ? '' : 'cold' ?>"><img class="fire" src="fire.svg" alt=""><?= $streak ?></b>Day streak</p>
-                <p><b><?= count_badges($habits) ?></b>Badges</p>
+                <p><b class="medal <?= strtolower($medal ?? 'none') ?>"><svg viewBox="0 0 48 60" aria-hidden="true"><path class="ribbon" d="M12 30 5 56l9-4 6 7 6-24zM36 30l7 26-9-4-6 7-6-24z"/><path class="edge" d="m24 1 6 4 7-1 3 7 6 4-1 7 1 7-6 4-3 7-7-1-6 4-6-4-7 1-3-7-6-4 1-7-1-7 6-4 3-7 7 1z"/><circle class="face" cx="24" cy="22" r="14.500"/><path class="shine" d="M24 7.500a14.500 14.500 0 0 0-10.250 24.750l20.500-20.500A14.500 14.500 0 0 0 24 7.500z"/><path class="star" d="m24 12.500 2.900 6 6.600.9-4.800 4.600 1.200 6.500-5.900-3.100-5.900 3.100 1.200-6.500-4.800-4.600 6.600-.9z"/></svg><?= $badges ?></b>Badges<small><?= $next ? "$left more for $next" : 'Diamond, the highest' ?></small></p>
             </div>
             <h3 class="pick-title">Choose your picture</h3>
             <div class="picks">

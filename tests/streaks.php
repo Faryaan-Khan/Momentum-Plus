@@ -38,6 +38,11 @@ same([['Run' => 'Keep your 7 day streak'], ['You completed 100% of your habits' 
 same('Tick or skip 1 habit', $notes($run6, '2026-03-10')[0]['Yesterday is not complete'], 'yesterday missed');
 same('Welcome to Momentum+', notifications([], '2026-03-10')[0][0][2], 'a new user is welcomed');
 
+same([null, 'Bronze', 1], medal(0), 'no medal yet');
+same(['Bronze', 'Silver', 1], medal(3), 'one badge before Silver');
+same(['Silver', 'Gold', 4], medal(4), 'Silver at 4');
+same(['Diamond', null, 0], medal(15), 'the highest medal');
+
 same(false, valid_day('2026-02-30', '2026-03-10'), 'impossible date refused');
 same(false, valid_day('2026-03-11', '2026-03-10'), 'future refused');
 same(true, valid_day('2026-03-10', '2026-03-10'), 'today accepted');

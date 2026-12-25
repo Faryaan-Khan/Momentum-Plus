@@ -2,6 +2,8 @@
 // Functions only, so tests can load this file without a database.
 
 const BADGES = ['Bronze' => 7, 'Silver' => 30, 'Gold' => 90];
+// Badges needed for each medal colour. Every habit can earn three
+const MEDALS = ['Bronze' => 1, 'Silver' => 4, 'Gold' => 8, 'Diamond' => 15];
 const CATEGORIES = ['Fitness' => 'amber', 'Study' => 'purple', 'Sleep' => 'red', 'Nutrition' => 'blue', 'Mindfulness' => 'pink', 'Productivity' => 'green'];
 const MOODS = [1 => ['😞', 'Awful'], ['😕', 'Bad'], ['😐', 'Okay'], ['🙂', 'Good'], ['😄', 'Great']];
 const GENDERS = ['Female', 'Male', 'Other'];
@@ -193,6 +195,18 @@ function minutes_per_day(array $activities) {
         $minutes[$activity['Day']] = ($minutes[$activity['Day']] ?? 0) + $activity['Minutes'];
     }
     return $minutes;
+}
+
+// [medal now, next medal, badges still needed for it]
+function medal($badges) {
+    $now = null;
+    foreach (MEDALS as $name => $needed) {
+        if ($badges < $needed) {
+            return [$now, $name, $needed - $badges];
+        }
+        $now = $name;
+    }
+    return [$now, null, 0];
 }
 
 function count_badges(array $habits) {
