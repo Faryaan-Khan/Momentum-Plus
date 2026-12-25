@@ -3,7 +3,9 @@
 
 const BADGES = ['Bronze' => 7, 'Silver' => 30, 'Gold' => 90];
 // Badges needed for each medal colour. Every habit can earn three
-const MEDALS = ['Bronze' => 1, 'Silver' => 4, 'Gold' => 8, 'Diamond' => 15];
+const MEDALS = ['Bronze' => 1, 'Silver' => 4, 'Gold' => 8];
+// Diamond counts Gold badges instead, so many short streaks cannot reach it
+const DIAMOND_GOLDS = 5;
 const CATEGORIES = ['Fitness' => 'amber', 'Study' => 'purple', 'Sleep' => 'red', 'Nutrition' => 'blue', 'Mindfulness' => 'pink', 'Productivity' => 'green'];
 const MOODS = [1 => ['😞', 'Awful'], ['😕', 'Bad'], ['😐', 'Okay'], ['🙂', 'Good'], ['😄', 'Great']];
 const GENDERS = ['Female', 'Male', 'Other'];
@@ -197,16 +199,22 @@ function minutes_per_day(array $activities) {
     return $minutes;
 }
 
-// [medal now, next medal, badges still needed for it]
-function medal($badges) {
+// [medal now, next medal, what is still needed for it]
+function medal(array $habits) {
+    $golds = count(array_filter($habits, fn($habit) => $habit['best'] >= BADGES['Gold']));
+    if ($golds >= DIAMOND_GOLDS) {
+        return ['Diamond', null, ''];
+    }
+    $badges = count_badges($habits);
     $now = null;
     foreach (MEDALS as $name => $needed) {
         if ($badges < $needed) {
-            return [$now, $name, $needed - $badges];
+            return [$now, $name, $needed - $badges . ' more'];
         }
         $now = $name;
     }
-    return [$now, null, 0];
+    $left = DIAMOND_GOLDS - $golds;
+    return [$now, 'Diamond', "$left more Gold " . ($left === 1 ? 'badge' : 'badges')];
 }
 
 function count_badges(array $habits) {

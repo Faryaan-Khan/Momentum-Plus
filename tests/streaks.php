@@ -38,10 +38,13 @@ same([['Run' => 'Keep your 7 day streak'], ['You completed 100% of your habits' 
 same('Tick or skip 1 habit', $notes($run6, '2026-03-10')[0]['Yesterday is not complete'], 'yesterday missed');
 same('Welcome to Momentum+', notifications([], '2026-03-10')[0][0][2], 'a new user is welcomed');
 
-same([null, 'Bronze', 1], medal(0), 'no medal yet');
-same(['Bronze', 'Silver', 1], medal(3), 'one badge before Silver');
-same(['Silver', 'Gold', 4], medal(4), 'Silver at 4');
-same(['Diamond', null, 0], medal(15), 'the highest medal');
+$with = fn(...$best) => medal(array_map(fn($days) => ['best' => $days], $best));
+same([null, 'Bronze', '1 more'], $with(), 'no medal yet');
+same(['Bronze', 'Silver', '1 more'], $with(90), 'one habit with every badge');
+same(['Silver', 'Gold', '4 more'], $with(7, 7, 7, 7), 'Silver at 4');
+same(['Gold', 'Diamond', '5 more Gold badges'], $with(...array_fill(0, 20, 30)), 'many short streaks do not reach Diamond');
+same(['Gold', 'Diamond', '1 more Gold badge'], $with(90, 90, 90, 90, 89), 'a day before Diamond');
+same(['Diamond', null, ''], $with(90, 90, 90, 90, 90), 'Gold on five habits');
 
 same(false, valid_day('2026-02-30', '2026-03-10'), 'impossible date refused');
 same(false, valid_day('2026-03-11', '2026-03-10'), 'future refused');
