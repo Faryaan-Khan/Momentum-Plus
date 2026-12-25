@@ -89,13 +89,13 @@ include 'top.php';
                 <?php endforeach ?>
             </div>
         </section>
-        <?php foreach ([['Sleep', 'SleepHours', 'hours', 0.5], ['Water', 'WaterLitres', 'litres', 0.25], ['Steps', 'Steps', 'steps', 500]] as [$label, $field, $unit, $step]): $name = strtolower($label); [$max, $decimals] = DAY_LIMITS[$field]; ?>
-        <section class="card metric <?= $name ?>-glass">
-            <h2><img src="glass-<?= $name ?>-icon.svg" alt=""><?= $label ?></h2>
+        <?php foreach ([['Sleep', 'SleepHours', 'hours', 0.5], ['Water', 'WaterLitres', 'litres', 0.25], ['Steps', 'Steps', 'steps', 500]] as [$label, $field, $unit, $step]): $kind = strtolower($label); [$max, $decimals] = DAY_LIMITS[$field]; ?>
+        <section class="card metric <?= $kind ?>-glass">
+            <h2><img src="glass-<?= $kind ?>-icon.svg" alt=""><?= $label ?></h2>
             <div class="stepper">
-                <button type="button" id="<?= $field ?>-less" aria-label="Less <?= $name ?>" data-add="-<?= $step ?>">&minus;</button>
+                <button type="button" id="<?= $field ?>-less" aria-label="Less <?= $kind ?>" data-add="-<?= $step ?>">&minus;</button>
                 <label><input id="<?= $field ?>" inputmode="<?= $decimals ? 'decimal' : 'numeric' ?>" autocomplete="off" aria-description="0 to <?= $max ?>" data-max="<?= $max ?>" data-decimals="<?= $decimals ?>" placeholder="0" value="<?= isset($entry[$field]) ? (float) $entry[$field] : '' ?>" <?= saves(['action' => 'day', 'field' => $field, 'day' => $day]) ?>><?= $unit ?></label>
-                <button type="button" id="<?= $field ?>-more" aria-label="More <?= $name ?>" data-add="<?= $step ?>">+</button>
+                <button type="button" id="<?= $field ?>-more" aria-label="More <?= $kind ?>" data-add="<?= $step ?>">+</button>
             </div>
         </section>
         <?php endforeach ?>
@@ -148,7 +148,7 @@ include 'top.php';
 
         <div class="column wide">
             <div class="pair">
-                <section class="card center target">
+                <section class="card center">
                     <h2><?= $day === $today ? "Today's Target" : 'Target' ?></h2>
                     <div class="ring" style="--value:<?= $due ? $done / $due : 0 ?>">
                         <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50"/><circle class="value" cx="60" cy="60" r="50" pathLength="1"/></svg>
@@ -156,20 +156,12 @@ include 'top.php';
                     </div>
                     <p><?= $due ? ($done === $due ? 'All done, well done!' : "$done of $due habits done") : 'Nothing due' ?></p>
                 </section>
-                <section class="card">
+                <section class="card column">
                     <div class="row"><h2>Activity Minutes</h2><b class="big"><?= array_sum($moves) ?></b></div>
                     <?php if (array_sum($moves)): ?>
-                    <svg class="line spark" viewBox="0 0 300 60" preserveAspectRatio="none" role="img" aria-label="Activity minutes in the last 7 days"><path class="curve" pathLength="1" d="<?= curve($spark) ?>"/></svg>
+                    <svg class="spark" viewBox="0 0 300 60" preserveAspectRatio="none" role="img" aria-label="Activity minutes in the last 7 days"><path class="trace" d="<?= curve($spark) ?>"/></svg>
                     <?php else: ?>
                     <p><a href="fitness.php">Log an activity</a></p>
-                    <?php endif ?>
-                </section>
-                <section class="card row">
-                    <?php if ($goals): $goal = $goals[0]; ?>
-                    <div class="ring small" style="--value:<?= $goal['habit']['streak'] / $goal['days'] ?>"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50"/><circle class="value" cx="60" cy="60" r="50" pathLength="1"/></svg><b><?= round(100 * $goal['habit']['streak'] / $goal['days']) ?>%</b></div>
-                    <p class="right"><b class="big"><?= $goal['habit']['streak'] . ' / ' . $goal['days'] ?></b><br>Days to <?= $goal['badge'] ?></p>
-                    <?php else: ?>
-                    <p><?= $habits ? 'You earned every badge!' : 'Add a habit to start earning badges.' ?></p>
                     <?php endif ?>
                 </section>
             </div>

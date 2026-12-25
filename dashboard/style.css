@@ -116,7 +116,6 @@ main > .card { height: 100%; }
 .column { display: flex; flex-direction: column; gap: 30px; min-width: 0; height: 100%; }
 .column > :last-child { flex: 1; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
-.target { grid-column: 1 / -1; }
 .row { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
 .center { text-align: center; }
 .right { text-align: right; }
@@ -137,9 +136,6 @@ main > .card { height: 100%; }
 .bars i { width: 100%; border-radius: 6px; background: linear-gradient(var(--purple), #7a18d6); transform: scaleY(0); transform-origin: bottom; transition: transform 1s ease, filter .3s; }
 .ready .bars i { transform: none; }
 .bars a:hover i { filter: brightness(1.2); }
-.line { width: 100%; max-height: 220px; margin-top: 16px; fill: none; overflow: visible; }
-.curve { stroke: var(--purple); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.4s ease; }
-.ready .curve { stroke-dashoffset: 0; }
 /* As tall as the sleep graph next to it */
 .column.fill { gap: 0; }
 .fill .bars { flex: none; margin-top: auto; }
@@ -149,8 +145,9 @@ main > .card { height: 100%; }
 .level { position: absolute; right: 0; bottom: calc(30px + var(--y) * 206px); height: 0; border-top: 1px dashed #cfd4dc; font-size: 14px; line-height: 0; color: var(--muted); }
 .level { left: 34px; text-indent: -34px; }
 .plot { position: relative; display: flex; height: 100%; }
-.plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; clip-path: inset(-10px 100% -10px 0); transition: clip-path 1.4s ease; }
-.ready .plot svg { clip-path: inset(-10px 0 -10px 0); }
+.plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.plot svg, .spark { clip-path: inset(-10px 100% -10px -10px); transition: clip-path 1.4s ease; }
+.ready :is(.plot svg, .spark) { clip-path: inset(-10px); }
 .trace { fill: none; stroke: var(--purple); stroke-width: 4; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .plot a { position: relative; flex: 1; min-width: 0; color: var(--muted); }
 .plot small { position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); font-size: 14px; line-height: 1; }
@@ -172,14 +169,12 @@ main > .card { height: 100%; }
 .ranges a { padding: 6px 14px; border-radius: 10px; font-size: 14px; color: var(--muted); transition: all .3s ease; }
 .ranges a:hover { color: var(--violet); }
 .ranges [aria-current] { background: var(--surface); box-shadow: 3px 3px 8px var(--dark), -3px -3px 8px #fff; color: var(--deep); font-weight: 600; }
-.spark { height: 50px; }
+.spark { width: 100%; height: 0; min-height: 90px; overflow: visible; }
 .ring { position: relative; width: 176px; margin: 20px auto; display: grid; place-items: center; }
 .ring svg { width: 100%; transform: rotate(-90deg); fill: none; stroke: #f6f8f9; stroke-width: 12; }
 .ring .value { stroke: var(--purple); stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1s ease; }
 .ready .ring .value { stroke-dashoffset: calc(1 - var(--value)); }
 .ring b { position: absolute; width: 56%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: #fff; box-shadow: 0 3px 10px rgba(0, 0, 0, .12); font-size: 20px; font-weight: 600; color: #111; }
-.ring.small { width: 84px; margin: 0; }
-.ring.small b { font-size: 14px; background: none; box-shadow: none; }
 
 /* Lists */
 .facts { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 22px; }
@@ -528,8 +523,6 @@ dialog select, .fields select { appearance: none; padding-right: 48px; backgroun
     main { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     main > .wide { grid-column: 1 / -1; }
     main > .half { grid-column: span 2; }
-    .wide > .pair { grid-template-columns: repeat(3, 1fr); }
-    .target { grid-column: auto; }
 }
 @media (max-width: 1200px) {
     main > .stat, main > .award, main > .metric { grid-column: span 2; }
@@ -561,7 +554,7 @@ dialog select, .fields select { appearance: none; padding-right: 48px; backgroun
     .stat .icon { width: 28px; }
     main > .metric { grid-column: 1 / -1; }
     .metric, .award { order: 0; }
-    .pair, .trio, .wide > .pair { grid-template-columns: 1fr; gap: 22px; }
+    .pair, .trio { grid-template-columns: 1fr; gap: 22px; }
     .plot span { font-size: 11px; }
     .week { gap: 6px; }
     .map { zoom: 1; }

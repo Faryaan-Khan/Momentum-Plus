@@ -18,6 +18,7 @@ expect 'html/login.html' "$(curl -s -o /dev/null -w '%{redirect_url}' "$BASE/das
 expect 'google=' "$(curl -s -o /dev/null -w '%{redirect_url}' "$BASE/php/google.php?code=fake&state=fake")"
 SESSION=$(curl -s -c - -o /dev/null -d 'email=t@example.com&pwd=123456' "$BASE/php/login.php" | awk '$6 == "PHPSESSID" { print $7 }')
 expect '&lt;b&gt;Test' "$(curl -s -b "PHPSESSID=$SESSION; tz=UTC" "$BASE/dashboard/")"
+expect '<h2>&lt;b&gt;Test</h2>' "$(curl -s -b "PHPSESSID=$SESSION; tz=UTC" "$BASE/dashboard/")"
 
 save() { curl -s -b "PHPSESSID=$SESSION; tz=UTC" -H 'X-Momentum: 1' -d "$1" "$BASE/dashboard/save.php"; }
 page() { curl -s -b "PHPSESSID=$SESSION; tz=UTC" "$BASE/dashboard/$1"; }
