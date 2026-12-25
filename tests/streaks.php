@@ -11,10 +11,11 @@ function same($expected, $actual, $what) {
 }
 
 $log = fn(...$days) => array_fill_keys($days, 'done');
-same([0, 0], streaks([], '2026-03-10'), 'no logs');
-same([2, 2], streaks($log('2026-02-28', '2026-03-01'), '2026-03-02'), 'open today keeps the streak, across months');
-same([0, 2], streaks($log('2026-02-28', '2026-03-01'), '2026-03-03'), 'a missed day ends the streak');
-same([2, 2], streaks($log('2026-03-01', '2026-03-03') + ['2026-03-02' => 'skipped'], '2026-03-03'), 'a skipped day keeps the streak');
+$run = fn(...$given) => array_slice(streaks(...$given), 0, 2);
+same([0, 0], $run([], '2026-03-10'), 'no logs');
+same([2, 2], $run($log('2026-02-28', '2026-03-01'), '2026-03-02'), 'open today keeps the streak, across months');
+same([0, 2], $run($log('2026-02-28', '2026-03-01'), '2026-03-03'), 'a missed day ends the streak');
+same([2, 2], $run($log('2026-03-01', '2026-03-03') + ['2026-03-02' => 'skipped'], '2026-03-03'), 'a skipped day keeps the streak');
 
 $habit = fn($log) => ['CreatedOn' => '2026-03-02', 'log' => $log];
 same([1, 2], day_score([$habit($log('2026-03-02')), $habit([])], '2026-03-02'), 'one of two done');
@@ -24,6 +25,18 @@ same(null, percent([$habit(['2026-03-02' => 'skipped'])], ['2026-03-02']), 'skip
 same(['Bronze', 7, 1], next_badge(['streak' => 6, 'best' => 6]), 'one day to Bronze');
 same(['Silver', 30, 23], next_badge(['streak' => 7, 'best' => 7]), 'Bronze earned at 7');
 same(null, next_badge(['streak' => 0, 'best' => 90]), 'every badge earned');
+
+// 2026-03-08 is a Sunday
+$run6 = ['Name' => 'Run', 'Category' => 'Fitness', 'CreatedOn' => '2026-03-02', 'log' => $log(...last_days('2026-03-07', 6))];
+$notes = function ($habit, $today) {
+    [$habit['streak'], $habit['best'], $habit['earned']] = streaks($habit['log'], $today);
+    return array_map(fn($notes) => array_column($notes, 3, 2), notifications([$habit], $today));
+};
+same([['Run' => 'Do it today to earn Bronze'], []], $notes($run6, '2026-03-08'), 'one day before a badge');
+$run6['log'] += $log('2026-03-08');
+same([['Run' => 'Keep your 7 day streak'], ['You completed 100% of your habits' => 'Week of 2 March', 'You earned Bronze' => 'Run, Yesterday']], $notes($run6, '2026-03-09'), 'badge and last week');
+same('Tick or skip 1 habit', $notes($run6, '2026-03-10')[0]['Yesterday is not complete'], 'yesterday missed');
+same('Welcome to Momentum+', notifications([], '2026-03-10')[0][0][2], 'a new user is welcomed');
 
 same(false, valid_day('2026-02-30', '2026-03-10'), 'impossible date refused');
 same(false, valid_day('2026-03-11', '2026-03-10'), 'future refused');

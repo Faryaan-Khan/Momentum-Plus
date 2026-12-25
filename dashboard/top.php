@@ -4,17 +4,7 @@ $user = $_SESSION['user'];
 $name = trim($user['FirstName'] . ' ' . $user['LastName']);
 $initial = mb_strtoupper(mb_substr($user['FirstName'], 0, 1));
 $pages = ['./' => ['grid', 'Dashboard'], 'habits.php' => ['list', 'My Habits'], 'log.php' => ['calendar', 'Daily Log'], 'fitness.php' => ['chart', 'Fitness'], 'rewards.php' => ['trophy', 'Rewards']];
-
-$alerts = [];
-foreach ($habits as $habit) {
-    if (!isset($habit['log'][$today])) {
-        $alerts[] = [$habit['Name'], $habit['streak'] ? "Keep your {$habit['streak']} day streak" : 'Not done yet today'];
-    }
-}
-$weekScore = percent($habits, last_days($today, 7));
-$messages = $weekScore === null
-    ? [['Welcome to Momentum+', 'Add your first habit to begin.']]
-    : [["You completed $weekScore% of your habits", 'Last 7 days']];
+[$openNotes, $pastNotes] = notifications($habits, $today);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -45,7 +35,6 @@ $messages = $weekScore === null
     <symbol id="icon-star" viewBox="0 0 24 24"><path d="m12 2 3 7 7 .6-5.300 4.700 1.600 7.200L12 17.600 5.700 21.500l1.600-7.200L2 9.600 9 9z"/></symbol>
     <symbol id="icon-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.500"/><path d="m8 12 3 3 5-6"/></symbol>
     <symbol id="icon-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 10-13h-7z"/></symbol>
-    <symbol id="icon-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 7 9-7"/></symbol>
     <symbol id="icon-bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 22h4"/></symbol>
     <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></symbol>
     <symbol id="icon-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7 14c2 4 8 4 10 0M9 9h.010M15 9h.010"/></symbol>
@@ -75,18 +64,15 @@ $messages = $weekScore === null
         </div>
         <label class="search"><?= icon('search') ?><input type="search" id="search" placeholder="Search this page" aria-label="Search this page"></label>
         <div class="side">
-        <?php foreach ([['Messages', 'mail', $messages], ['Reminders', 'bell', $alerts]] as [$label, $icon, $items]): ?>
-        <details class="dropdown" id="<?= $icon ?>-menu" data-live>
-            <summary aria-label="<?= $label . ', ' . count($items) ?>"><span class="round"><?= icon($icon) ?></span><?php if ($items): ?><span class="count-badge"><?= count($items) ?></span><?php endif ?></summary>
+        <details class="dropdown" id="bell-menu" data-live>
+            <summary aria-label="Notifications, <?= count($openNotes) ?> to do"><span class="round"><?= icon('bell') ?></span><?php if ($openNotes): ?><span class="count-badge"><?= count($openNotes) ?></span><?php endif ?></summary>
             <div class="menu-panel">
-                <h2><?= $label ?></h2>
-                <?php foreach ($items as [$text, $detail]): ?>
-                <p><?= e($text) ?><small><?= $detail ?></small></p>
-                <?php endforeach ?>
-                <?php if (!$items): ?><p>Nothing left for today.</p><?php endif ?>
+                <h2>Notifications</h2>
+                <?php foreach (array_slice([...$openNotes, ...$pastNotes], 0, 4) as $note) echo note($note) ?>
+                <?php if (!$openNotes && !$pastNotes): ?><p>All done for today.</p><?php endif ?>
+                <a class="see-all" href="notifications.php">See all notifications</a>
             </div>
         </details>
-        <?php endforeach ?>
         <details class="dropdown profile">
             <summary><span class="avatar"><?= e($initial) ?></span><span class="who"><b><?= e($name) ?></b><small>Active User</small></span></summary>
             <div class="menu-panel"><a href="../php/logout.php"><?= icon('logout') ?>Log out</a></div>

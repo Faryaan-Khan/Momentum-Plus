@@ -71,8 +71,14 @@ header { display: grid; grid-template-columns: 1fr minmax(0, 380px) 1fr; align-i
 .dropdown summary { list-style: none; }
 .dropdown summary::-webkit-details-marker { display: none; }
 .count-badge { position: absolute; top: -4px; right: -4px; min-width: 25px; line-height: 25px; border-radius: 13px; background: var(--red); color: #fff; font-size: 13px; font-weight: 600; text-align: center; pointer-events: none; }
-.menu-panel { position: absolute; right: 0; top: calc(100% + 14px); z-index: 4; width: 290px; padding: 20px; border-radius: 20px; background: var(--bg); box-shadow: 8px 8px 24px rgba(60, 65, 90, .3); animation: drop .25s ease; }
+.menu-panel { position: absolute; right: 0; top: calc(100% + 14px); z-index: 4; width: 320px; padding: 20px; border-radius: 20px; background: var(--bg); box-shadow: 8px 8px 24px rgba(60, 65, 90, .3); animation: drop .25s ease; }
 .menu-panel p { padding: 12px 0; border-top: 1px solid #d5dae2; }
+.note { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid #d5dae2; color: #111; transition: transform .3s ease; }
+.note:hover { transform: translateX(4px); }
+.note i { width: 42px; height: 42px; flex: none; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 14%, #fff); color: color-mix(in srgb, var(--c) 75%, #000); }
+.note span { min-width: 0; overflow-wrap: anywhere; line-height: 1.4; }
+.note small { display: block; }
+.menu-panel .see-all { justify-content: center; padding-top: 14px; border-top: 1px solid #d5dae2; font-weight: 500; }
 .menu-panel h2 { padding-bottom: 12px; }
 .menu-panel small { display: block; }
 .menu-panel a { display: flex; gap: 12px; }
@@ -200,6 +206,7 @@ h2 + .bars { margin-top: 24px; }
 .fields label { flex: 1 1 130px; }
 .fields input { height: 52px; }
 .fields label:first-of-type { flex-basis: 100%; }
+.notes h2 { margin-bottom: 16px; }
 .plain li { padding: 16px 0; border-bottom: 1px solid #d5dae2; }
 .plain li:last-child { border: 0; }
 .bar { height: 10px; margin: 12px 0 8px; border-radius: 6px; box-shadow: var(--pressed); overflow: hidden; }
