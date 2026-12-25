@@ -257,7 +257,7 @@ a.award strong { font-size: 42px; line-height: 1.15; }
 a.award .bar { height: 11px; margin: 10px 0 0; padding: 2px; }
 a.award .bar::before { height: 7px; }
 a.award .bar::after { height: 2px; }
-.award > .emblem { height: 118px; margin-bottom: 2px; transition: transform .3s ease; }
+.award > .emblem { height: 90px; margin: 14px 0 4px; transition: transform .3s ease; }
 .award:hover > .emblem { transform: scale(1.06); }
 .award strong { font-size: 58px; line-height: 1.3; color: #000; }
 
