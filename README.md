@@ -84,7 +84,8 @@ sh tests/login.sh http://localhost/momentum-plus
 | January 2026 | First prototype, built as a group project: [v0.0.1](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.0.1) |
 | By March 2026 | New login, sign-up and dashboard design by Faryaan Khan, and this repo created |
 | December 2026 | Login, sign-up and dashboard published here, with tests and hosting setup |
-| Next | v0.1.0: the full habit tracker, online |
+| December 2026 | The full habit tracker: [v0.1.0](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.1.0) |
+| Next | v0.2.0: design changes and the live site |
 
 ## Credits
 
