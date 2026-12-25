@@ -11,6 +11,8 @@ A habit tracker with a soft, neumorphic interface, built with PHP and MySQL.
 
 > **In active development.** Everything below works today when you run it locally. The next step is putting it online.
 
+**[Try the components](https://faryaan-khan.github.io/Momentum-Plus/demo/)** in your browser, or see [every page and component](docs/README.md) in the gallery.
+
 ![Momentum+ dashboard](docs/dashboard.png)
 
 ## Features
@@ -54,6 +56,8 @@ flowchart TB
 | `dashboard/` | Dashboard, habits, daily log, fitness, rewards, notifications and profile pages |
 | `config/` | Database connection |
 | `database/` | Table definitions |
+| `demo/` | Page to try the components, published on GitHub Pages |
+| `docs/` | Screenshots and the [gallery](docs/README.md) |
 | `tests/` | Site and streak tests |
 
 ## Run it locally
