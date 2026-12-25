@@ -41,6 +41,17 @@ addEventListener('click', (event) => {
 });
 addEventListener('keydown', (event) => { if (event.key === 'Escape') { closeDropdowns(); closePopups(); document.activeElement.closest('.achievement button')?.blur(); } });
 
+// The fire and medal boxes play their animation first, then open their road
+addEventListener('click', (event) => {
+    const box = event.target.closest('a.award');
+    if (!box || calm || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    box.classList.add('go');
+    setTimeout(() => { location.href = box.href; }, 750);
+});
+addEventListener('pageshow', () => document.querySelector('.go')?.classList.remove('go'));
+document.getElementById('here')?.scrollIntoView({ block: 'center' });
+
 let latest = 0;
 let hideToast;
 

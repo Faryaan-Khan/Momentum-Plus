@@ -74,8 +74,8 @@ include 'top.php';
         <?php foreach ($stats as [$label, $value, $color, $picture]): ?>
         <section class="card award <?= $color ?>"><?= $picture ?><strong data-count><?= $value ?></strong><p><?= $label ?></p></section>
         <?php endforeach ?>
-        <section class="card award achievement <?= $streak ? 'fire' . fire($streak)[0] : 'none' ?>"><?php fire_details($streak, $today) ?></section>
-        <section class="card award achievement <?= strtolower(medal($habits)[0] ?? 'none') ?>"><?php medal_details($habits) ?></section>
+        <?php fire_box($streak) ?>
+        <?php medal_box($habits) ?>
 
         <?php if (!$habits) include 'starters.php' ?>
 

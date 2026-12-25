@@ -57,6 +57,9 @@ same([.8, .25, .95, 1, 1], [$bar(4, 90), $bar(5, 90), $bar(19, 90), $bar(20, 90)
 same([.5, .999, 1, 1], [fire(500)[4], fire(999)[4], fire(1000)[4], fire(1001)[4]], 'the Eternal bar fills up to 1000 days');
 same(1, count_badges([['streak' => 7, 'best' => 90], ['streak' => 0, 'best' => 90]]), 'only running streaks give active badges');
 same(['default'], array_keys(array_filter(AVATARS, fn($name) => strlen($name) > 10 || !is_file(__DIR__ . "/../dashboard/people/$name.svg"), ARRAY_FILTER_USE_KEY)), 'every person has a picture and a name the database can hold');
+same([-1.0, 0.0, 6.0, 6.5, 22.0, 22.0], array_map(fn($days) => round(road_place($days, [...array_slice(FIRE_STOPS, 0, 7), 9, ...array_slice(FIRE_STOPS, 8)]), 2), [0, 1, 7, 8, 500, 900]), 'place on the fire road');
+same([], array_diff(FIRES, FIRE_STOPS), 'every fire is on the fire road');
+same([-1, 2, 4, 6, 19], array_map(fn($streaks) => medal_place(array_map(fn($streak) => ['streak' => $streak], $streaks)), [[], [1, 1, 3], [1, 1, 1, 1, 1], [9, 9, 1, 1, 1], array_fill(0, 6, 900)]), 'place on the medal road');
 same([0, 1], record(9, 9), 'on the highest streak right now');
 same([8, 0.2], record(2, 9), 'eight more days beat a highest of nine');
 same('', long_time(27, '2026-12-25'), 'under a month only shows days');

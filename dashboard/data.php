@@ -9,6 +9,8 @@ const MEDAL_NEEDS = 5;
 const GOLD_MAX = 20;
 const STREAK_MAX = 1000;
 // Fire next to the streak => days in a row it needs. The gaps grow, so every new fire is an event
+// The stops on the fire road. Every fire is one of them
+const FIRE_STOPS = [1, 2, 3, 4, 5, 6, 7, 10, 14, 21, 30, 45, 60, 80, 100, 150, 200, 250, 300, 350, 400, 450, 500];
 const FIRES = ['Spark' => 1, 'Flame' => 7, 'Blaze' => 30, 'Inferno' => 100, 'Nova' => 250, 'Eternal' => 500];
 // Habits can be ticked today and this many days back. Below 7, or Bronze could be earned in one go
 const LATE_DAYS = 3;
@@ -209,9 +211,9 @@ function minutes_per_day(array $activities) {
 // [medal now, next medal, what is still needed for it, how full its bar is from 0 to 1]
 function medal(array $habits) {
     $now = null;
+    $counts = medal_counts($habits);
     foreach (MEDALS as $name => $unit) {
-        $days = BADGES[strtok($unit, ' ')] ?? 1;
-        $count = count(array_filter($habits, fn($habit) => $habit['streak'] >= $days));
+        $count = $counts[$name];
         $left = MEDAL_NEEDS - $count;
         if ($left > 0) {
             return [$now, $name, "$left more $unit" . ($left === 1 ? '' : 's') . " for $name", $count / MEDAL_NEEDS];
@@ -219,6 +221,32 @@ function medal(array $habits) {
         $now = $name;
     }
     return [$now, null, '', min(1, $count / GOLD_MAX)];
+}
+
+// How many habits or badges count for each medal
+function medal_counts(array $habits) {
+    return array_map(fn($unit) => count(array_filter($habits, fn($habit) => $habit['streak'] >= (BADGES[strtok($unit, ' ')] ?? 1))), MEDALS);
+}
+
+// Where someone is on a road: -1 before the first stop, 0 on it, 1.5 halfway from the second to the third
+function road_place($value, array $stops) {
+    foreach ($stops as $i => $stop) {
+        if ($value < $stop) {
+            $last = $stops[$i - 1] ?? 0;
+            return $i - 1 + ($value - $last) / ($stop - $last);
+        }
+    }
+    return count($stops) - 1;
+}
+
+// The medal road has MEDAL_NEEDS stops for each medal
+function medal_place(array $habits) {
+    $place = -1;
+    foreach (medal_counts($habits) as $count) {
+        $place += min($count, MEDAL_NEEDS);
+        if ($count < MEDAL_NEEDS) break;
+    }
+    return $place;
 }
 
 // [level from 0 to 6, name of the fire, name of the next one, days to go, how full its bar is from 0 to 1]

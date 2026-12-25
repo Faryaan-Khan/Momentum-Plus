@@ -45,15 +45,37 @@ function medal_details(array $habits) {
                         <small><?= $next ? $left : 'This is the highest medal' ?></small>
 <?php }
 
+// The medal as a coin that can spin
+// ?coin and ?hang load the picture twice, because one shared picture would restart its sparkles on every frame
+function coin($medal) {
+    $file = 'medal-' . strtolower($medal ?? 'none') . '.svg';
+    $alt = $medal ?? 'No medal yet';
+    return "<span class=\"coin\"><img src=\"$file?hang#hang\" alt=\"\"><span><img src=\"$file?coin#coin\" alt=\"$alt\">" . str_repeat('<i></i>', 7) . "<img src=\"$file?coin#coin\" alt=\"\"></span></span>";
+}
+
 function medal_card(array $habits) {
     $medal = medal($habits)[0];
-    $metal = strtolower($medal ?? 'none');
-    // ?coin and ?hang load the picture twice, because one shared picture would restart its sparkles on every frame
     ?>
-                <div class="achievement <?= $metal ?>">
-                    <button type="button" aria-expanded="false" aria-describedby="achievement"><span class="coin"><img src="medal-<?= $metal ?>.svg?hang#hang" alt=""><span><img src="medal-<?= $metal ?>.svg?coin#coin" alt="<?= $medal ?? 'No medal yet' ?>"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><img src="medal-<?= $metal ?>.svg?coin#coin" alt=""></span></span>Achievement</button>
+                <div class="achievement <?= strtolower($medal ?? 'none') ?>">
+                    <button type="button" aria-expanded="false" aria-describedby="achievement"><?= coin($medal) ?>Achievement</button>
                     <div class="popup award" id="achievement" role="tooltip">
                         <?php medal_details($habits) ?>
                     </div>
                 </div>
 <?php }
+
+// The two boxes on top of the dashboard. A click opens their road
+function road_box($link, $class, $picture, $name, $count, $text, $bar) { ?>
+        <a class="card award achievement <?= $class ?>" href="<?= $link ?>"><?= $picture ?><h3><?= $name ?></h3><p><strong data-count><?= $count ?></strong> <?= $text ?></p><div class="bar <?= $class ?>" style="--value:<?= $bar ?>"></div></a>
+<?php }
+
+function fire_box($streak) {
+    [$level, $name, , , $bar] = fire($streak);
+    road_box('fires.php', $level ? "fire$level" : 'none', "<img class=\"fire\" src=\"fire-$level.svg\" alt=\"\">", $name ?? 'No fire yet', $streak, 'day streak', $bar);
+}
+
+function medal_box(array $habits) {
+    [$medal, , , $bar] = medal($habits);
+    $badges = count_badges($habits);
+    road_box('medals.php', strtolower($medal ?? 'none'), coin($medal), $medal ?? 'No medal yet', $badges, 'active ' . ($badges === 1 ? 'badge' : 'badges'), $bar);
+}
