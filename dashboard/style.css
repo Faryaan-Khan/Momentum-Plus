@@ -216,6 +216,10 @@ h2 + .bars { margin-top: 24px; }
 .fields label:first-of-type, .fields .line { flex-basis: 100%; }
 .fields.even label:not(.line) { flex-basis: 200px; }
 .fields .btn { min-height: 52px; }
+.problem { display: none; margin-top: 8px; font-size: 13px; color: var(--red); }
+.bad .problem { display: block; }
+.fields .good input, .fields .good select { box-shadow: inset 4px 4px 10px #b8ffd1, inset -4px -4px 10px #fff, 0 0 0 2px #00c896; }
+.fields .bad input, .fields .bad select { box-shadow: inset 4px 4px 10px #ffb8c4, inset -4px -4px 10px #fff, 0 0 0 2px #ff3b5c; }
 .notes h2 { margin-bottom: 16px; }
 .plain li { padding: 16px 0; border-bottom: 1px solid #d5dae2; }
 .plain li:last-child { border: 0; }
