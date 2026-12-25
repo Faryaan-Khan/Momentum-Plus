@@ -146,8 +146,8 @@ main > .card { height: 100%; }
 
 /* Lists */
 .facts { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 22px; }
-/* One height for the number, the fire and the medal, so their names line up */
-.facts > p b { display: block; font-size: 42px; font-weight: 500; line-height: 80px; color: #111; }
+/* The number stands on the same line as the fire and the medal, 80px high like them */
+.facts > p b { display: block; padding-top: 40px; font-size: 42px; font-weight: 500; line-height: 40px; color: #111; }
 /* The fire and the medal open their details on hover, tap or keyboard focus */
 .achievement { position: relative; }
 .achievement button { border: 0; border-radius: 15px; background: none; }
