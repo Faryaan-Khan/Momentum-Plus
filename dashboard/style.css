@@ -100,6 +100,12 @@ header { display: grid; grid-template-columns: 1fr minmax(0, 380px) 1fr; align-i
 .avatar img { width: 100%; height: 100%; object-fit: cover; }
 .avatar.large { width: 110px; height: 110px; margin: 0 auto 20px; }
 .avatar.large .icon { width: 52px; height: 52px; }
+/* The picture and name on the dashboard open the profile */
+.me { display: block; width: fit-content; margin: 0 auto; border-radius: 15px; }
+.me :is(.avatar, h2) { transition: all .3s ease; }
+.me:hover .avatar { transform: translateY(-2px); box-shadow: var(--lifted); }
+.me:hover h2 { color: var(--violet); }
+.me:active .avatar { transform: scale(.95); }
 
 /* Cards */
 main { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 30px; padding: 20px 40px 40px; align-items: start; }

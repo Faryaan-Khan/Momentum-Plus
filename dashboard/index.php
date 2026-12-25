@@ -155,8 +155,7 @@ include 'top.php';
                 </section>
             </div>
             <section class="card center">
-                <?= avatar($user, null, 'large') ?>
-                <h2><?= e($name) ?></h2>
+                <a class="me" href="profile.php"><?= avatar($user, null, 'large') ?><h2><?= e($name) ?></h2></a>
                 <p>Building momentum</p>
                 <div class="facts">
                 <?php fire_card('Current streak', $streak, $today) ?>
