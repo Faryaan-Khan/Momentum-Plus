@@ -18,6 +18,7 @@ A habit tracker with a soft, neumorphic interface, built with PHP and MySQL.
 | Feature | Status |
 |---|---|
 | Sign-up, login and logout | Ready |
+| Google login | Built, needs its keys (see [Google login](#google-login)) |
 | Setup for hosting on Render | Ready, [not online yet](https://github.com/Faryaan-Khan/Momentum-Plus/issues/5) |
 | Dashboard with charts and reminders | Ready |
 | Habits: add, edit, delete, tick off or skip | Ready |
@@ -95,13 +96,14 @@ sh tests/login.sh http://localhost/momentum-plus
 | By March 2026 | New login, sign-up and dashboard design by Faryaan Khan, and this repo created |
 | December 2026 | Login, sign-up and dashboard published here, with tests and hosting setup |
 | December 2026 | The full habit tracker: [v0.1.0](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.1.0) |
+| December 2026 | Better login and sign-up: [v0.1.1](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.1.1) |
 | Next | v0.2.0: design changes and the live site |
 
 ### Versions
 
-| [v0.0.1](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.0.1): first prototype | [v0.1.0](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.1.0): the habit tracker |
-|---|---|
-| <img src="https://github.com/Faryaan-Khan/Momentum-Plus/raw/v0.0.1/docs/v0.0.1-prototype-login.png" alt="The orange login page of v0.0.1" width="400"> | <img src="https://github.com/Faryaan-Khan/Momentum-Plus/raw/v0.1.0/docs/dashboard.png" alt="The purple dashboard of v0.1.0" width="400"> |
+| [v0.0.1](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.0.1): first prototype | [v0.1.0](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.1.0): the habit tracker | [v0.1.1](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.1.1): better login |
+|---|---|---|
+| <img src="https://github.com/Faryaan-Khan/Momentum-Plus/raw/v0.0.1/docs/v0.0.1-prototype-login.png" alt="The orange login page of v0.0.1" width="400"> | <img src="https://github.com/Faryaan-Khan/Momentum-Plus/raw/v0.1.0/docs/dashboard.png" alt="The purple dashboard of v0.1.0" width="400"> | <img src="https://github.com/Faryaan-Khan/Momentum-Plus/raw/v0.1.1/docs/login.png" alt="The login and sign-up pages of v0.1.1" width="400"> |
 
 ## Credits
 
