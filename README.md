@@ -2,8 +2,8 @@
 
 A habit tracker with a soft, neumorphic interface, built with PHP and MySQL.
 
-[![Tests](https://github.com/Faryaan-Khan/Momentum-Plus---Habit-Management-System/actions/workflows/test.yml/badge.svg)](https://github.com/Faryaan-Khan/Momentum-Plus---Habit-Management-System/actions/workflows/test.yml)
-[![Release](https://img.shields.io/github/v/release/Faryaan-Khan/Momentum-Plus---Habit-Management-System?include_prereleases&label=release&color=3d4468)](https://github.com/Faryaan-Khan/Momentum-Plus---Habit-Management-System/releases)
+[![Tests](https://github.com/Faryaan-Khan/Momentum-Plus/actions/workflows/test.yml/badge.svg)](https://github.com/Faryaan-Khan/Momentum-Plus/actions/workflows/test.yml)
+[![Release](https://img.shields.io/github/v/release/Faryaan-Khan/Momentum-Plus?include_prereleases&label=release&color=3d4468)](https://github.com/Faryaan-Khan/Momentum-Plus/releases)
 ![PHP 8.2](https://img.shields.io/badge/PHP-8.2-777bb4?logo=php&logoColor=white)
 ![MySQL 8](https://img.shields.io/badge/MySQL-8-4479a1?logo=mysql&logoColor=white)
 
@@ -16,11 +16,11 @@ A habit tracker with a soft, neumorphic interface, built with PHP and MySQL.
 | Feature | Status |
 |---|---|
 | Sign-up, login and logout | Ready |
-| Setup for hosting on Render | Ready, [not online yet](https://github.com/Faryaan-Khan/Momentum-Plus---Habit-Management-System/issues/5) |
-| Dashboard | [Next](https://github.com/Faryaan-Khan/Momentum-Plus---Habit-Management-System/issues/3) |
-| Habits, daily check-ins and streaks | [Planned](https://github.com/Faryaan-Khan/Momentum-Plus---Habit-Management-System/issues/4) |
-| Mood, sleep, water and fitness logs | [Planned](https://github.com/Faryaan-Khan/Momentum-Plus---Habit-Management-System/issues/4) |
-| Badges and recommendations | [Planned](https://github.com/Faryaan-Khan/Momentum-Plus---Habit-Management-System/issues/4) |
+| Setup for hosting on Render | Ready, [not online yet](https://github.com/Faryaan-Khan/Momentum-Plus/issues/5) |
+| Dashboard | [Next](https://github.com/Faryaan-Khan/Momentum-Plus/issues/3) |
+| Habits, daily check-ins and streaks | [Planned](https://github.com/Faryaan-Khan/Momentum-Plus/issues/4) |
+| Mood, sleep, water and fitness logs | [Planned](https://github.com/Faryaan-Khan/Momentum-Plus/issues/4) |
+| Badges and recommendations | [Planned](https://github.com/Faryaan-Khan/Momentum-Plus/issues/4) |
 
 ### Account security
 
@@ -53,7 +53,7 @@ You need [XAMPP](https://www.apachefriends.org/) with PHP 8.2.
 1. Clone the repo into the XAMPP web folder:
 
    ```sh
-   git clone https://github.com/Faryaan-Khan/Momentum-Plus---Habit-Management-System.git C:/xampp/htdocs/momentum-plus
+   git clone https://github.com/Faryaan-Khan/Momentum-Plus.git C:/xampp/htdocs/momentum-plus
    ```
 
 2. Start Apache and MySQL in the XAMPP Control Panel.
@@ -72,10 +72,12 @@ sh tests/login.sh http://localhost/momentum-plus
 
 ## Project history
 
-| Version | What it is |
+| Date | What happened |
 |---|---|
-| [v0.0.1](https://github.com/Faryaan-Khan/Momentum-Plus---Habit-Management-System/releases/tag/v0.0.1) | The first prototype, kept for the record |
-| v0.1.0 | Next: the new design with a dashboard |
+| January 2026 | First prototype, built as a group project: [v0.0.1](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.0.1) |
+| By March 2026 | New login, sign-up and dashboard design by Faryaan Khan, and this repo created |
+| December 2026 | Login and sign-up published here, with tests and hosting setup |
+| Next | v0.1.0: the new design with a dashboard |
 
 ## Credits
 
