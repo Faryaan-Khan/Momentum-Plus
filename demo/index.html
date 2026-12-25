@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Momentum+ components</title>
+<meta name="description" content="Try the Momentum+ badges, buttons, progress lines and form boxes.">
+<link rel="icon" href="../dashboard/logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- The site's own styles, so this page always matches the real one -->
+<link rel="stylesheet" href="../dashboard/style.css">
+<style>
+    body { display: block; min-height: 100vh; padding: 40px 20px; }
+    main { max-width: 1240px; margin: auto; padding: 0; display: block; }
+    h1 { margin-bottom: 14px; font-size: clamp(30px, 6vw, 44px); letter-spacing: 4px; }
+    main > section { margin-top: 50px; }
+    main > section > h2 { margin-bottom: 20px; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr)); gap: 30px; }
+    .cards .btn { margin-top: 20px; }
+    .cards .card { padding-inline: 15px; justify-content: end; }
+    .set { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; }
+    .slide { display: block; margin-bottom: 24px; }
+    .slide input { display: block; width: 100%; margin-top: 12px; accent-color: var(--deep); }
+    .week button { min-width: 44px; }
+</style>
+</head>
+<body>
+<main>
+    <h1 class="display">Momentum+ components</h1>
+    <p>Hover, press and type. Nothing here is saved. <a href="https://github.com/Faryaan-Khan/Momentum-Plus">See the project on GitHub</a></p>
+
+    <section id="badges">
+        <h2>Badges and their buttons</h2>
+        <div class="cards">
+            <div class="card center badge"><img class="medal" src="../dashboard/medal-none.svg" alt=""><h3>No badge yet</h3><p>Keep a habit for 7 days for Bronze</p><button class="btn none" type="button">Earn Badges</button></div>
+            <div class="card center badge"><img class="medal" src="../dashboard/medal-bronze.svg" alt=""><h3>Bronze</h3><p>1 habit kept for 7 days</p><button class="btn bronze" type="button">See Badges</button></div>
+            <div class="card center badge"><img class="medal" src="../dashboard/medal-silver.svg" alt=""><h3>Silver</h3><p>2 habits kept for 30 days</p><button class="btn silver" type="button">See Badges</button></div>
+            <div class="card center badge"><img class="medal" src="../dashboard/medal-gold.svg" alt=""><h3>Gold</h3><p>3 habits kept for 90 days</p><button class="btn gold" type="button">See Badges</button></div>
+            <div class="card center badge"><img class="medal" src="../dashboard/medal-diamond.svg" alt=""><h3>Diamond</h3><p>5 habits kept for 90 days</p><button class="btn diamond" type="button">See Badges</button></div>
+        </div>
+    </section>
+
+    <section id="lines">
+        <h2>Progress lines</h2>
+        <div class="card">
+            <label class="slide"><b>Days in a row: <output id="days">20</output></b><input id="streak" type="range" min="0" max="90" value="20"></label>
+            <p>Bronze, 7 days</p><div class="bar bronze" data-goal="7"></div>
+            <p>Silver, 30 days</p><div class="bar silver" data-goal="30"></div>
+            <p>Gold, 90 days</p><div class="bar gold" data-goal="90"></div>
+        </div>
+    </section>
+
+    <section id="boxes">
+        <h2>Boxes</h2>
+        <div class="card">
+            <form class="fields even">
+                <label>Type here<input type="text" placeholder="Glows purple"></label>
+                <label class="good">Right<input type="text" value="alex@example.com"></label>
+                <label class="bad">Wrong<input type="text" value="alex@"><span class="problem">Please enter a valid email</span></label>
+                <label>Choose<select><option>Fitness</option><option>Study</option><option>Sleep</option></select></label>
+            </form>
+        </div>
+    </section>
+
+    <section id="buttons">
+        <h2>Buttons</h2>
+        <div class="card">
+            <div class="set">
+                <button class="btn" type="button">+ New Habit</button>
+                <div class="stepper"><button type="button" aria-label="Less">-</button><button type="button" aria-label="More">+</button></div>
+            </div>
+            <div class="week"><button class="done" type="button">Mon</button><button class="done" type="button">Tue</button><button class="skipped" type="button">Wed</button><button type="button">Thu</button><button type="button">Fri</button></div>
+            <p>Done, skipped and open days. Press a day to change it.</p>
+        </div>
+    </section>
+</main>
+<script>
+const streak = document.getElementById('streak');
+const fill = () => {
+    document.getElementById('days').value = streak.value;
+    for (const line of document.querySelectorAll('[data-goal]')) line.style.setProperty('--value', Math.min(1, streak.value / line.dataset.goal));
+};
+streak.addEventListener('input', fill);
+fill();
+document.querySelector('.week').addEventListener('click', ({ target }) => {
+    if (target.matches('button')) target.className = { '': 'done', done: 'skipped', skipped: '' }[target.className];
+});
+document.querySelector('form').addEventListener('submit', (event) => event.preventDefault());
+</script>
+</body>
+</html>
