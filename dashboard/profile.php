@@ -57,7 +57,7 @@ include 'top.php';
             <form class="fields even" novalidate data-done="Your password is changed.">
                 <input type="hidden" name="action" value="password">
                 <?php if ($user['HasPassword']): ?>
-                <label class="line">Current password<input type="password" name="password" required autocomplete="current-password"></label>
+                <label class="across">Current password<input type="password" name="password" required autocomplete="current-password"></label>
                 <?php endif ?>
                 <label>New password<input type="password" name="new" required minlength="6" autocomplete="new-password"></label>
                 <label>Repeat new password<input type="password" name="repeat" required minlength="6" autocomplete="new-password"></label>
