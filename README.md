@@ -83,5 +83,5 @@ Momentum+ began as a university group project by Hammad Hassan, Fathima Wazna Mo
 
 This version is designed and maintained by [Faryaan Khan](https://github.com/Faryaan-Khan).
 
-- Login form based on [Colorlib login-forms](https://github.com/puikinsh/login-forms) by Aigars Silkalns.
+- Login and sign-up pages designed by Faryaan Khan, starting from the neumorphism form in [Colorlib login-forms](https://github.com/puikinsh/login-forms) by Aigars Silkalns. The sign-up fields, date picker, extra styling and PHP connection were added for Momentum+.
 - Date picker from [Neumorphism UI](https://github.com/themesberg/neumorphism-ui-bootstrap) by Themesberg (MIT).
