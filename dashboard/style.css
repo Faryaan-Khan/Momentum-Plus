@@ -150,13 +150,16 @@ main > .card { height: 100%; }
 .facts > p b { display: block; padding-top: 40px; font-size: 42px; font-weight: 500; line-height: 40px; color: #111; }
 /* The fire and the medal open their details on hover, tap or keyboard focus */
 .achievement { position: relative; }
-.achievement button { border: 0; border-radius: 15px; background: none; }
+.achievement button { position: relative; border: 0; border-radius: 15px; background: none; }
+/* The small fires leave a lot of empty room in their picture, so only the fire and its name react */
+.achievement button:has([src="fire-0.svg"], [src="fire-1.svg"]) { pointer-events: none; }
+.achievement button:has([src="fire-0.svg"], [src="fire-1.svg"])::before { content: ''; position: absolute; inset: 28px 18px 0; pointer-events: auto; }
 .achievement button img { display: block; width: 90px; height: 80px; object-fit: contain; margin: auto; }
 .popup { position: absolute; z-index: 5; top: 100%; left: 50%; width: 290px; margin-top: 14px; padding: 22px; border-radius: 20px; background: var(--bg); box-shadow: 0 14px 40px rgba(61, 68, 104, .35); opacity: 0; visibility: hidden; transform: translate(-50%, -8px); transition: all .2s ease; }
 /* The arrow, and a bridge so the cursor can reach the pop-up */
 .popup::before { content: ''; position: absolute; top: -7px; left: 50%; width: 16px; height: 16px; margin-left: -8px; background: inherit; transform: rotate(45deg); }
 .popup::after { content: ''; position: absolute; inset: -16px 0 auto; height: 16px; }
-.achievement:hover .popup, .achievement:focus-within .popup { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+.achievement button:hover + .popup, .popup:hover, .achievement:focus-within .popup { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
 .popup .medal { width: 110px; margin-bottom: 8px; }
 .popup .fire { width: 130px; margin-bottom: 4px; }
 .popup h3 { font-size: 20px; }
@@ -362,8 +365,8 @@ dialog select, .fields select { appearance: none; padding-right: 48px; backgroun
     .week { gap: 6px; }
     .picks { gap: 12px; }
     /* Keeps the pop-up on the screen, with its arrow under the medal */
-    .achievement:last-child .popup { left: auto; right: 0; transform: none; }
-    .achievement:last-child .popup::before { left: auto; right: calc((100vw - 72px) / 6 - 8px); }
+    .facts .achievement:last-child .popup { left: auto; right: 0; transform: none; }
+    .facts .achievement:last-child .popup::before { left: auto; right: calc((100vw - 72px) / 6 - 8px); }
     .achievement button img { width: 76px; }
     .card { padding: 24px 20px; }
     .metric { padding: 0; }
