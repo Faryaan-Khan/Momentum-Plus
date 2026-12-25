@@ -240,9 +240,13 @@ h2 + .bars { margin-top: 24px; }
 .plain li { padding: 16px 0; border-bottom: 1px solid #d5dae2; }
 .plain li:last-child { border: 0; }
 /* Liquid metal in a glass tube, in the colour of the badge it fills up to */
-.bar { display: block; --light: #eebb90; --mid: #c07a45; --low: #7a4019; --deep: #4c230a; position: relative; height: 20px; margin: 14px 0 10px; padding: 3px; border-radius: 10px; overflow: hidden; background: linear-gradient(rgba(96, 106, 130, .34), rgba(150, 158, 178, .16) 45%, rgba(255, 255, 255, .5) 88%, rgba(170, 178, 196, .3)); box-shadow: inset 0 2px 4px rgba(50, 58, 84, .38), inset 0 -1px 1px rgba(255, 255, 255, .9), inset 0 0 0 1px rgba(125, 135, 158, .35), 0 1px 1px #fff; }
-.bar.silver { --light: #d3dae5; --mid: #98a3b5; --low: #5f697b; --deep: #363e4d; }
-.bar.gold { --light: #ffdf80; --mid: #dba524; --low: #8f6105; --deep: #573800; }
+.bar, .btn.bronze { --light: #eebb90; --mid: #c07a45; --low: #7a4019; --deep: #4c230a; }
+.bar { display: block; position: relative; height: 20px; margin: 14px 0 10px; padding: 3px; border-radius: 10px; overflow: hidden; background: linear-gradient(rgba(96, 106, 130, .34), rgba(150, 158, 178, .16) 45%, rgba(255, 255, 255, .5) 88%, rgba(170, 178, 196, .3)); box-shadow: inset 0 2px 4px rgba(50, 58, 84, .38), inset 0 -1px 1px rgba(255, 255, 255, .9), inset 0 0 0 1px rgba(125, 135, 158, .35), 0 1px 1px #fff; }
+.bar.silver, .btn.silver { --light: #d3dae5; --mid: #98a3b5; --low: #5f697b; --deep: #363e4d; }
+.bar.gold, .btn.gold { --light: #ffdf80; --mid: #dba524; --low: #8f6105; --deep: #573800; }
+.btn.diamond { --light: #e4eff7; --mid: #86abc8; --deep: #1c3450; }
+/* The dashboard's badge button is made of the medal above it, dimmed so the text stays easy to read */
+.btn:is(.bronze, .silver, .gold, .diamond) { --dim: color-mix(in srgb, var(--mid) 72%, var(--surface)); --lit: color-mix(in srgb, var(--light) 78%, var(--surface)); color: var(--deep); background: linear-gradient(rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 38%, rgba(0, 0, 0, .1)), linear-gradient(105deg, var(--dim), var(--lit) 32%, var(--dim) 58%, var(--lit) 82%, var(--dim)); }
 .bar::before { content: ''; display: block; height: 14px; width: max(100% * var(--value), min(14px, 9999px * var(--value))); border-radius: 7px; background: radial-gradient(5px 3px at calc(100% - 7px) 32%, #fff, transparent), linear-gradient(rgba(0, 0, 0, .28), rgba(255, 255, 255, .35) 14%, rgba(255, 255, 255, .72) 27%, rgba(255, 255, 255, .12) 44%, rgba(0, 0, 0, .24) 63%, rgba(255, 255, 255, .08) 78%, rgba(255, 255, 255, .4) 91%, rgba(0, 0, 0, .22)), linear-gradient(90deg, var(--deep), var(--low) 22%, var(--mid) 60%, var(--light)); box-shadow: 0 2px 3px rgba(40, 46, 66, .4), inset -2px 0 3px -1px var(--deep), inset 2px 0 2px -1px #fff; }
 .bar::after { content: ''; position: absolute; inset: 2px 7px auto; height: 5px; border-radius: 5px; background: linear-gradient(rgba(255, 255, 255, .75), rgba(255, 255, 255, .08)); }
 .badge .bar { width: 100%; }
