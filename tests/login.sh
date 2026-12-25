@@ -11,6 +11,8 @@ expect 'at least 6' "$(post register "$NEW&pwd=12345")"
 expect '"success":true' "$(post register "$NEW&pwd=123456")"
 expect 'already registered' "$(post register "$NEW&pwd=123456")"
 expect '"success":true' "$(post login 'email=t@example.com&pwd=123456')"
+expect '"exists":true' "$(curl -s -d '{"email":"t@example.com"}' "$BASE/php/valmail.php")"
+expect '"exists":false' "$(curl -s -d '{"email":"new@example.com"}' "$BASE/php/valmail.php")"
 
 expect 'html/login.html' "$(curl -s -o /dev/null -w '%{redirect_url}' "$BASE/dashboard/")"
 SESSION=$(curl -s -c - -o /dev/null -d 'email=t@example.com&pwd=123456' "$BASE/php/login.php" | awk '$6 == "PHPSESSID" { print $7 }')

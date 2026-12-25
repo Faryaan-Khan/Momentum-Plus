@@ -189,29 +189,35 @@ class NeumorphismLoginForm {
             return false;
         }
 
-        // ADD THIS: Check email exists only on REGISTER page
-        if (this.firstNameInput) { // Register page
-            try {
-                const response = await fetch('../php/valmail.php', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({ email: email })
-                });
-                
-                console.log("Response status:", response.status);
-                const result = await response.json();
-                console.log("Database result:", result);
-        
-                if (result.exists) {
-                    console.log("EMAIL EXISTS - returning false");
-                    this.showError('email', 'Email already registered. Please login instead.');
-                    return false;
-                }
-                console.log("Email available");
-            } catch (error) {
-                console.log('Email check failed (continuing):', error);
-                // Don't block registration if check fails
+        // Sign-up needs a new email, login needs one that has an account
+        try {
+            const response = await fetch('../php/valmail.php', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ email: email })
+            });
+            
+            console.log("Response status:", response.status);
+            const result = await response.json();
+            console.log("Database result:", result);
+    
+            if (!this.firstNameInput && result.exists === false) {
+                this.showError('email', 'No account with this email yet. ');
+                const link = document.createElement('a');
+                link.href = 'register.html';
+                link.textContent = 'Sign up';
+                document.getElementById('emailError').append(link);
+                return false;
             }
+            if (this.firstNameInput && result.exists) {
+                console.log("EMAIL EXISTS - returning false");
+                this.showError('email', 'Email already registered. Please login instead.');
+                return false;
+            }
+            console.log("Email available");
+        } catch (error) {
+            console.log('Email check failed (continuing):', error);
+            // Don't block the form if the check fails
         }
         
         //this.showSuccess('email');
