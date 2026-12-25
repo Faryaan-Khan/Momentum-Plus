@@ -13,6 +13,6 @@ services:
       - key: DB_PORT
         value: "4000"
       - key: DB_NAME
-        value: momentum_db
+        value: momentum_v2
       - key: DB_SSL_CA
         value: /etc/ssl/certs/ca-certificates.crt
