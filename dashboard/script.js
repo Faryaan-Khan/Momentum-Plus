@@ -39,9 +39,9 @@ addEventListener('keydown', (event) => { if (event.key === 'Escape') closeDropdo
 let latest = 0;
 let hideToast;
 
-function say(message) {
+function say(message, good) {
     toast.textContent = message;
-    toast.className = 'show';
+    toast.className = good ? 'show good' : 'show';
     clearTimeout(hideToast);
     hideToast = setTimeout(() => { toast.className = ''; }, 4000);
 }
@@ -61,6 +61,8 @@ async function save(values) {
         if (answer.redirected) return location.reload();
         saved = answer.ok;
         if (!saved) say(answer.status === 400 ? await answer.text() : 'That did not save. Please try again.');
+        // A refused form keeps what was typed
+        if (!saved && values instanceof FormData) return false;
         const html = await (await fetch(location.href)).text();
         if (turn === latest) show(new DOMParser().parseFromString(html, 'text/html'));
     } catch {
@@ -116,6 +118,7 @@ addEventListener('click', (event) => {
 
 addEventListener('change', (event) => {
     const input = event.target;
+    if (input.dataset.photo) return savePhoto(input);
     if (!input.dataset.save) return;
     const value = input.type === 'checkbox' ? (input.checked ? 'done' : '') : input.value;
     // The typed value is on its way, so the refresh may replace this field
@@ -123,10 +126,32 @@ addEventListener('change', (event) => {
     save({ ...JSON.parse(input.dataset.save), value });
 });
 
+// Crops to a small square here, so a big photo never has to be uploaded or stored
+async function savePhoto(input) {
+    const size = Number(input.dataset.photo);
+    const canvas = Object.assign(document.createElement('canvas'), { width: size, height: size });
+    try {
+        const picture = await createImageBitmap(input.files[0]);
+        const side = Math.min(picture.width, picture.height);
+        const pen = canvas.getContext('2d');
+        pen.fillStyle = '#fff';
+        pen.fillRect(0, 0, size, size);
+        pen.drawImage(picture, (picture.width - side) / 2, (picture.height - side) / 2, side, side, 0, 0, size, size);
+    } catch {
+        return say('That picture did not open. Try a JPG or PNG.');
+    }
+    const values = new FormData();
+    values.set('action', 'photo');
+    values.set('photo', await new Promise((done) => canvas.toBlob(done, 'image/jpeg', .85)));
+    if (await save(values)) say('Your picture is saved.', true);
+}
+
 addEventListener('submit', async (event) => {
     event.preventDefault();
     const form = event.target;
     const values = new FormData(form);
     form.querySelectorAll('input').forEach((input) => { input.defaultValue = input.value; });
-    if (await save(values)) dialog.close();
+    if (!await save(values)) return;
+    dialog.close();
+    if (form.dataset.done) say(form.dataset.done, true);
 });

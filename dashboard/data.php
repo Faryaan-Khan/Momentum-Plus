@@ -4,6 +4,9 @@
 const BADGES = ['Bronze' => 7, 'Silver' => 30, 'Gold' => 90];
 const CATEGORIES = ['Fitness' => 'amber', 'Study' => 'purple', 'Sleep' => 'red', 'Nutrition' => 'blue', 'Mindfulness' => 'pink', 'Productivity' => 'green'];
 const MOODS = [1 => ['😞', 'Awful'], ['😕', 'Bad'], ['😐', 'Okay'], ['🙂', 'Good'], ['😄', 'Great']];
+const GENDERS = ['Female', 'Male', 'Other'];
+const AVATARS = ['default' => 'Simple', 'boy' => 'Boy', 'girl' => 'Girl'];
+const PHOTO_SIZE = 256;
 const STARTERS = ['Drink 2 litres of water' => 'Nutrition', 'Read 10 pages' => 'Study', 'Walk for 30 minutes' => 'Fitness', 'In bed by 11 pm' => 'Sleep', 'Meditate for 10 minutes' => 'Mindfulness', 'Plan tomorrow' => 'Productivity'];
 const TIPS = [
     'Fitness' => ['Lay out your shoes the night before, so starting is easier.', 'On a low day, do five minutes. It still counts.'],
@@ -22,6 +25,16 @@ function icon($name) {
     return "<svg class=\"icon\" aria-hidden=\"true\"><use href=\"#icon-$name\"/></svg>";
 }
 
+function avatar(array $user, $choice = null, $class = '') {
+    $choice ??= $user['Avatar'];
+    $picture = match ($choice) {
+        'photo' => "<img src=\"photo.php?v={$user['PhotoVersion']}\" alt=\"\">",
+        'boy', 'girl' => "<svg viewBox=\"0 0 64 64\" aria-hidden=\"true\"><use href=\"#face-$choice\"/></svg>",
+        default => icon('user'),
+    };
+    return "<span class=\"avatar $class\">$picture</span>";
+}
+
 function note(array $note) {
     [$icon, $color, $text, $detail, $link] = $note;
     return "<a class=\"note $color\" href=\"$link\"><i>" . icon($icon) . '</i><span>' . e($text) . '<small>' . e($detail) . '</small></span></a>';
@@ -36,9 +49,9 @@ function add_days($day, $days) {
     return date('Y-m-d', strtotime("$day $days days"));
 }
 
-function valid_day($day, $today) {
+function valid_day($day, $today, $from = '2000-01-01') {
     $date = DateTime::createFromFormat('!Y-m-d', (string) $day);
-    return $date && $date->format('Y-m-d') === $day && $day >= '2000-01-01' && $day <= $today;
+    return $date && $date->format('Y-m-d') === $day && $day >= $from && $day <= $today;
 }
 
 function day_name($day, $today) {

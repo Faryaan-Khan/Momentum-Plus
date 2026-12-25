@@ -154,7 +154,7 @@ include 'top.php';
                 </section>
             </div>
             <section class="card center">
-                <span class="avatar large"><?= e($initial) ?></span>
+                <?= avatar($user, null, 'large') ?>
                 <h2><?= e($name) ?></h2>
                 <p>Building momentum</p>
                 <div class="facts"><p><b><?= $streak ?></b>Current streak</p><p><b><?= $best ?></b>Best streak</p><p><b><?= $badges ?></b>Badges</p></div>

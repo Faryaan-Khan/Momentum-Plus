@@ -6,9 +6,13 @@ CREATE TABLE IF NOT EXISTS Users (
     FirstName VARCHAR(50) NOT NULL,
     LastName VARCHAR(50) NOT NULL DEFAULT '',
     Email VARCHAR(100) NOT NULL UNIQUE,
+    -- Empty for people who only use Google login
     Password VARCHAR(255) NOT NULL,
     DOB DATE NULL,
     GoogleID VARCHAR(255) NULL UNIQUE,
+    Gender VARCHAR(20) NULL,
+    Avatar VARCHAR(10) NOT NULL DEFAULT 'default',
+    Photo MEDIUMBLOB NULL,
     FailedLogins INT NOT NULL DEFAULT 0,
     LastFailedLogin DATETIME NULL
 );

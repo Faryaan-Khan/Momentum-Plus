@@ -86,7 +86,6 @@ function startUserSession($userID) {
     // A fresh ID stops a session planted before login from being reused
     session_regenerate_id(true);
     $_SESSION['userID'] = $userID;
-    $_SESSION['user'] = getUserByID($userID);
 }
 
 // Returns the UserID for a Google account, making a new user if needed.
@@ -103,12 +102,12 @@ function googleUser($google) {
         return false;
     }
 
-    // Nobody knows this password, so the account only opens through Google
+    // No password hash is ever empty, so this account only opens through Google
     $conn->execute_query("INSERT INTO Users (FirstName, LastName, Email, Password, GoogleID) VALUES (?, ?, ?, ?, ?)", [
         mb_substr($google['given_name'] ?? strtok($google['email'], '@'), 0, 50),
         mb_substr($google['family_name'] ?? '', 0, 50),
         $google['email'],
-        hashPassword(bin2hex(random_bytes(32))),
+        '',
         $google['sub'],
     ]);
     return $conn->insert_id;
@@ -126,7 +125,7 @@ function linkGoogle($userID) {
 
 function getUserByID($userID) {
     global $conn;
-    $sql = "SELECT UserID, FirstName, LastName, Email, DOB FROM Users WHERE UserID = ?";
+    $sql = "SELECT UserID, FirstName, LastName, Email, DOB, Gender, Avatar, CRC32(Photo) AS PhotoVersion, Password <> '' AS HasPassword FROM Users WHERE UserID = ?";
     $stmt = $conn->prepare($sql);
     $stmt->bind_param("i", $userID);
     $stmt->execute();
