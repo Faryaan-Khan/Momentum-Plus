@@ -39,11 +39,12 @@ same('Tick or skip 1 habit', $notes($run6, '2026-03-10')[0]['Yesterday is not co
 same('Welcome to Momentum+', notifications([], '2026-03-10')[0][0][2], 'a new user is welcomed');
 
 $with = fn(...$best) => medal(array_map(fn($days) => ['best' => $days], $best));
-same([null, 'Bronze', '1 more Bronze badge'], $with(6), 'no medal yet');
-same(['Bronze', 'Silver', '2 more Silver badges'], $with(...array_fill(0, 20, 7)), 'many short streaks stay at Bronze');
-same(['Bronze', 'Silver', '1 more Silver badge'], $with(90), 'one long streak is not enough for Silver');
-same(['Silver', 'Gold', '1 more Gold badge'], $with(90, 90, 89), 'a day before Gold');
-same(['Gold', 'Diamond', '1 more Gold badge for Diamond'], $with(90, 90, 90, 90), 'one habit before Diamond');
+same([null, 'Bronze', '5 more habits for Bronze'], $with(), 'a new user');
+same([null, 'Bronze', '1 more habit for Bronze'], $with(90, 90, 90, 90, 0), 'a habit never done does not count');
+same(['Bronze', 'Silver', '5 more Bronze badges for Silver'], $with(1, 1, 1, 1, 1), 'five habits done once');
+same(['Bronze', 'Silver', '1 more Bronze badge for Silver'], $with(7, 7, 7, 7, 6), 'a day before Silver');
+same(['Silver', 'Gold', '5 more Silver badges for Gold'], $with(...array_fill(0, 20, 7)), 'many short streaks stay at Silver');
+same(['Gold', 'Diamond', '1 more Gold badge for Diamond'], $with(90, 90, 90, 90, 89), 'a day before Diamond');
 same(['Diamond', null, ''], $with(90, 90, 90, 90, 90), 'Gold on five habits');
 
 same([0, null, 'Spark', 1], fire(0), 'no streak, no fire');

@@ -213,8 +213,8 @@ include 'top.php';
             <?php [$medal, $next, $left] = medal($habits); $metal = strtolower($medal ?? 'none') ?>
             <section class="card center badge">
                 <img class="medal" src="medal-<?= $metal ?>.svg" alt="">
-                <h2><?= $badges ? "$badges " . ($badges === 1 ? 'badge' : 'badges') . ' earned' : "You don't have badges yet" ?></h2>
-                <p><?= !$medal ? 'Keep a habit for ' . BADGES['Bronze'] . ' days for Bronze' : ($next ? $left : 'Diamond, the highest') ?></p>
+                <h2><?= $badges ? "$badges " . ($badges === 1 ? 'badge' : 'badges') . ' earned' : ($medal ? "$medal unlocked" : "You don't have badges yet") ?></h2>
+                <p><?= $next ? $left : 'Diamond, the highest' ?></p>
                 <a class="btn <?= $metal ?>" href="rewards.php"><?= $badges ? 'See Badges' : 'Earn Badges' ?></a>
             </section>
         </div>

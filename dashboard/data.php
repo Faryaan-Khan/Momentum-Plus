@@ -2,8 +2,9 @@
 // Functions only, so tests can load this file without a database.
 
 const BADGES = ['Bronze' => 7, 'Silver' => 30, 'Gold' => 90];
-// Profile medal => [badge, how many habits must have it]
-const MEDALS = ['Bronze' => ['Bronze', 1], 'Silver' => ['Silver', 2], 'Gold' => ['Gold', 3], 'Diamond' => ['Gold', 5]];
+// Profile medal => what it takes 5 of. A habit counts once it is done, and gives each badge once
+const MEDALS = ['Bronze' => 'habit', 'Silver' => 'Bronze badge', 'Gold' => 'Silver badge', 'Diamond' => 'Gold badge'];
+const MEDAL_NEEDS = 5;
 // Fire next to the streak => days in a row it needs. The gaps grow, so every new fire is an event
 const FIRES = ['Spark' => 1, 'Flame' => 10, 'Blaze' => 30, 'Inferno' => 100, 'Nova' => 200, 'Eternal' => 365];
 // Habits can be ticked today and this many days back. Below 7, or Bronze could be earned in one go
@@ -204,11 +205,11 @@ function minutes_per_day(array $activities) {
 // [medal now, next medal, what is still needed for it]
 function medal(array $habits) {
     $now = null;
-    foreach (MEDALS as $name => [$badge, $needed]) {
-        $days = BADGES[$badge];
-        $left = $needed - count(array_filter($habits, fn($habit) => $habit['best'] >= $days));
+    foreach (MEDALS as $name => $unit) {
+        $days = BADGES[strtok($unit, ' ')] ?? 1;
+        $left = MEDAL_NEEDS - count(array_filter($habits, fn($habit) => $habit['best'] >= $days));
         if ($left > 0) {
-            return [$now, $name, "$left more $badge " . ($left === 1 ? 'badge' : 'badges') . ($name === $badge ? '' : " for $name")];
+            return [$now, $name, "$left more $unit" . ($left === 1 ? '' : 's') . " for $name"];
         }
         $now = $name;
     }

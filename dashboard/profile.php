@@ -33,11 +33,9 @@ include 'top.php';
                     <div class="popup" id="achievement" role="tooltip">
                         <img class="medal" src="medal-<?= $metal ?>.svg" alt="">
                         <h3><?= $medal ?? 'No medal yet' ?></h3>
-                        <?php if ($medal): [$badge, $needed] = MEDALS[$medal]; ?>
-                        <p><?= $needed . ($needed === 1 ? ' habit' : ' habits') ?> kept for <?= BADGES[$badge] ?> days</p>
-                        <?php endif ?>
+                        <?= $medal ? '<p>Earned with ' . MEDAL_NEEDS . ' ' . MEDALS[$medal] . 's</p>' : '' ?>
                         <p><b><?= $badges ?></b> <?= $badges === 1 ? 'badge' : 'badges' ?> earned</p>
-                        <div class="bar <?= $metal ?>" style="--value:<?= $next ? 1 - (int) $left / MEDALS[$next][1] : 1 ?>"></div>
+                        <div class="bar <?= $metal ?>" style="--value:<?= $next ? 1 - (int) $left / MEDAL_NEEDS : 1 ?>"></div>
                         <small><?= $next ? $left : 'This is the highest medal' ?></small>
                     </div>
                 </div>
