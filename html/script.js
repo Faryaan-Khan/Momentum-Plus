@@ -167,9 +167,10 @@ class NeumorphismLoginForm {
     }
     
     animateSoftPress(element) {
-        element.style.transform = 'scale(0.95)';
+        // "scale" leaves "transform" alone, which keeps the eye button centred
+        element.style.scale = '0.95';
         setTimeout(() => {
-            element.style.transform = 'scale(1)';
+            element.style.scale = '';
         }, 150);
     }
     
@@ -602,6 +603,10 @@ clearError(field) {
             setTimeout(() => {
                 errorMsg.classList.remove('show');
                 this.form.style.display = 'block';
+                if (socialLogin) socialLogin.style.display = '';
+                if (signupLink) signupLink.style.display = '';
+                // Hiding the form blurs the emptied password field, which marks it as missing
+                this.clearError('password');
                 setTimeout(() => {
                     this.form.style.opacity = '1';
                     this.form.style.transform = 'scale(1)';
