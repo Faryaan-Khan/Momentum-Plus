@@ -1,10 +1,22 @@
 # Gallery
 
-Every page and component of Momentum+ v0.4. The data comes from a demo account.
+Every page and component of Momentum+ v0.5. The data comes from a demo account.
 
 **[Try the components yourself](https://faryaan-khan.github.io/Momentum-Plus/demo/)**: hover, press and type in your browser. Nothing to install.
 
 ## Components
+
+### Streak fires
+
+![Six fires from Spark to Eternal, with the pop-up of Inferno open](gallery/fires.png)
+
+### Medals
+
+![No medal, Bronze, Silver, Gold and Diamond, with the pop-up of Silver open](gallery/medals.png)
+
+### Profile pictures
+
+![The wheel of profile pictures](gallery/people.png)
 
 ### Badges and their buttons
 
@@ -35,6 +47,14 @@ Every page and component of Momentum+ v0.4. The data comes from a demo account.
 ### Dashboard
 
 ![Dashboard](gallery/dashboard.png)
+
+### Fire road
+
+![The fire road](fire-road.png)
+
+### Medal road
+
+![The medal road](medal-road.png)
 
 ### My Habits
 
