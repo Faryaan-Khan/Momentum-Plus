@@ -48,9 +48,10 @@ same(['Gold', 'Diamond', '1 more Gold badge for Diamond'], $with(90, 90, 90, 90,
 same(['Diamond', null, ''], $with(90, 90, 90, 90, 90), 'Gold on five habits');
 
 same([0, null, 'Spark', 1], fire(0), 'no streak, no fire');
-same([1, 'Spark', 'Flame', 1], fire(9), 'a day before Flame');
-same([2, 'Flame', 'Blaze', 20], fire(10), 'Flame starts at 10 days');
-same([6, 'Eternal', null, 0], fire(400), 'the highest fire');
+same([1, 'Spark', 'Flame', 1], fire(6), 'a day before Flame');
+same([2, 'Flame', 'Blaze', 23], fire(7), 'Flame starts at 7 days');
+same([5, 'Nova', 'Eternal', 1], fire(499), 'a day before Eternal');
+same([6, 'Eternal', null, 0], fire(500), 'the highest fire');
 same('', long_time(27, '2026-12-25'), 'under a month only shows days');
 same('1 month', long_time(30, '2026-12-25'), 'exactly a month');
 same('3 months and 4 days', long_time(95, '2026-12-25'), 'months and days');

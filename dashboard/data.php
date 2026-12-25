@@ -6,7 +6,7 @@ const BADGES = ['Bronze' => 7, 'Silver' => 30, 'Gold' => 90];
 const MEDALS = ['Bronze' => 'habit', 'Silver' => 'Bronze badge', 'Gold' => 'Silver badge', 'Diamond' => 'Gold badge'];
 const MEDAL_NEEDS = 5;
 // Fire next to the streak => days in a row it needs. The gaps grow, so every new fire is an event
-const FIRES = ['Spark' => 1, 'Flame' => 10, 'Blaze' => 30, 'Inferno' => 100, 'Nova' => 200, 'Eternal' => 365];
+const FIRES = ['Spark' => 1, 'Flame' => 7, 'Blaze' => 30, 'Inferno' => 100, 'Nova' => 250, 'Eternal' => 500];
 // Habits can be ticked today and this many days back. Below 7, or Bronze could be earned in one go
 const LATE_DAYS = 3;
 const CATEGORIES = ['Fitness' => 'amber', 'Study' => 'purple', 'Sleep' => 'red', 'Nutrition' => 'blue', 'Mindfulness' => 'pink', 'Productivity' => 'green'];
