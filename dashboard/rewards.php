@@ -9,7 +9,7 @@ if (!$habits) include 'starters.php';
         <?php if ($habits): ?>
         <div class="notice row picked">
             <p aria-live="polite">Badges from <b>all your habits</b></p>
-            <button class="text" type="button" data-streak-all hidden>Show all habits</button>
+            <button class="btn" type="button" data-streak-all hidden>Show all habits</button>
         </div>
         <?php endif ?>
         <div class="trio full">
