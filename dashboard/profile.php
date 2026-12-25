@@ -28,8 +28,9 @@ include 'top.php';
                         <small><?= $nextFire ? "$daysLeft more " . ($daysLeft === 1 ? 'day' : 'days') . " for $nextFire" : 'This is the highest fire' ?></small>
                     </div>
                 </div>
+                <?php // ?coin and ?hang load the picture twice, because one shared picture would restart its sparkles on every frame ?>
                 <div class="achievement <?= $metal ?>">
-                    <button type="button" aria-expanded="false" aria-describedby="achievement"><span class="coin"><img src="medal-<?= $metal ?>.svg#hang" alt=""><span><img src="medal-<?= $metal ?>.svg#coin" alt="<?= $medal ?? 'No medal yet' ?>"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><img src="medal-<?= $metal ?>.svg#coin" alt=""></span></span>Achievement</button>
+                    <button type="button" aria-expanded="false" aria-describedby="achievement"><span class="coin"><img src="medal-<?= $metal ?>.svg?hang#hang" alt=""><span><img src="medal-<?= $metal ?>.svg?coin#coin" alt="<?= $medal ?? 'No medal yet' ?>"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><img src="medal-<?= $metal ?>.svg?coin#coin" alt=""></span></span>Achievement</button>
                     <div class="popup" id="achievement" role="tooltip">
                         <img class="medal" src="medal-<?= $metal ?>.svg" alt="">
                         <h3><?= $medal ?? 'No medal yet' ?></h3>
