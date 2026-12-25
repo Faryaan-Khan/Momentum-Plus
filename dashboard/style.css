@@ -214,6 +214,9 @@ main > .card { height: 100%; }
 /* The fire and medal boxes open their road */
 a.award { color: inherit; transition: transform .3s ease, box-shadow .3s ease; }
 a.award:hover { color: inherit; transform: translateY(-4px); box-shadow: 0 0 0 2px var(--mid), 0 10px 28px color-mix(in srgb, var(--mid) 45%, transparent), -9px -9px 18px #fff; }
+/* Grey is the colour of Silver, so a box with no fire or medal has no border */
+a.award.none { box-shadow: 9px 9px 18px #cbced1, -9px -9px 18px #fff; }
+a.award.none:hover { box-shadow: 0 10px 28px #cbced1, -9px -9px 18px #fff; }
 a.award:active { transform: scale(.98); }
 a.award > .fire { height: 108px; margin: 0; object-fit: contain; }
 a.award > .coin { zoom: 1.35; }
