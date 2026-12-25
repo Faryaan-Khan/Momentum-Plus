@@ -72,3 +72,8 @@ same('1 year and 1 month', long_time(400, '2026-12-25'), 'years and months');
 same(false, valid_day('2026-02-30', '2026-03-10'), 'impossible date refused');
 same(false, valid_day('2026-03-11', '2026-03-10'), 'future refused');
 same(true, valid_day('2026-03-10', '2026-03-10'), 'today accepted');
+
+same(4, chart_top([]), 'an empty chart still has a scale');
+same(8, chart_top([8.0, 2]), 'the highest value may touch the top line');
+same(12, chart_top([8.1]), 'just above a line goes to the next one');
+same(24, chart_top([2, 4, 24]), 'a full day fits in the chart');

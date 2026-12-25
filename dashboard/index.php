@@ -7,7 +7,7 @@ if (!valid_day($day, $today)) {
     $day = $today;
 }
 $habits = load_habits($userID, $today);
-$log = load_days($userID, min($day, add_days($today, -6)));
+$log = load_days($userID, min($day, add_days($today, -29)));
 $activities = load_activities($userID, add_days($today, -6));
 $minutes = minutes_per_day($activities);
 $entry = $log[$day] ?? [];
@@ -27,10 +27,19 @@ $before = percent($habits, last_days(add_days($today, -13), 13));
 [$done, $due] = day_score($habits, $day);
 
 $week = last_days($today, 7);
-$sleep = [];
-foreach ($week as $i => $date) {
+$range = ($_GET['sleep'] ?? '') === '30' ? 30 : 7;
+$nights = last_days($today, $range);
+$slept = [];
+foreach ($nights as $date) {
     if (isset($log[$date]['SleepHours'])) {
-        $sleep[] = [35 + $i * 42, 130 - $log[$date]['SleepHours'] * 10];
+        $slept[$date] = (float) $log[$date]['SleepHours'];
+    }
+}
+$top = chart_top($slept);
+$sleep = [];
+foreach ($nights as $i => $date) {
+    if (isset($slept[$date])) {
+        $sleep[] = [($i + 0.5) / $range * 100, 100 - 100 * $slept[$date] / $top];
     }
 }
 $moves = array_map(fn($date) => $minutes[$date] ?? 0, $week);
@@ -99,7 +108,7 @@ include 'top.php';
         <?php fire_box($streak) ?>
         <?php medal_box($habits) ?>
 
-        <section class="card wide">
+        <section class="card wide column fill">
             <h2>Habits Completed</h2>
             <p class="headline"><b><?= $score ?? 0 ?>%</b>
                 <?php if ($before !== null): ?><?php if ($score > $before): ?><i class="up"></i><?php endif ?> <?= $score > $before ? 'up from' : ($score < $before ? 'down from' : 'same as') ?> <?= $before ?>% in the 13 days before
@@ -111,31 +120,42 @@ include 'top.php';
             </div>
         </section>
 
-        <section class="card half">
-            <h2>Hours Slept</h2>
-            <?php if (count($sleep) > 1): ?>
-            <svg class="line" viewBox="0 0 300 170" role="img" aria-label="Hours slept in the last 7 days">
-                <path class="gridlines" d="M30 10H290M30 50H290M30 90H290M30 130H290"/>
-                <path class="curve" pathLength="1" d="<?= curve($sleep) ?>"/>
-                <?php foreach ([12 => 15, 8 => 55, 4 => 95, 0 => 135] as $hours => $y): ?><text x="12" y="<?= $y ?>"><?= $hours ?></text><?php endforeach ?>
-                <?php foreach ($week as $i => $date): ?><text x="<?= 35 + $i * 42 ?>" y="160"><?= date('D', strtotime($date)) ?></text><?php endforeach ?>
-            </svg>
-            <?php else: ?>
-            <p class="empty">Log your sleep on two days to see your chart.</p>
-            <?php endif ?>
-        </section>
-
-        <section class="card half center">
-            <h2><?= $day === $today ? "Today's Target" : 'Target' ?></h2>
-            <div class="ring" style="--value:<?= $due ? $done / $due : 0 ?>">
-                <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50"/><circle class="value" cx="60" cy="60" r="50" pathLength="1"/></svg>
-                <b><?= $due ? round(100 * $done / $due) : 0 ?>%</b>
+        <section class="card wide">
+            <div class="row"><h2>Hours Slept</h2>
+                <nav class="ranges" aria-label="Days to show">
+                    <?php foreach ([7, 30] as $days): ?><a href="?day=<?= $day ?>&amp;sleep=<?= $days ?>" id="sleep<?= $days ?>" data-swap <?= $days === $range ? 'aria-current="true"' : '' ?>><?= $days ?> days</a><?php endforeach ?>
+                </nav>
             </div>
-            <p><?= $due ? ($done === $due ? 'All done, well done!' : "$done of $due habits done") : 'Nothing due' ?></p>
+            <?php if ($slept): ?>
+            <p class="headline"><b><?= round(array_sum($slept) / count($slept), 1) ?> h</b> a night on average</p>
+            <div class="graph <?= $range > 7 ? 'long' : '' ?>">
+                <?php foreach ([4, 3, 2, 1, 0] as $line): ?><span class="level" style="--y:<?= $line / 4 ?>"><?= $top * $line / 4 ?></span><?php endforeach ?>
+                <div class="plot">
+                    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                        <linearGradient id="under" x2="0" y2="1"><stop stop-color="#bc00ff" stop-opacity=".28"/><stop offset="1" stop-color="#bc00ff" stop-opacity="0"/></linearGradient>
+                        <?php $path = curve($sleep) ?>
+                        <path fill="url(#under)" d="<?= $path . 'V100H' . $sleep[0][0] ?>z"/><path class="trace" d="<?= $path ?>"/>
+                    </svg>
+                    <?php foreach ($nights as $date): $hours = $slept[$date] ?? null; $text = $hours === null ? 'Not logged' : "$hours h" ?>
+                    <a href="?day=<?= $date ?>&amp;sleep=<?= $range ?>" id="night<?= $date ?>" data-swap <?= $hours === null ? '' : 'class="point" style="--y:' . $hours / $top . '"' ?> aria-label="<?= day_name($date, $today) . ": $text" ?>" <?= $date === $day ? 'aria-current="date"' : '' ?>><span><b><?= $text ?></b><?= date('D j M', strtotime($date)) ?></span><small><?= date($range > 7 ? 'j' : 'D', strtotime($date)) ?></small></a>
+                    <?php endforeach ?>
+                </div>
+            </div>
+            <?php else: ?>
+            <p class="empty">Log your sleep to see your graph.</p>
+            <?php endif ?>
         </section>
 
         <div class="column wide">
             <div class="pair">
+                <section class="card center target">
+                    <h2><?= $day === $today ? "Today's Target" : 'Target' ?></h2>
+                    <div class="ring" style="--value:<?= $due ? $done / $due : 0 ?>">
+                        <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50"/><circle class="value" cx="60" cy="60" r="50" pathLength="1"/></svg>
+                        <b><?= $due ? round(100 * $done / $due) : 0 ?>%</b>
+                    </div>
+                    <p><?= $due ? ($done === $due ? 'All done, well done!' : "$done of $due habits done") : 'Nothing due' ?></p>
+                </section>
                 <section class="card">
                     <div class="row"><h2>Activity Minutes</h2><b class="big"><?= array_sum($moves) ?></b></div>
                     <?php if (array_sum($moves)): ?>

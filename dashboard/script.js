@@ -89,13 +89,26 @@ async function save(values, form) {
         else if (!saved) say(answer.status === 400 ? await answer.text() : 'That did not save. Please try again.');
         // A refused form keeps what was typed
         if (!saved && values instanceof FormData) return false;
-        const html = await (await fetch(location.href)).text();
-        if (turn === latest) show(new DOMParser().parseFromString(html, 'text/html'));
+        await refresh(turn);
     } catch {
         say('That did not save. Check your connection and try again.');
     }
     return saved;
 }
+
+async function refresh(turn) {
+    const html = await (await fetch(location.href)).text();
+    if (turn === latest) show(new DOMParser().parseFromString(html, 'text/html'));
+}
+
+// A link that only changes part of the page keeps you where you are
+addEventListener('click', (event) => {
+    const link = event.target.closest('a[data-swap]');
+    if (!link || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    history.replaceState(null, '', link.href);
+    refresh(++latest).catch(() => location.reload());
+});
 
 function show(page) {
     const focused = document.activeElement;

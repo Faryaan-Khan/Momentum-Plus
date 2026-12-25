@@ -116,6 +116,7 @@ main > .card { height: 100%; }
 .column { display: flex; flex-direction: column; gap: 30px; min-width: 0; height: 100%; }
 .column > :last-child { flex: 1; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+.target { grid-column: 1 / -1; }
 .row { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
 .center { text-align: center; }
 .right { text-align: right; }
@@ -137,10 +138,40 @@ main > .card { height: 100%; }
 .ready .bars i { transform: none; }
 .bars a:hover i { filter: brightness(1.2); }
 .line { width: 100%; max-height: 220px; margin-top: 16px; fill: none; overflow: visible; }
-.gridlines { stroke: #cfd4dc; stroke-dasharray: 6 5; }
 .curve { stroke: var(--purple); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.4s ease; }
 .ready .curve { stroke-dashoffset: 0; }
-.line text { fill: var(--muted); font-size: 14px; text-anchor: middle; }
+/* As tall as the sleep graph next to it */
+.column.fill { gap: 0; }
+.fill .bars { flex: none; margin-top: auto; }
+.fill .bars span { height: 206px; }
+/* Hours slept: --y is how high a night or a line stands, from 0 to 1 */
+.graph { position: relative; height: 252px; padding: 16px 0 30px 34px; }
+.level { position: absolute; right: 0; bottom: calc(30px + var(--y) * 206px); height: 0; border-top: 1px dashed #cfd4dc; font-size: 14px; line-height: 0; color: var(--muted); }
+.level { left: 34px; text-indent: -34px; }
+.plot { position: relative; display: flex; height: 100%; }
+.plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; clip-path: inset(-10px 100% -10px 0); transition: clip-path 1.4s ease; }
+.ready .plot svg { clip-path: inset(-10px 0 -10px 0); }
+.trace { fill: none; stroke: var(--purple); stroke-width: 4; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.plot a { position: relative; flex: 1; min-width: 0; color: var(--muted); }
+.plot small { position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); font-size: 14px; line-height: 1; }
+/* Every fifth day has a number, counted back from today */
+.long a:not(:nth-last-child(5n + 1)) small { visibility: hidden; }
+.plot [aria-current] small { color: var(--deep); font-weight: 700; }
+.plot a::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 2px solid var(--violet); opacity: 0; transition: opacity .2s; }
+.point::after { content: ''; position: absolute; left: 50%; bottom: calc(var(--y) * 100%); width: 14px; height: 14px; border: 3px solid var(--purple); border-radius: 50%; background: #fff; transform: translate(-50%, 50%); transition: transform .2s, box-shadow .2s; }
+.long .point::after { width: 9px; height: 9px; border-width: 2px; }
+.plot span { position: absolute; left: 50%; bottom: calc(var(--y, 0) * 100% + 16px); z-index: 2; padding: 7px 14px; border-radius: 12px; background: var(--bg); box-shadow: 0 0 0 2px var(--violet), 0 8px 18px rgba(40, 45, 80, .28); font-size: 12px; line-height: 1.4; text-align: center; white-space: nowrap; opacity: 0; transform: translate(-50%, 6px); transition: opacity .2s, transform .2s; pointer-events: none; }
+.plot span b { display: block; font-size: 16px; color: #111; }
+.plot svg + a span { left: 0; transform: translate(0, 6px); }
+.plot a:last-child span { left: auto; right: 0; transform: translate(0, 6px); }
+.plot a:is(:hover, :focus-visible) span { opacity: 1; transform: translate(-50%, 0); }
+.plot a:is(:last-child, svg + a):is(:hover, :focus-visible) span { transform: none; }
+.plot a:is(:hover, :focus-visible)::before { opacity: .35; }
+.point:is(:hover, :focus-visible)::after { transform: translate(-50%, 50%) scale(1.35); box-shadow: 0 0 0 6px rgba(188, 0, 255, .18); }
+.ranges { display: flex; gap: 4px; padding: 5px; border-radius: 14px; box-shadow: var(--pressed); }
+.ranges a { padding: 6px 14px; border-radius: 10px; font-size: 14px; color: var(--muted); transition: all .3s ease; }
+.ranges a:hover { color: var(--violet); }
+.ranges [aria-current] { background: var(--surface); box-shadow: 3px 3px 8px var(--dark), -3px -3px 8px #fff; color: var(--deep); font-weight: 600; }
 .spark { height: 50px; }
 .ring { position: relative; width: 176px; margin: 20px auto; display: grid; place-items: center; }
 .ring svg { width: 100%; transform: rotate(-90deg); fill: none; stroke: #f6f8f9; stroke-width: 12; }
@@ -497,6 +528,8 @@ dialog select, .fields select { appearance: none; padding-right: 48px; backgroun
     main { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     main > .wide { grid-column: 1 / -1; }
     main > .half { grid-column: span 2; }
+    .wide > .pair { grid-template-columns: repeat(3, 1fr); }
+    .target { grid-column: auto; }
 }
 @media (max-width: 1200px) {
     main > .stat, main > .award, main > .metric { grid-column: span 2; }
@@ -528,7 +561,8 @@ dialog select, .fields select { appearance: none; padding-right: 48px; backgroun
     .stat .icon { width: 28px; }
     main > .metric { grid-column: 1 / -1; }
     .metric, .award { order: 0; }
-    .pair, .trio { grid-template-columns: 1fr; gap: 22px; }
+    .pair, .trio, .wide > .pair { grid-template-columns: 1fr; gap: 22px; }
+    .plot span { font-size: 11px; }
     .week { gap: 6px; }
     .map { zoom: 1; }
     .picks { gap: 18px 40px; }
