@@ -79,7 +79,7 @@ sh tests/login.sh http://localhost/momentum-plus
 
 ## Credits
 
-Momentum+ began as a university group project by Hammad Hassan, Fathima Wazna Mohamed Sarafathulla, Faryaan Khan Boodhoo and Maria Saibaa. The v0.0.1 code comes from that project, with web development led by Hammad Hassan: [imhammad/momentum-plus](https://github.com/imhammad/momentum-plus).
+Momentum+ began as a university group project by Hammad Hassan, Fathima Wazna Mohamed Sarafathulla, Faryaan Khan Boodhoo and Maria Saibaa. The v0.0.1 code comes from that project: [imhammad/momentum-plus](https://github.com/imhammad/momentum-plus).
 
 This version is designed and maintained by [Faryaan Khan](https://github.com/Faryaan-Khan).
 
