@@ -9,7 +9,9 @@ A habit tracker with a soft, neumorphic interface, built with PHP and MySQL.
 
 ![Momentum+ login and sign-up pages](docs/banner.png)
 
-> **In active development.** Sign-up and login work today. The dashboard is next, so logging in currently ends on a missing page.
+> **In active development.** Sign-up and login work today. The dashboard design is in place and shows sample data until the backend is connected.
+
+![Momentum+ dashboard with sample data](docs/dashboard.png)
 
 ## Features
 
@@ -17,7 +19,7 @@ A habit tracker with a soft, neumorphic interface, built with PHP and MySQL.
 |---|---|
 | Sign-up, login and logout | Ready |
 | Setup for hosting on Render | Ready, [not online yet](https://github.com/Faryaan-Khan/Momentum-Plus/issues/5) |
-| Dashboard | [Next](https://github.com/Faryaan-Khan/Momentum-Plus/issues/3) |
+| Dashboard | Design ready, [real data next](https://github.com/Faryaan-Khan/Momentum-Plus/issues/4) |
 | Habits, daily check-ins and streaks | [Planned](https://github.com/Faryaan-Khan/Momentum-Plus/issues/4) |
 | Mood, sleep, water and fitness logs | [Planned](https://github.com/Faryaan-Khan/Momentum-Plus/issues/4) |
 | Badges and recommendations | [Planned](https://github.com/Faryaan-Khan/Momentum-Plus/issues/4) |
@@ -42,6 +44,7 @@ flowchart TB
 |---|---|
 | `html/` | Pages, styles and form checks |
 | `php/` | Sign-up, login and logout |
+| `dashboard/` | Dashboard page, styles, animations and logo |
 | `config/` | Database connection |
 | `database/` | Table definitions |
 | `tests/` | Sign-up and login test |
@@ -64,7 +67,7 @@ The default settings match XAMPP. To use another database, set `DB_HOST`, `DB_PO
 
 ## Tests
 
-Every pull request builds the Docker image and tests sign-up, login and the account lock against MySQL 8. To run the same test against an empty database:
+Every pull request builds the Docker image and tests sign-up, login, the dashboard and the account lock against MySQL 8. To run the same test against an empty database:
 
 ```sh
 sh tests/login.sh http://localhost/momentum-plus
@@ -76,8 +79,8 @@ sh tests/login.sh http://localhost/momentum-plus
 |---|---|
 | January 2026 | First prototype, built as a group project: [v0.0.1](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.0.1) |
 | By March 2026 | New login, sign-up and dashboard design by Faryaan Khan, and this repo created |
-| December 2026 | Login and sign-up published here, with tests and hosting setup |
-| Next | v0.1.0: the new design with a dashboard |
+| December 2026 | Login, sign-up and dashboard published here, with tests and hosting setup |
+| Next | v0.1.0: the dashboard with real data, online |
 
 ## Credits
 
