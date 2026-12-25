@@ -343,9 +343,10 @@ h2 + .bars { margin-top: 24px; }
 .picks [aria-pressed=true], .picks .on { color: var(--deep); font-weight: 600; }
 .picks [aria-pressed=true] .avatar, .picks .on .avatar { outline: 3px solid var(--deep); outline-offset: 3px; }
 /* The people sit on an endless wheel. script.js sets --away: 0 is the middle, only -1 to 1 show */
-.picks > .strip { display: block; position: relative; width: 264px; height: 104px; touch-action: pan-y; user-select: none; cursor: grab; }
+.picks > .strip { display: block; position: relative; width: 264px; height: 72px; touch-action: pan-y; user-select: none; cursor: grab; }
 .strip.held { cursor: grabbing; }
-.strip button { --off: max(var(--away, 9), -1 * var(--away, 9)); position: absolute; left: 50%; top: 6px; display: grid; justify-items: center; gap: 10px; width: 80px; margin-left: -40px; padding: 0; border: 0; background: none; color: inherit; font-size: 14px; cursor: pointer; transform-origin: 50% 32px; opacity: calc((1.45 - var(--off)) * 2.2); transform: translateX(calc(clamp(-2, var(--away, 9), 2) * 88px)) scale(calc(1.08 - .2 * var(--off))); }
+/* The names are only read out by screen readers. */
+.strip button { --off: max(var(--away, 9), -1 * var(--away, 9)); position: absolute; left: 50%; top: 0; display: grid; justify-items: center; width: 80px; margin-left: -40px; padding: 0; border: 0; background: none; color: inherit; font-size: 0; cursor: pointer; transform-origin: 50% 32px; opacity: calc((1.45 - var(--off)) * 2.2); transform: translateX(calc(clamp(-2, var(--away, 9), 2) * 88px)) scale(calc(1.08 - .2 * var(--off))); }
 .strip img { pointer-events: none; }
 .picks input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .picks label:focus-within { outline: 2px solid #8a00b8; outline-offset: 6px; border-radius: 12px; }
