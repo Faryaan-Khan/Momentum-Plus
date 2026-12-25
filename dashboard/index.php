@@ -210,12 +210,12 @@ include 'top.php';
                 </ul>
                 <?php if (!$habits): ?><p class="empty">No habits yet.</p><?php endif ?>
             </section>
-            <?php $medal = strtolower(medal($habits)[0] ?? 'none') ?>
+            <?php [$medal, $next, $left] = medal($habits); $metal = strtolower($medal ?? 'none') ?>
             <section class="card center badge">
-                <img class="medal" src="medal-<?= $medal ?>.svg" alt="">
+                <img class="medal" src="medal-<?= $metal ?>.svg" alt="">
                 <h2><?= $badges ? "$badges " . ($badges === 1 ? 'badge' : 'badges') . ' earned' : "You don't have badges yet" ?></h2>
-                <p>Keep a habit for 7 days for Bronze, 30 for Silver and 90 for Gold.</p>
-                <a class="btn <?= $medal ?>" href="rewards.php"><?= $badges ? 'See Badges' : 'Earn Badges' ?></a>
+                <p><?= !$medal ? 'Keep a habit for ' . BADGES['Bronze'] . ' days for Bronze' : ($next ? "$left for $next" : 'Diamond, the highest') ?></p>
+                <a class="btn <?= $metal ?>" href="rewards.php"><?= $badges ? 'See Badges' : 'Earn Badges' ?></a>
             </section>
         </div>
 <?php include 'bottom.php' ?>
