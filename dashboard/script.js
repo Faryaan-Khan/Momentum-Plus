@@ -91,7 +91,7 @@ async function save(values, form) {
         if (!saved && values instanceof FormData) return false;
         await refresh(turn);
     } catch {
-        say('That did not save. Check your connection and try again.');
+        say(saved ? 'Saved, but the page could not update. Refresh it to see the change.' : 'That did not save. Check your connection and try again.');
     }
     return saved;
 }
