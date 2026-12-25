@@ -19,7 +19,7 @@ $stats = [
     ['Active habits', count($habits), 'blue', 'star'],
     ['Habits logged', $logged, 'amber', 'check'],
     ['Day streak', $streak, 'red', 'bolt'],
-    ['Badges earned', $badges, 'sky', 'trophy'],
+    ['Active badges', $badges, 'sky', 'trophy'],
 ];
 
 $recent = last_days($today, 13);
@@ -157,7 +157,7 @@ include 'top.php';
                 <?= avatar($user, null, 'large') ?>
                 <h2><?= e($name) ?></h2>
                 <p>Building momentum</p>
-                <div class="facts"><p><b><?= $streak ?></b>Current streak</p><p><b><?= $best ?></b>Best streak</p><p><b><?= $badges ?></b>Badges</p></div>
+                <div class="facts"><p><b><?= $streak ?></b>Current streak</p><p><b><?= $best ?></b>Best streak</p><p><b><?= $badges ?></b>Active badges</p></div>
             </section>
             <section class="card">
                 <h2>Recommendations</h2>
@@ -213,7 +213,7 @@ include 'top.php';
             <?php [$medal, $next, $left] = medal($habits); $metal = strtolower($medal ?? 'none') ?>
             <section class="card center badge">
                 <img class="medal" src="medal-<?= $metal ?>.svg" alt="">
-                <h2><?= $badges ? "$badges " . ($badges === 1 ? 'badge' : 'badges') . ' earned' : ($medal ? "$medal unlocked" : "You don't have badges yet") ?></h2>
+                <h2><?= $badges ? "$badges active " . ($badges === 1 ? 'badge' : 'badges') : ($medal ? "$medal unlocked" : "No active badges yet") ?></h2>
                 <p><?= $next ? $left : 'Diamond, the highest' ?></p>
                 <a class="btn <?= $metal ?>" href="rewards.php"><?= $badges ? 'See Badges' : 'Earn Badges' ?></a>
             </section>

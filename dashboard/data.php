@@ -2,9 +2,12 @@
 // Functions only, so tests can load this file without a database.
 
 const BADGES = ['Bronze' => 7, 'Silver' => 30, 'Gold' => 90];
-// Profile medal => what it takes 5 of. A habit counts once it is done, and gives each badge once
+// Profile medal => what it takes 5 of. Only streaks still running count, and a habit gives each badge once
 const MEDALS = ['Bronze' => 'habit', 'Silver' => 'Bronze badge', 'Gold' => 'Silver badge', 'Diamond' => 'Gold badge'];
 const MEDAL_NEEDS = 5;
+// After the highest medal and fire, their bars keep filling up to here
+const GOLD_MAX = 20;
+const STREAK_MAX = 1000;
 // Fire next to the streak => days in a row it needs. The gaps grow, so every new fire is an event
 const FIRES = ['Spark' => 1, 'Flame' => 7, 'Blaze' => 30, 'Inferno' => 100, 'Nova' => 250, 'Eternal' => 500];
 // Habits can be ticked today and this many days back. Below 7, or Bronze could be earned in one go
@@ -202,26 +205,27 @@ function minutes_per_day(array $activities) {
     return $minutes;
 }
 
-// [medal now, next medal, what is still needed for it]
+// [medal now, next medal, what is still needed for it, how full its bar is from 0 to 1]
 function medal(array $habits) {
     $now = null;
     foreach (MEDALS as $name => $unit) {
         $days = BADGES[strtok($unit, ' ')] ?? 1;
-        $left = MEDAL_NEEDS - count(array_filter($habits, fn($habit) => $habit['best'] >= $days));
+        $count = count(array_filter($habits, fn($habit) => $habit['streak'] >= $days));
+        $left = MEDAL_NEEDS - $count;
         if ($left > 0) {
-            return [$now, $name, "$left more $unit" . ($left === 1 ? '' : 's') . " for $name"];
+            return [$now, $name, "$left more $unit" . ($left === 1 ? '' : 's') . " for $name", $count / MEDAL_NEEDS];
         }
         $now = $name;
     }
-    return [$now, null, ''];
+    return [$now, null, '', min(1, $count / GOLD_MAX)];
 }
 
-// [level from 0 to 6, name of the fire, name of the next one, days to go]
+// [level from 0 to 6, name of the fire, name of the next one, days to go, how full its bar is from 0 to 1]
 function fire($streak) {
     $level = count(array_filter(FIRES, fn($days) => $streak >= $days));
     $names = array_keys(FIRES);
     $next = $names[$level] ?? null;
-    return [$level, $names[$level - 1] ?? null, $next, $next ? FIRES[$next] - $streak : 0];
+    return [$level, $names[$level - 1] ?? null, $next, $next ? FIRES[$next] - $streak : 0, min(1, $streak / ($next ? FIRES[$next] : STREAK_MAX))];
 }
 
 // "3 months and 4 days", or "1 year and 2 months". Empty below a month
@@ -233,6 +237,7 @@ function long_time($days, $today) {
     return implode(' and ', array_map(fn($unit, $count) => "$count $unit" . ($count === 1 ? '' : 's'), array_keys($parts), $parts));
 }
 
+// Active badges: the ones whose streak is still running
 function count_badges(array $habits) {
-    return array_sum(array_map(fn($habit) => count(array_filter(BADGES, fn($days) => $habit['best'] >= $days)), $habits));
+    return array_sum(array_map(fn($habit) => count(array_filter(BADGES, fn($days) => $habit['streak'] >= $days)), $habits));
 }

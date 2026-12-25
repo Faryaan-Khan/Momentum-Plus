@@ -38,7 +38,7 @@ same([['Run' => 'Keep your 7 day streak'], ['You completed 100% of your habits' 
 same('Tick or skip 1 habit', $notes($run6, '2026-03-10')[0]['Yesterday is not complete'], 'yesterday missed');
 same('Welcome to Momentum+', notifications([], '2026-03-10')[0][0][2], 'a new user is welcomed');
 
-$with = fn(...$best) => medal(array_map(fn($days) => ['best' => $days], $best));
+$with = fn(...$streaks) => array_slice(medal(array_map(fn($days) => ['streak' => $days, 'best' => 90], $streaks)), 0, 3);
 same([null, 'Bronze', '5 more habits for Bronze'], $with(), 'a new user');
 same([null, 'Bronze', '1 more habit for Bronze'], $with(90, 90, 90, 90, 0), 'a habit never done does not count');
 same(['Bronze', 'Silver', '5 more Bronze badges for Silver'], $with(1, 1, 1, 1, 1), 'five habits done once');
@@ -47,11 +47,15 @@ same(['Silver', 'Gold', '5 more Silver badges for Gold'], $with(...array_fill(0,
 same(['Gold', 'Diamond', '1 more Gold badge for Diamond'], $with(90, 90, 90, 90, 89), 'a day before Diamond');
 same(['Diamond', null, ''], $with(90, 90, 90, 90, 90), 'Gold on five habits');
 
-same([0, null, 'Spark', 1], fire(0), 'no streak, no fire');
-same([1, 'Spark', 'Flame', 1], fire(6), 'a day before Flame');
-same([2, 'Flame', 'Blaze', 23], fire(7), 'Flame starts at 7 days');
-same([5, 'Nova', 'Eternal', 1], fire(499), 'a day before Eternal');
-same([6, 'Eternal', null, 0], fire(500), 'the highest fire');
+same([0, null, 'Spark', 1], array_slice(fire(0), 0, 4), 'no streak, no fire');
+same([1, 'Spark', 'Flame', 1], array_slice(fire(6), 0, 4), 'a day before Flame');
+same([2, 'Flame', 'Blaze', 23], array_slice(fire(7), 0, 4), 'Flame starts at 7 days');
+same([5, 'Nova', 'Eternal', 1], array_slice(fire(499), 0, 4), 'a day before Eternal');
+same([6, 'Eternal', null, 0], array_slice(fire(500), 0, 4), 'the highest fire');
+$bar = fn($count, $days) => medal(array_fill(0, $count, ['streak' => $days]))[3];
+same([.8, .25, .95, 1, 1], [$bar(4, 90), $bar(5, 90), $bar(19, 90), $bar(20, 90), $bar(21, 90)], 'the Diamond bar fills up to 20 Gold badges');
+same([.5, .999, 1, 1], [fire(500)[4], fire(999)[4], fire(1000)[4], fire(1001)[4]], 'the Eternal bar fills up to 1000 days');
+same(1, count_badges([['streak' => 7, 'best' => 90], ['streak' => 0, 'best' => 90]]), 'only running streaks give active badges');
 same('', long_time(27, '2026-12-25'), 'under a month only shows days');
 same('1 month', long_time(30, '2026-12-25'), 'exactly a month');
 same('3 months and 4 days', long_time(95, '2026-12-25'), 'months and days');
