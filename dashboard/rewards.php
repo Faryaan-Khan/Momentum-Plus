@@ -17,7 +17,7 @@ if (!$habits) include 'starters.php';
                 <?php if ($earned): ?>
                 <p><b>Earned with <?= e(implode(', ', array_column($earned, 'Name'))) ?></b></p>
                 <?php else: ?>
-                <div class="bar" style="--value:<?= min(1, $closest / $days) ?>"></div>
+                <div class="bar <?= strtolower($badge) ?>" style="--value:<?= min(1, $closest / $days) ?>"></div>
                 <p><?= min($closest, $days) ?> of <?= $days ?> days</p>
                 <?php endif ?>
             </section>
@@ -31,7 +31,7 @@ if (!$habits) include 'starters.php';
                 <?php foreach ($habits as $habit): $next = next_badge($habit); ?>
                 <li data-search>
                     <div class="row"><b><?= e($habit['Name']) ?></b><span><?= $habit['streak'] ?> now, <?= $habit['best'] ?> best</span></div>
-                    <div class="bar" style="--value:<?= $next ? $habit['streak'] / $next[1] : 1 ?>"></div>
+                    <div class="bar <?= strtolower($next[0] ?? 'Gold') ?>" style="--value:<?= $next ? $habit['streak'] / $next[1] : 1 ?>"></div>
                     <small><?= $next ? "$next[2] " . ($next[2] === 1 ? 'day' : 'days') . " to $next[0]" : 'All badges earned' ?></small>
                 </li>
                 <?php endforeach ?>
