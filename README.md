@@ -109,13 +109,14 @@ sh tests/login.sh http://localhost/momentum-plus
 | December 2026 | The full habit tracker: [v0.1.0](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.1.0) |
 | December 2026 | Better login and sign-up: [v0.2](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.2) |
 | December 2026 | Notifications and profile: [v0.3](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.3) |
+| December 2026 | Profile polish: [v0.4](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.4) |
 | Next | v1.0: all design changes and the live site |
 
 ### Versions
 
-| [v0.0.1](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.0.1): first prototype | [v0.1.0](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.1.0): the habit tracker | [v0.2](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.2): better login | [v0.3](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.3): profile |
-|---|---|---|---|
-| <img src="https://github.com/Faryaan-Khan/Momentum-Plus/raw/v0.0.1/docs/v0.0.1-prototype-login.png" alt="The orange login page of v0.0.1" width="400"> | <img src="https://github.com/Faryaan-Khan/Momentum-Plus/raw/v0.1.0/docs/dashboard.png" alt="The purple dashboard of v0.1.0" width="400"> | <img src="https://github.com/Faryaan-Khan/Momentum-Plus/raw/v0.2/docs/login.png" alt="The login and sign-up pages of v0.2" width="400"> | <img src="https://github.com/Faryaan-Khan/Momentum-Plus/raw/v0.3/docs/profile.png" alt="The profile page of v0.3" width="400"> |
+| [v0.0.1](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.0.1): first prototype | [v0.1.0](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.1.0): the habit tracker | [v0.2](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.2): better login | [v0.3](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.3): profile | [v0.4](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.4): pictures and medals |
+|---|---|---|---|---|
+| <img src="https://github.com/Faryaan-Khan/Momentum-Plus/raw/v0.0.1/docs/v0.0.1-prototype-login.png" alt="The orange login page of v0.0.1" width="400"> | <img src="https://github.com/Faryaan-Khan/Momentum-Plus/raw/v0.1.0/docs/dashboard.png" alt="The purple dashboard of v0.1.0" width="400"> | <img src="https://github.com/Faryaan-Khan/Momentum-Plus/raw/v0.2/docs/login.png" alt="The login and sign-up pages of v0.2" width="400"> | <img src="https://github.com/Faryaan-Khan/Momentum-Plus/raw/v0.3/docs/profile.png" alt="The profile page of v0.3" width="400"> | <img src="https://github.com/Faryaan-Khan/Momentum-Plus/raw/v0.4/docs/profile.png" alt="The profile page of v0.4" width="400"> |
 
 ## Credits
 
