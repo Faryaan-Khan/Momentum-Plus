@@ -197,23 +197,25 @@ include 'top.php';
 
         <div class="column half first">
             <section>
-                <div class="todo-head"><div><h2><?= $day === $today ? "Today's Habits" : 'Habits' ?></h2><p><?= $day === $today ? 'Tick them off as you go' : day_name($day, $today) ?></p></div><button type="button" aria-label="Add a habit" data-habit="{}">+</button></div>
+                <?php $late = $day < add_days($today, -LATE_DAYS) ? 'disabled' : '' ?>
+                <div class="todo-head"><div><h2><?= $day === $today ? "Today's Habits" : 'Habits' ?></h2><p><?= $day === $today ? 'Tick them off as you go' : day_name($day, $today) . ($late ? ', locked after ' . LATE_DAYS . ' days' : '') ?></p></div><button type="button" aria-label="Add a habit" data-habit="{}">+</button></div>
                 <ul>
                     <?php foreach ($habits as $id => $habit): $status = $habit['log'][$day] ?? ''; $save = ['action' => 'log', 'id' => $id, 'day' => $day]; ?>
                     <li class="habit <?= CATEGORIES[$habit['Category']] . ' ' . $status ?>" data-search>
                         <label for="habit<?= $id ?>"><small><?= $habit['Category'] ?></small><span><?= e($habit['Name']) ?></span></label>
-                        <button type="button" id="skip<?= $id ?>" title="Skipping keeps your streak" aria-pressed="<?= $status === 'skipped' ? 'true' : 'false' ?>" aria-label="Skip <?= e($habit['Name']) ?>" <?= saves($save + ['value' => $status === 'skipped' ? '' : 'skipped']) ?>>Skip</button>
-                        <input type="checkbox" id="habit<?= $id ?>" <?= $status === 'done' ? 'checked' : '' ?> <?= saves($save) ?>>
+                        <button type="button" id="skip<?= $id ?>" title="Skipping keeps your streak" aria-pressed="<?= $status === 'skipped' ? 'true' : 'false' ?>" aria-label="Skip <?= e($habit['Name']) ?>" <?= saves($save + ['value' => $status === 'skipped' ? '' : 'skipped']) ?> <?= $late ?>>Skip</button>
+                        <input type="checkbox" id="habit<?= $id ?>" <?= $status === 'done' ? 'checked' : '' ?> <?= saves($save) ?> <?= $late ?>>
                     </li>
                     <?php endforeach ?>
                 </ul>
                 <?php if (!$habits): ?><p class="empty">No habits yet.</p><?php endif ?>
             </section>
+            <?php [$medal, $next, $left] = medal($habits); $metal = strtolower($medal ?? 'none') ?>
             <section class="card center badge">
-                <?= icon('trophy') ?>
+                <img class="medal" src="medal-<?= $metal ?>.svg" alt="">
                 <h2><?= $badges ? "$badges " . ($badges === 1 ? 'badge' : 'badges') . ' earned' : "You don't have badges yet" ?></h2>
-                <p>Keep a habit for 7 days for Bronze, 30 for Silver and 90 for Gold.</p>
-                <a class="btn" href="rewards.php"><?= $badges ? 'See Badges' : 'Earn Badges' ?></a>
+                <p><?= !$medal ? 'Keep a habit for ' . BADGES['Bronze'] . ' days for Bronze' : ($next ? "$left for $next" : 'Diamond, the highest') ?></p>
+                <a class="btn <?= $metal ?>" href="rewards.php"><?= $badges ? 'See Badges' : 'Earn Badges' ?></a>
             </section>
         </div>
 <?php include 'bottom.php' ?>

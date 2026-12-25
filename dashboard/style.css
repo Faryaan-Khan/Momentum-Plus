@@ -1,16 +1,18 @@
 :root {
     --bg: #ebeff2; --surface: #e0e5ec; --dark: #bec3cf; --text: #3d4468; --muted: #62667c;
-    --purple: #bc00ff; --pink: #ff00ff; --deep: #4906a0; --red: #a90d1d; --blue: #3444d5; --amber: #ffab2d; --sky: #51a6f5; --green: #1ca74f;
+    --purple: #bc00ff; --pink: #ff00ff; --deep: #4906a0; --violet: #8a00b8; --red: #a90d1d; --blue: #3444d5; --amber: #ffab2d; --sky: #51a6f5; --green: #1ca74f;
     --raised: 6px 6px 15px var(--dark), -6px -6px 15px #fff;
     --lifted: 8px 8px 20px var(--dark), -8px -8px 20px #fff;
     --pressed: inset 4px 4px 10px var(--dark), inset -4px -4px 10px #fff;
+    --glow: inset 4px 4px 10px #e2b8f2, inset -4px -4px 10px #fff, 0 0 0 2px var(--violet);
     --side: 288px;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 [hidden] { display: none !important; }
 body { background: var(--bg); color: var(--text); font: 400 15px/1.6 Poppins, 'Segoe UI', sans-serif; }
-a { color: #8a00b8; text-decoration: none; }
-a:hover { color: var(--purple); }
+/* Purples: --violet under the cursor, --deep (like the titles) for links and what is selected */
+a { color: var(--deep); text-decoration: none; }
+a:hover { color: var(--violet); }
 button, input, select { font: inherit; color: inherit; }
 button, summary { cursor: pointer; }
 ul, ol { list-style: none; }
@@ -37,7 +39,7 @@ small { font-size: 13px; color: var(--muted); }
 .btn:hover, summary:hover .round { transform: translateY(-2px); box-shadow: var(--lifted); }
 .btn:hover::before, summary:hover .round::before { left: 100%; }
 .btn:active { transform: translateY(0); box-shadow: var(--pressed); }
-summary:hover .round { color: var(--purple); }
+.btn:hover, summary:hover .round, .stepper button:hover, .week button:not(.done):hover { color: var(--violet); }
 summary:active .round { transform: scale(.95); box-shadow: var(--pressed); }
 .round { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--bg); box-shadow: var(--raised); flex: none; }
 
@@ -50,8 +52,8 @@ summary:active .round { transform: scale(.95); box-shadow: var(--pressed); }
 .sidebar nav { margin-top: 50px; display: grid; gap: 14px; }
 .sidebar nav > * { display: flex; align-items: center; gap: 16px; padding: 14px 24px; border-radius: 15px; font-size: 16px; color: var(--muted); }
 .sidebar nav a { transition: all .3s ease; }
-.sidebar nav a:hover { color: var(--purple); transform: translateX(4px); }
-.sidebar nav [aria-current] { color: #8a00b8; font-weight: 500; box-shadow: var(--pressed); }
+.sidebar nav a:hover { color: var(--violet); transform: translateX(4px); }
+.sidebar nav [aria-current] { color: var(--deep); font-weight: 500; box-shadow: var(--pressed); }
 
 /* Header */
 .page { margin-left: var(--side); transition: margin .3s ease; }
@@ -66,7 +68,7 @@ header { display: grid; grid-template-columns: 1fr minmax(0, 380px) 1fr; align-i
 .menu:hover i, .toggled .menu i { width: 100%; }
 .display { font-size: 40px; letter-spacing: 4px; text-shadow: 4px 4px 1px rgba(0, 0, 0, .1); -webkit-text-stroke-width: 1px; }
 .search { display: flex; align-items: center; gap: 16px; height: 52px; padding: 0 24px; border-radius: 26px; box-shadow: var(--raised); transition: box-shadow .3s ease; }
-.search:focus-within { box-shadow: var(--pressed); outline: 2px solid #8a00b8; }
+.search:focus-within { box-shadow: var(--glow); }
 .search input { border: 0; background: none; outline: 0; width: 100%; }
 .dropdown { position: relative; }
 .dropdown summary { list-style: none; }
@@ -84,7 +86,7 @@ header { display: grid; grid-template-columns: 1fr minmax(0, 380px) 1fr; align-i
 .menu-panel small { display: block; }
 .menu-panel a { display: flex; gap: 12px; }
 .profile .menu-panel a { padding: 10px 6px; color: var(--muted); }
-.profile .menu-panel a:hover { color: #8a00b8; }
+.profile .menu-panel a:hover { color: var(--violet); }
 .profile .menu-panel .icon { color: #8a00b8; }
 .profile .menu-panel a:first-child .icon { color: #c2570c; }
 .profile .menu-panel a:last-child .icon { color: var(--red); }
@@ -145,17 +147,10 @@ main > .card { height: 100%; }
 /* Lists */
 .facts { display: flex; justify-content: space-around; margin-top: 26px; }
 .facts b { display: block; font-size: 24px; font-weight: 500; color: #111; }
-.facts:has(.medal) b { display: flex; align-items: center; justify-content: center; gap: 8px; height: 42px; }
+.facts .medal { width: 56px; }
+.facts:has(.medal) b { display: flex; align-items: center; justify-content: center; gap: 8px; height: 64px; }
 .facts small { display: block; }
-.medal { --edge: #aab0bf; --face: #c9ced9; --star: #eef1f5; --ribbon: #b9bfcc; }
-.medal.bronze { --edge: #9a5323; --face: #d98a4e; --star: #ffe3c8; --ribbon: #7a18d6; }
-.medal.silver { --edge: #7f8aa3; --face: #c3ccdd; --star: #fff; --ribbon: #7a18d6; }
-.medal.gold { --edge: #d18a00; --face: #ffc93d; --star: #fff6d6; --ribbon: #7a18d6; }
-.medal.diamond { --edge: #2f8fe0; --face: #7fe0ff; --star: #fff; --ribbon: #bc00ff; }
-.medal svg { width: 32px; }
-.medal .ribbon { fill: var(--ribbon); } .medal .edge { fill: var(--edge); } .medal .face { fill: var(--face); } .medal .star { fill: var(--star); }
-.medal .shine { fill: #fff; opacity: .28; }
-.facts .fire { width: 30px; transform-origin: bottom; animation: flicker 1.8s ease-in-out infinite; }
+.facts .fire { width: 34px; transform-origin: bottom; animation: flicker 1.8s ease-in-out infinite; }
 .facts .cold .fire { filter: grayscale(1); opacity: .45; animation: none; }
 @keyframes flicker { 30% { transform: scale(1.04, .95) rotate(-1.5deg); } 65% { transform: scale(.96, 1.07) rotate(1.5deg); } }
 .tip { display: flex; gap: 22px; margin-top: 26px; }
@@ -187,11 +182,13 @@ main > .card { height: 100%; }
 .habit input { width: 24px; height: 24px; flex: none; accent-color: #8a00b8; cursor: pointer; }
 .habit.done span, .habit.skipped span { opacity: .75; text-decoration: line-through; }
 .habit button, .text { border: 0; background: none; padding: 6px; border-radius: 8px; color: var(--muted); font-size: 14px; }
-.habit button:hover, .text:hover { color: #8a00b8; }
-.habit button[aria-pressed=true] { color: #8a00b8; font-weight: 600; }
+.habit button:hover, .text:hover { color: var(--violet); }
+.habit button[aria-pressed=true] { color: var(--deep); font-weight: 600; }
 .text.danger:hover { color: var(--red); }
 .badge { display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.badge .icon { width: 64px; height: 64px; color: #8a00b8; margin-bottom: 12px; }
+.trio .badge { justify-content: start; }
+.badge .medal { width: 150px; margin-bottom: 14px; }
+.locked .medal { filter: grayscale(.7); opacity: .45; }
 .metric { padding: 0; display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; text-align: center; }
 .metric h2 { grid-column: span 2; display: flex; justify-content: center; gap: 12px; padding: 22px; color: #fff; }
 .moods, .stepper { grid-column: span 2; display: flex; justify-content: center; align-items: center; gap: 8px; min-height: 92px; padding: 14px; }
@@ -200,9 +197,9 @@ main > .card { height: 100%; }
 .stepper button { width: 42px; height: 42px; border-radius: 50%; font-size: 22px; line-height: 1; flex: none; }
 .moods button:hover, .stepper button:hover, .week button:hover { transform: translateY(-2px); }
 .moods button:active, .stepper button:active, .week button:active { transform: scale(.95); box-shadow: var(--pressed); }
-.moods [aria-pressed=true] { box-shadow: var(--pressed); outline: 2px solid var(--purple); }
+.moods [aria-pressed=true] { box-shadow: var(--pressed); outline: 2px solid var(--deep); }
 .stepper label { flex: 1; min-width: 0; font-size: 13px; color: var(--muted); }
-.stepper input { display: block; width: 100%; border: 0; border-radius: 8px; background: none; text-align: center; font-size: 22px; font-weight: 600; color: #111; appearance: textfield; }
+.stepper input { display: block; width: 100%; border: 0; border-radius: 8px; background: none; text-align: center; font-size: 22px; font-weight: 600; color: #111; appearance: textfield; transition: box-shadow .3s ease; }
 .stepper input::-webkit-inner-spin-button { appearance: none; }
 
 /* Pages */
@@ -214,13 +211,14 @@ main > .card { height: 100%; }
 .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; margin-top: 24px; }
 a.btn { display: inline-block; margin-top: 18px; color: inherit; }
 h2 + .bars { margin-top: 24px; }
-.bars a:hover { color: var(--purple); }
-.bars [aria-current] { color: #8a00b8; font-weight: 700; }
+.bars a:hover { color: var(--violet); }
+.bars [aria-current] { color: var(--deep); font-weight: 700; }
 .manage { border-left: 6px solid var(--c); }
 .manage p:last-child { white-space: nowrap; }
 .manage h2 { overflow-wrap: anywhere; }
 .week { display: flex; gap: 10px; margin: 22px 0 14px; }
 .week button { flex: 1; min-width: 0; padding: 12px 0; border-radius: 12px; font-size: 13px; }
+.week button:disabled, .habit button:disabled, .habit input:disabled { opacity: .5; pointer-events: none; }
 .week .done { background: linear-gradient(135deg, var(--deep), #9d00d4); color: #fff; }
 .week .skipped { box-shadow: var(--pressed); color: var(--muted); text-decoration: line-through; }
 .fields { display: flex; flex-wrap: wrap; align-items: end; gap: 18px; margin: 20px 0; }
@@ -241,20 +239,51 @@ h2 + .bars { margin-top: 24px; }
 .notes h2 { margin-bottom: 16px; }
 .plain li { padding: 16px 0; border-bottom: 1px solid #d5dae2; }
 .plain li:last-child { border: 0; }
-.bar { height: 10px; margin: 12px 0 8px; border-radius: 6px; box-shadow: var(--pressed); overflow: hidden; }
-.bar::before { content: ''; display: block; height: 100%; width: calc(100% * var(--value)); border-radius: 6px; background: linear-gradient(90deg, #7a18d6, var(--purple)); }
+/* Liquid metal in a glass tube, in the colour of the badge it fills up to */
+.bar, .btn.bronze { --light: #eebb90; --mid: #c07a45; --low: #7a4019; --deep: #4c230a; }
+.bar { display: block; position: relative; height: 20px; margin: 14px 0 10px; padding: 3px; border-radius: 10px; overflow: hidden; background: linear-gradient(rgba(96, 106, 130, .34), rgba(150, 158, 178, .16) 45%, rgba(255, 255, 255, .5) 88%, rgba(170, 178, 196, .3)); box-shadow: inset 0 2px 4px rgba(50, 58, 84, .38), inset 0 -1px 1px rgba(255, 255, 255, .9), inset 0 0 0 1px rgba(125, 135, 158, .35), 0 1px 1px #fff; }
+.bar.silver, .btn.silver { --light: #d3dae5; --mid: #98a3b5; --low: #5f697b; --deep: #363e4d; }
+.bar.gold, .btn.gold { --light: #ffdf80; --mid: #dba524; --low: #8f6105; --deep: #573800; }
+.btn.diamond { --light: #e4eff7; --mid: #86abc8; --low: #55799a; --deep: #1c3450; }
+/* The dashboard's badge button is made of the medal above it: brushed metal, or a cut diamond */
+.btn:is(.bronze, .silver, .gold, .diamond) { --dim: color-mix(in srgb, var(--mid) 82%, var(--surface)); --lit: color-mix(in srgb, var(--light) 80%, var(--surface)); isolation: isolate; color: var(--deep); background: url(metal-grain.png) center / 200px, linear-gradient(100deg, color-mix(in srgb, var(--low) 55%, var(--dim)), var(--dim) 20%, var(--lit) 46%, var(--dim) 72%, color-mix(in srgb, var(--low) 35%, var(--dim))); background-blend-mode: soft-light; box-shadow: var(--raised), var(--edge); --edge: inset 1px 1px 1px rgba(255, 255, 255, .55), inset -1px -1px 1px color-mix(in srgb, var(--deep) 45%, transparent); }
+.btn.diamond { text-shadow: 0 0 3px #fff, 0 0 6px #fff, 0 0 10px #fff; background: radial-gradient(closest-side, rgba(236, 245, 251, .72), rgba(236, 245, 251, 0)) center / 92% 130% no-repeat, url(diamond-cut.png) center / 100% 100%; background-blend-mode: normal; }
+.btn:is(.bronze, .silver, .gold, .diamond)::before { background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, .3) 42%, rgba(255, 255, 255, .8) 50%, rgba(255, 255, 255, .3) 58%, transparent 70%); transition-duration: .8s; z-index: -1; }
+.btn.diamond::before { background: linear-gradient(105deg, transparent 25%, rgba(255, 170, 215, .45) 38%, rgba(255, 255, 255, .85) 48%, rgba(150, 235, 255, .5) 58%, rgba(190, 170, 255, .35) 66%, transparent 75%); }
+.btn:is(.bronze, .silver, .gold, .diamond):hover { box-shadow: var(--lifted), var(--edge); filter: brightness(1.05); }
+.btn.diamond::after { content: ''; position: absolute; inset: 0; z-index: -1; background: url(sparkle.svg) center / 100% 100%; opacity: 0; transition: opacity .3s ease; pointer-events: none; }
+.btn.diamond:hover::after { opacity: 1; }
+.btn:is(.bronze, .silver, .gold, .diamond):active { box-shadow: inset 3px 3px 9px var(--deep), inset -3px -3px 8px rgba(255, 255, 255, .5); filter: brightness(.95); }
+.bar::before { content: ''; display: block; height: 14px; width: max(100% * var(--value), min(14px, 9999px * var(--value))); border-radius: 7px; background: radial-gradient(5px 3px at calc(100% - 7px) 32%, #fff, transparent), linear-gradient(rgba(0, 0, 0, .28), rgba(255, 255, 255, .35) 14%, rgba(255, 255, 255, .72) 27%, rgba(255, 255, 255, .12) 44%, rgba(0, 0, 0, .24) 63%, rgba(255, 255, 255, .08) 78%, rgba(255, 255, 255, .4) 91%, rgba(0, 0, 0, .22)), linear-gradient(90deg, var(--deep), var(--low) 22%, var(--mid) 60%, var(--light)); box-shadow: 0 2px 3px rgba(40, 46, 66, .4), inset -2px 0 3px -1px var(--deep), inset 2px 0 2px -1px #fff; }
+.bar::after { content: ''; position: absolute; inset: 2px 7px auto; height: 5px; border-radius: 5px; background: linear-gradient(rgba(255, 255, 255, .75), rgba(255, 255, 255, .08)); }
 .badge .bar { width: 100%; }
+.badge:not(.locked) .bar, .badge:not(.locked) .left, .locked .earned { display: none; }
+/* As tall as the line and its text, so nothing jumps when a habit is selected */
+.trio .earned { min-height: 68px; }
+.picked { scroll-margin-top: 20px; }
+.picked p { flex: 1; min-width: 0; padding-block: 16px; overflow-wrap: anywhere; }
+.picked .btn { flex: none; width: auto; margin: 0; padding: 8px 20px; border-radius: 12px; font-size: 14px; }
+/* Scrolls by itself, so a long list never pushes the badges out of reach */
+.streaks { max-height: 640px; margin: 14px -14px 0; padding: 4px 14px; overflow-y: auto; }
+.plain.streaks li { padding: 6px 0; content-visibility: auto; contain-intrinsic-height: 122px; }
+.streaks button { display: block; width: 100%; padding: 14px 16px; border: 0; border-radius: 15px; background: none; color: inherit; text-align: left; transition: box-shadow .3s ease; }
+.streaks button b { min-width: 0; overflow-wrap: anywhere; }
+.streaks button .row > span { flex: none; }
+.streaks button:hover { box-shadow: inset 0 0 0 1px #cdd3de; }
+.streaks [aria-pressed=true] { box-shadow: var(--pressed); }
+/* The name takes the metal of its line */
+.streaks [aria-pressed=true] b { background: linear-gradient(90deg, #4c230a, #9a5425); background-clip: text; color: transparent; }
+.streaks [aria-pressed=true]:has(.silver) b { background-image: linear-gradient(90deg, #2b3240, #66728a); }
+.streaks [aria-pressed=true]:has(.gold) b { background-image: linear-gradient(90deg, #573800, #8f6105); }
 .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
-.bronze .icon { color: #a8622a; } .silver .icon { color: #7f8796; } .gold .icon { color: #c79200; }
-.locked .icon { opacity: .35; }
 .pick-title { margin: 28px 0 16px; }
 .picks { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; }
 .picks > * { display: grid; justify-items: center; gap: 8px; min-width: 70px; border: 0; background: none; font-size: 14px; color: var(--muted); cursor: pointer; }
 .picks .avatar { width: 64px; height: 64px; transition: all .3s ease; }
 .picks > :hover .avatar { transform: translateY(-2px); box-shadow: var(--lifted); }
 .picks > :active .avatar { transform: scale(.95); }
-.picks [aria-pressed=true], .picks .on { color: #8a00b8; font-weight: 600; }
-.picks [aria-pressed=true] .avatar, .picks .on .avatar { outline: 3px solid var(--purple); outline-offset: 3px; }
+.picks [aria-pressed=true], .picks .on { color: var(--deep); font-weight: 600; }
+.picks [aria-pressed=true] .avatar, .picks .on .avatar { outline: 3px solid var(--deep); outline-offset: 3px; }
 .picks input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .picks label:focus-within { outline: 2px solid #8a00b8; outline-offset: 6px; border-radius: 12px; }
 .scroll { overflow-x: auto; margin-top: 20px; }
@@ -271,7 +300,11 @@ dialog { margin: auto; width: min(440px, calc(100% - 32px)); padding: 32px; bord
 dialog[open] { animation: drop .3s ease; }
 dialog::backdrop { background: rgba(61, 68, 104, .45); }
 dialog form { display: grid; gap: 20px; }
-dialog input:not([type=hidden]), dialog select, .fields input:not([type=hidden]), .fields select { display: block; width: 100%; margin-top: 8px; padding: 14px 18px; border: 0; border-radius: 15px; background: var(--surface); box-shadow: var(--pressed); }
+dialog input:not([type=hidden]), dialog select, .fields input:not([type=hidden]), .fields select { display: block; width: 100%; margin-top: 8px; padding: 14px 18px; border: 0; border-radius: 15px; background: var(--surface); box-shadow: var(--pressed); transition: box-shadow .3s ease; }
+/* The box being typed in glows like the green and red ones; the clear outline still shows in high contrast mode */
+dialog :is(input, select):focus, .fields :is(input, select):focus, .stepper input:focus { box-shadow: var(--glow); outline-color: transparent; }
+/* Browsers push their own arrow against the edge, so draw one as far in as the text */
+dialog select, .fields select { appearance: none; padding-right: 48px; background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%233d4468' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 20px center / 12px 8px; cursor: pointer; }
 
 @media (min-width: 901px) {
     .toggled .sidebar { transform: translateX(-105%); visibility: hidden; }

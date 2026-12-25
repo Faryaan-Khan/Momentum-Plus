@@ -94,9 +94,31 @@ function show(page) {
     if (focused.id) document.getElementById(focused.id)?.focus({ preventScroll: true });
 }
 
+// Rewards: the badges show one habit, or all of them when none is selected
+function pick(button) {
+    const rows = [...document.querySelectorAll('[data-best]')];
+    const one = button.getAttribute('aria-pressed') === 'false' ? button : null;
+    const shown = one ? [one] : rows;
+    for (const row of rows) row.setAttribute('aria-pressed', row === one);
+    const streak = shown.reduce((most, row) => Math.max(most, row.dataset.streak), 0);
+    for (const card of document.querySelectorAll('[data-days]')) {
+        const days = Number(card.dataset.days);
+        const earned = shown.filter((row) => row.dataset.best >= days).length;
+        card.classList.toggle('locked', !earned);
+        card.querySelector('.bar').style.setProperty('--value', Math.min(1, streak / days));
+        card.querySelector('.left').textContent = `${Math.min(streak, days)} of ${days} days`;
+        card.querySelector('.earned b').textContent = one ? 'Earned with this habit' : `Earned with ${earned} ${earned === 1 ? 'habit' : 'habits'}`;
+    }
+    const picked = document.querySelector('.picked');
+    picked.querySelector('b').textContent = one ? one.querySelector('b').textContent : 'all your habits';
+    picked.querySelector('button').hidden = !one;
+    picked.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+}
+
 addEventListener('click', (event) => {
     const button = event.target.closest('button');
     if (!button) return;
+    if (button.dataset.best || 'streakAll' in button.dataset) return pick(button);
     if (button.dataset.habit) {
         const habit = JSON.parse(button.dataset.habit);
         const form = dialog.querySelector('form');

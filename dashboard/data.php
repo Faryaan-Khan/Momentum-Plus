@@ -2,8 +2,10 @@
 // Functions only, so tests can load this file without a database.
 
 const BADGES = ['Bronze' => 7, 'Silver' => 30, 'Gold' => 90];
-// Badges needed for each medal colour. Every habit can earn three
-const MEDALS = ['Bronze' => 1, 'Silver' => 4, 'Gold' => 8, 'Diamond' => 15];
+// Profile medal => [badge, how many habits must have it]
+const MEDALS = ['Bronze' => ['Bronze', 1], 'Silver' => ['Silver', 2], 'Gold' => ['Gold', 3], 'Diamond' => ['Gold', 5]];
+// Habits can be ticked today and this many days back. Below 7, or Bronze could be earned in one go
+const LATE_DAYS = 3;
 const CATEGORIES = ['Fitness' => 'amber', 'Study' => 'purple', 'Sleep' => 'red', 'Nutrition' => 'blue', 'Mindfulness' => 'pink', 'Productivity' => 'green'];
 const MOODS = [1 => ['😞', 'Awful'], ['😕', 'Bad'], ['😐', 'Okay'], ['🙂', 'Good'], ['😄', 'Great']];
 const GENDERS = ['Female', 'Male', 'Other'];
@@ -197,16 +199,18 @@ function minutes_per_day(array $activities) {
     return $minutes;
 }
 
-// [medal now, next medal, badges still needed for it]
-function medal($badges) {
+// [medal now, next medal, what is still needed for it]
+function medal(array $habits) {
     $now = null;
-    foreach (MEDALS as $name => $needed) {
-        if ($badges < $needed) {
-            return [$now, $name, $needed - $badges];
+    foreach (MEDALS as $name => [$badge, $needed]) {
+        $days = BADGES[$badge];
+        $left = $needed - count(array_filter($habits, fn($habit) => $habit['best'] >= $days));
+        if ($left > 0) {
+            return [$now, $name, "$left more $days-day " . ($left === 1 ? 'streak' : 'streaks')];
         }
         $now = $name;
     }
-    return [$now, null, 0];
+    return [$now, null, ''];
 }
 
 function count_badges(array $habits) {

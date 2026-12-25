@@ -49,6 +49,9 @@ switch ($_POST['action'] ?? '') {
         break;
 
     case 'log':
+        if (!valid_day($day, $today, add_days($today, -LATE_DAYS))) {
+            refuse('Habits can only be changed for the last ' . LATE_DAYS . ' days.');
+        }
         query('DELETE l FROM HabitLogs l JOIN Habits h USING (HabitID) WHERE l.HabitID = ? AND l.Day = ? AND h.UserID = ?', $id, $day, $userID);
         if (in_array($value, ['done', 'skipped'], true)) {
             query('INSERT INTO HabitLogs (HabitID, Day, Status) SELECT HabitID, ?, ? FROM Habits WHERE HabitID = ? AND UserID = ?', $day, $value, $id, $userID);

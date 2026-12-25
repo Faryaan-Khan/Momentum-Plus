@@ -9,7 +9,7 @@ include 'top.php';
 ?>
         <section class="card full">
             <h2>Last 30 Days</h2>
-            <p>Forgot something? Open a day to fill it in.</p>
+            <p>Forgot something? Open a day to fill it in. Habits lock after <?= LATE_DAYS ?> days.</p>
             <div class="scroll" tabindex="0" role="region" aria-label="Last 30 days">
                 <table>
                     <thead><tr><th>Day<th>Habits<th>Mood<th>Sleep<th>Water<th>Steps<th>Activity</tr></thead>
