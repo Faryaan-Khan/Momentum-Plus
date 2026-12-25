@@ -4,6 +4,8 @@
 const BADGES = ['Bronze' => 7, 'Silver' => 30, 'Gold' => 90];
 // Profile medal => [badge, how many habits must have it]
 const MEDALS = ['Bronze' => ['Bronze', 1], 'Silver' => ['Silver', 2], 'Gold' => ['Gold', 3], 'Diamond' => ['Gold', 5]];
+// Fire next to the streak => days in a row it needs. The gaps grow, so every new fire is an event
+const FIRES = ['Spark' => 1, 'Flame' => 10, 'Blaze' => 30, 'Inferno' => 100, 'Nova' => 200, 'Eternal' => 365];
 // Habits can be ticked today and this many days back. Below 7, or Bronze could be earned in one go
 const LATE_DAYS = 3;
 const CATEGORIES = ['Fitness' => 'amber', 'Study' => 'purple', 'Sleep' => 'red', 'Nutrition' => 'blue', 'Mindfulness' => 'pink', 'Productivity' => 'green'];
@@ -211,6 +213,23 @@ function medal(array $habits) {
         $now = $name;
     }
     return [$now, null, ''];
+}
+
+// [level from 0 to 6, name of the fire, name of the next one, days to go]
+function fire($streak) {
+    $level = count(array_filter(FIRES, fn($days) => $streak >= $days));
+    $names = array_keys(FIRES);
+    $next = $names[$level] ?? null;
+    return [$level, $names[$level - 1] ?? null, $next, $next ? FIRES[$next] - $streak : 0];
+}
+
+// "3 months and 4 days", or "1 year and 2 months". Empty below a month
+function long_time($days, $today) {
+    $time = date_diff(date_create(add_days($today, -$days)), date_create($today));
+    $parts = $time->y ? ['year' => $time->y, 'month' => $time->m] : ['month' => $time->m, 'day' => $time->d];
+    if (!reset($parts)) return '';
+    $parts = array_filter($parts);
+    return implode(' and ', array_map(fn($unit, $count) => "$count $unit" . ($count === 1 ? '' : 's'), array_keys($parts), $parts));
 }
 
 function count_badges(array $habits) {

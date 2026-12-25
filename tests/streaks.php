@@ -46,6 +46,17 @@ same(['Silver', 'Gold', '1 more 90-day streak'], $with(90, 90, 89), 'a day befor
 same(['Gold', 'Diamond', '1 more 90-day streak'], $with(90, 90, 90, 90), 'one habit before Diamond');
 same(['Diamond', null, ''], $with(90, 90, 90, 90, 90), 'Gold on five habits');
 
+same([0, null, 'Spark', 1], fire(0), 'no streak, no fire');
+same([1, 'Spark', 'Flame', 1], fire(9), 'a day before Flame');
+same([2, 'Flame', 'Blaze', 20], fire(10), 'Flame starts at 10 days');
+same([6, 'Eternal', null, 0], fire(400), 'the highest fire');
+same('', long_time(27, '2026-12-25'), 'under a month only shows days');
+same('1 month', long_time(30, '2026-12-25'), 'exactly a month');
+same('3 months and 4 days', long_time(95, '2026-12-25'), 'months and days');
+same('11 months and 29 days', long_time(364, '2026-12-25'), 'a day before a year');
+same('1 year', long_time(365, '2026-12-25'), 'exactly a year');
+same('1 year and 1 month', long_time(400, '2026-12-25'), 'years and months');
+
 same(false, valid_day('2026-02-30', '2026-03-10'), 'impossible date refused');
 same(false, valid_day('2026-03-11', '2026-03-10'), 'future refused');
 same(true, valid_day('2026-03-10', '2026-03-10'), 'today accepted');

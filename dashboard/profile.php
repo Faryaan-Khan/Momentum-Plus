@@ -7,6 +7,8 @@ $streak = $habits ? max(array_column($habits, 'streak')) : 0;
 $badges = count_badges($habits);
 [$medal, $next, $left] = medal($habits);
 $metal = strtolower($medal ?? 'none');
+[$level, $fire, $nextFire, $daysLeft] = fire($streak);
+$long = long_time($streak, $today);
 include 'top.php';
 ?>
         <section class="card wide center">
@@ -15,7 +17,17 @@ include 'top.php';
             <p><?= e($user['Email']) ?></p>
             <div class="facts">
                 <p><b><?= $age ?? '-' ?></b>Age</p>
-                <p><b class="<?= $streak ? '' : 'cold' ?>"><img class="fire" src="fire.svg" alt=""><?= $streak ?></b>Day streak</p>
+                <div class="achievement">
+                    <button type="button" aria-describedby="streak"><img class="fire <?= $level ? '' : 'cold' ?>" src="fire-<?= max($level, 1) ?>.svg" alt="<?= $fire ?? 'No fire yet' ?>">Streak</button>
+                    <div class="popup" id="streak" role="tooltip">
+                        <img class="fire <?= $level ? '' : 'cold' ?>" src="fire-<?= max($level, 1) ?>.svg" alt="">
+                        <h3><?= $fire ?? 'No fire yet' ?></h3>
+                        <p><?= $streak ? "<b>$streak</b> " . ($streak === 1 ? 'day' : 'days') . ' in a row' : 'Do a habit today to light it' ?></p>
+                        <?= $long ? "<p>That is $long</p>" : '' ?>
+                        <div class="bar <?= $level ? "fire$level" : 'none' ?>" style="--value:<?= $nextFire ? $streak / FIRES[$nextFire] : 1 ?>"></div>
+                        <small><?= $nextFire ? "$daysLeft more " . ($daysLeft === 1 ? 'day' : 'days') . " for $nextFire" : 'This is the highest fire' ?></small>
+                    </div>
+                </div>
                 <div class="achievement">
                     <button type="button" aria-describedby="achievement"><img class="medal" src="medal-<?= $metal ?>.svg" alt="<?= $medal ?? 'No medal yet' ?>">Achievement</button>
                     <div class="popup" id="achievement" role="tooltip">
@@ -25,12 +37,8 @@ include 'top.php';
                         <p><?= $needed . ($needed === 1 ? ' habit' : ' habits') ?> kept for <?= BADGES[$badge] ?> days</p>
                         <?php endif ?>
                         <p><b><?= $badges ?></b> <?= $badges === 1 ? 'badge' : 'badges' ?> earned</p>
-                        <?php if ($next): $needed = MEDALS[$next][1]; ?>
-                        <div class="bar <?= strtolower($next) ?>" style="--value:<?= ($needed - (int) $left) / $needed ?>"></div>
-                        <small><?= "$left for $next" ?></small>
-                        <?php else: ?>
-                        <small>This is the highest medal</small>
-                        <?php endif ?>
+                        <div class="bar <?= $metal ?>" style="--value:<?= $next ? 1 - (int) $left / MEDALS[$next][1] : 1 ?>"></div>
+                        <small><?= $next ? "$left for $next" : 'This is the highest medal' ?></small>
                     </div>
                 </div>
             </div>
