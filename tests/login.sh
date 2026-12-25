@@ -41,6 +41,7 @@ expect 'does not look right' "$(save 'action=day&field=SleepHours&value=25')"
 save 'action=activity&name=Yoga&minutes=45'
 expect 'Yoga' "$(page fitness.php)"
 expect '1 of 7 days' "$(page rewards.php)"
+expect 'data-streak="1"' "$(page rewards.php)"
 
 # Notifications and profile
 expect 'All done for today' "$(page notifications.php)"
