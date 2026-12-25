@@ -1,6 +1,6 @@
 :root {
     --bg: #ebeff2; --surface: #e0e5ec; --dark: #bec3cf; --text: #3d4468; --muted: #62667c;
-    --purple: #bc00ff; --pink: #ff00ff; --deep: #4906a0; --red: #a90d1d; --blue: #3444d5; --amber: #ffab2d; --sky: #51a6f5; --green: #1ca74f;
+    --purple: #bc00ff; --pink: #ff00ff; --deep: #4906a0; --violet: #8a00b8; --red: #a90d1d; --blue: #3444d5; --amber: #ffab2d; --sky: #51a6f5; --green: #1ca74f;
     --raised: 6px 6px 15px var(--dark), -6px -6px 15px #fff;
     --lifted: 8px 8px 20px var(--dark), -8px -8px 20px #fff;
     --pressed: inset 4px 4px 10px var(--dark), inset -4px -4px 10px #fff;
@@ -9,8 +9,9 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 [hidden] { display: none !important; }
 body { background: var(--bg); color: var(--text); font: 400 15px/1.6 Poppins, 'Segoe UI', sans-serif; }
-a { color: #8a00b8; text-decoration: none; }
-a:hover { color: var(--purple); }
+/* Purples: --violet under the cursor, --deep (like the titles) for links and what is selected */
+a { color: var(--deep); text-decoration: none; }
+a:hover { color: var(--violet); }
 button, input, select { font: inherit; color: inherit; }
 button, summary { cursor: pointer; }
 ul, ol { list-style: none; }
@@ -37,7 +38,7 @@ small { font-size: 13px; color: var(--muted); }
 .btn:hover, summary:hover .round { transform: translateY(-2px); box-shadow: var(--lifted); }
 .btn:hover::before, summary:hover .round::before { left: 100%; }
 .btn:active { transform: translateY(0); box-shadow: var(--pressed); }
-summary:hover .round { color: var(--purple); }
+summary:hover .round { color: var(--violet); }
 summary:active .round { transform: scale(.95); box-shadow: var(--pressed); }
 .round { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--bg); box-shadow: var(--raised); flex: none; }
 
@@ -50,8 +51,8 @@ summary:active .round { transform: scale(.95); box-shadow: var(--pressed); }
 .sidebar nav { margin-top: 50px; display: grid; gap: 14px; }
 .sidebar nav > * { display: flex; align-items: center; gap: 16px; padding: 14px 24px; border-radius: 15px; font-size: 16px; color: var(--muted); }
 .sidebar nav a { transition: all .3s ease; }
-.sidebar nav a:hover { color: var(--purple); transform: translateX(4px); }
-.sidebar nav [aria-current] { color: #8a00b8; font-weight: 500; box-shadow: var(--pressed); }
+.sidebar nav a:hover { color: var(--violet); transform: translateX(4px); }
+.sidebar nav [aria-current] { color: var(--deep); font-weight: 500; box-shadow: var(--pressed); }
 
 /* Header */
 .page { margin-left: var(--side); transition: margin .3s ease; }
@@ -84,7 +85,7 @@ header { display: grid; grid-template-columns: 1fr minmax(0, 380px) 1fr; align-i
 .menu-panel small { display: block; }
 .menu-panel a { display: flex; gap: 12px; }
 .profile .menu-panel a { padding: 10px 6px; color: var(--muted); }
-.profile .menu-panel a:hover { color: #8a00b8; }
+.profile .menu-panel a:hover { color: var(--violet); }
 .profile .menu-panel .icon { color: #8a00b8; }
 .profile .menu-panel a:first-child .icon { color: #c2570c; }
 .profile .menu-panel a:last-child .icon { color: var(--red); }
@@ -180,8 +181,8 @@ main > .card { height: 100%; }
 .habit input { width: 24px; height: 24px; flex: none; accent-color: #8a00b8; cursor: pointer; }
 .habit.done span, .habit.skipped span { opacity: .75; text-decoration: line-through; }
 .habit button, .text { border: 0; background: none; padding: 6px; border-radius: 8px; color: var(--muted); font-size: 14px; }
-.habit button:hover, .text:hover { color: #8a00b8; }
-.habit button[aria-pressed=true] { color: #8a00b8; font-weight: 600; }
+.habit button:hover, .text:hover { color: var(--violet); }
+.habit button[aria-pressed=true] { color: var(--deep); font-weight: 600; }
 .text.danger:hover { color: var(--red); }
 .badge { display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .trio .badge { justify-content: start; }
@@ -195,7 +196,7 @@ main > .card { height: 100%; }
 .stepper button { width: 42px; height: 42px; border-radius: 50%; font-size: 22px; line-height: 1; flex: none; }
 .moods button:hover, .stepper button:hover, .week button:hover { transform: translateY(-2px); }
 .moods button:active, .stepper button:active, .week button:active { transform: scale(.95); box-shadow: var(--pressed); }
-.moods [aria-pressed=true] { box-shadow: var(--pressed); outline: 2px solid var(--purple); }
+.moods [aria-pressed=true] { box-shadow: var(--pressed); outline: 2px solid var(--deep); }
 .stepper label { flex: 1; min-width: 0; font-size: 13px; color: var(--muted); }
 .stepper input { display: block; width: 100%; border: 0; border-radius: 8px; background: none; text-align: center; font-size: 22px; font-weight: 600; color: #111; appearance: textfield; }
 .stepper input::-webkit-inner-spin-button { appearance: none; }
@@ -209,8 +210,8 @@ main > .card { height: 100%; }
 .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; margin-top: 24px; }
 a.btn { display: inline-block; margin-top: 18px; color: inherit; }
 h2 + .bars { margin-top: 24px; }
-.bars a:hover { color: var(--purple); }
-.bars [aria-current] { color: #8a00b8; font-weight: 700; }
+.bars a:hover { color: var(--violet); }
+.bars [aria-current] { color: var(--deep); font-weight: 700; }
 .manage { border-left: 6px solid var(--c); }
 .manage p:last-child { white-space: nowrap; }
 .manage h2 { overflow-wrap: anywhere; }
@@ -269,8 +270,8 @@ h2 + .bars { margin-top: 24px; }
 .picks .avatar { width: 64px; height: 64px; transition: all .3s ease; }
 .picks > :hover .avatar { transform: translateY(-2px); box-shadow: var(--lifted); }
 .picks > :active .avatar { transform: scale(.95); }
-.picks [aria-pressed=true], .picks .on { color: #8a00b8; font-weight: 600; }
-.picks [aria-pressed=true] .avatar, .picks .on .avatar { outline: 3px solid var(--purple); outline-offset: 3px; }
+.picks [aria-pressed=true], .picks .on { color: var(--deep); font-weight: 600; }
+.picks [aria-pressed=true] .avatar, .picks .on .avatar { outline: 3px solid var(--deep); outline-offset: 3px; }
 .picks input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .picks label:focus-within { outline: 2px solid #8a00b8; outline-offset: 6px; border-radius: 12px; }
 .scroll { overflow-x: auto; margin-top: 20px; }
