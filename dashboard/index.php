@@ -197,8 +197,8 @@ include 'top.php';
 
         <div class="column half first">
             <section>
-                <div class="todo-head"><div><h2><?= $day === $today ? "Today's Habits" : 'Habits' ?></h2><p><?= $day === $today ? 'Tick them off as you go' : day_name($day, $today) ?></p></div><button type="button" aria-label="Add a habit" data-habit="{}">+</button></div>
-                <?php $late = $day < add_days($today, -LATE_DAYS) ? 'disabled' : ''; if ($late && $habits): ?><p>Too late to change these. Habits lock after <?= LATE_DAYS ?> days.</p><?php endif ?>
+                <?php $late = $day < add_days($today, -LATE_DAYS) ? 'disabled' : '' ?>
+                <div class="todo-head"><div><h2><?= $day === $today ? "Today's Habits" : 'Habits' ?></h2><p><?= $day === $today ? 'Tick them off as you go' : day_name($day, $today) . ($late ? ', locked after ' . LATE_DAYS . ' days' : '') ?></p></div><button type="button" aria-label="Add a habit" data-habit="{}">+</button></div>
                 <ul>
                     <?php foreach ($habits as $id => $habit): $status = $habit['log'][$day] ?? ''; $save = ['action' => 'log', 'id' => $id, 'day' => $day]; ?>
                     <li class="habit <?= CATEGORIES[$habit['Category']] . ' ' . $status ?>" data-search>
