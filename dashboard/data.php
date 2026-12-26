@@ -49,7 +49,7 @@ function avatar(array $user, $choice = null, $class = '') {
 
 function note(array $note) {
     [$icon, $color, $text, $detail, $link] = $note;
-    return "<a class=\"note $color\" href=\"$link\"><i>" . icon($icon) . '</i><span>' . e($text) . '<small>' . e($detail) . '</small></span></a>';
+    return "<a class=\"note $color\" href=\"$link\">" . icon($icon) . '<span>' . e($text) . '<small>' . e($detail) . '</small></span></a>';
 }
 
 // Clicking an element with this attribute sends the values to save.php
@@ -151,7 +151,7 @@ function notifications(array $habits, $today) {
                 $habit['streak'] > 0 => "Keep your {$habit['streak']} day streak",
                 default => 'Not done yet today',
             };
-            $open[] = ['check', CATEGORIES[$habit['Category']], $habit['Name'], $detail, './'];
+            $open[] = [CATEGORY_ICONS[$habit['Category']], CATEGORIES[$habit['Category']], $habit['Name'], $detail, './'];
         }
         $missed += $habit['CreatedOn'] <= $yesterday && !isset($habit['log'][$yesterday]);
         foreach ($habit['earned'] as $badge => $day) {

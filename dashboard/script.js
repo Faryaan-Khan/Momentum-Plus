@@ -785,7 +785,7 @@ function show(page) {
     const lefts = {};
     document.querySelectorAll('.reel').forEach((reel) => { if (placed.has(reel)) lefts[reel.id] = reel.scrollLeft; });
     // Ticking a habit further down does not throw its list back to the top
-    const tops = [...document.querySelectorAll('.todos, .goals, .timeline')].map((list) => [list.id, list.scrollTop]);
+    const tops = [...document.querySelectorAll('.todos, .goals, .timeline, #note-list')].map((list) => [list.id, list.scrollTop]);
     const order = [...document.querySelectorAll('.manage')].map((card) => card.id);
     for (const part of document.querySelectorAll('[data-live]')) {
         const next = page.getElementById(part.id);
