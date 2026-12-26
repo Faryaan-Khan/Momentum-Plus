@@ -294,7 +294,7 @@ for (const visit of ['pointerover', 'focusin']) addEventListener(visit, ({ targe
 });
 
 // Runs the sky and the garden on the page's own clock, so they do not jump back when a save swaps the page
-// The steps graph: footprints from day to day over the dune, seen from low at the side. Every day has a bigger pair.
+// The steps graph: one person walking from day to day over the dune, seen from low at the side. The step on a day is a bigger one.
 // prints.webp has a left and a right foot from above, then the same two lit up for the chosen day
 const prints = Object.assign(new Image(), { src: 'prints.webp', onload: () => walk() });
 let walked = 0;
@@ -309,30 +309,42 @@ function walk(from) {
     const size = Math.min(Math.max(wide / plot.querySelectorAll('a').length / 110, .5), 1);
     const days = [...plot.querySelectorAll('a.logged')].map((day) => ({ x: day.offsetLeft + day.offsetWidth / 2, y: Number(day.style.getPropertyValue('--y')) * high, lit: day.matches('[aria-current]') }));
     const steps = [];
-    // Further up is further away: smaller and flatter
-    const print = (x, y, angle, side, big, lit) => {
-        const far = Math.min(y / high, 1);
-        steps.push({ x, y, angle, side, lit, big, scale: size * big * (1 - .3 * far), flat: .72 - .12 * far });
+    // Looks random, but is the same every time the page is drawn
+    const chance = (i) => { const n = Math.sin(i * 127.1 + 311.7) * 43758.5453; return (n - Math.floor(n)) * 2 - 1; };
+    const print = (x, y, angle, big, lit) => {
+        const n = steps.length;
+        // Further up is further away: smaller and flatter
+        const far = Math.min(Math.max(y / high, 0), 1);
+        // Nobody steps exactly the same twice, and toes point out a little
+        const side = n % 2 ? -1 : 1;
+        steps.push({ x, y, side, lit, angle: angle + side * .09 + chance(n) * .09, apart: big ? 5 : 8.5 + chance(n + 50), scale: size * (big ? 1.5 : 1) * (1 - .3 * far), flat: .72 - .12 * far });
     };
-    let side = 1;
+    // How steep the walk is when it passes a day: on the way from the day before to the day after
+    const slope = (i) => { const [a, b] = [days[Math.max(i - 1, 0)], days[Math.min(i + 1, days.length - 1)]]; return a === b ? 0 : .8 * (b.y - a.y) / (b.x - a.x); };
     days.forEach((day, i) => {
         const next = days[i + 1];
-        for (const foot of [1, -1]) print(day.x + foot * 7 * size, day.y, 0, foot, 1.5, day.lit);
-        if (!next) return;
-        // Even strides along the same soft curve as the sleep graph, clear of the bigger pairs
-        let [x, y, gone] = [day.x, day.y, 0];
-        const clear = 50 * size;
-        for (let k = 1; k <= 400; k++) {
-            const t = k / 400;
-            const u = 1 - t;
-            const to = [day.x * (u ** 3 + 1.5 * u * u * t + 1.5 * u * t * t) + next.x * (1.5 * u * u * t + 1.5 * u * t * t + t ** 3), day.y + (next.y - day.y) * (3 * u * t * t + t ** 3)];
-            const [across, up] = [to[0] - x, (to[1] - y) / .65];
-            gone += Math.hypot(across, up);
-            [x, y] = to;
-            if (gone < 27 * size || Math.hypot(x - day.x, (y - day.y) / .65) < clear || Math.hypot(next.x - x, (next.y - y) / .65) < clear) continue;
-            print(x, y, -Math.atan2(up, across), side, 1, false);
-            side = -side;
-            gone = 0;
+        const [here, there] = [slope(i), slope(i + 1)];
+        if (!next) return print(day.x, day.y, -Math.atan2(here / .66, 1), true, day.lit);
+        // The way to the next day: a soft curve that wanders a little, but never off the sand
+        const gap = next.x - day.x;
+        const stray = Math.min(gap * .1, 14) * (chance(i + 9) < 0 ? -1 : 1);
+        const way = Array.from({ length: 201 }, (_, k) => {
+            const t = k / 200;
+            const y = day.y * (1 + 2 * t) * (1 - t) ** 2 + next.y * t * t * (3 - 2 * t) + gap * (here * t * (1 - t) ** 2 - there * t * t * (1 - t));
+            const bend = Math.sin(Math.PI * t) ** 2 * Math.sin(Math.PI * (2 + .5 * chance(i + 20)) * t + chance(i));
+            const up = Math.max(y + stray * bend, -4);
+            // At the top of the graph it wanders down instead
+            return [day.x + gap * t + stray * .5 * bend, up > high + 4 ? Math.max(2 * high + 8 - up, 0) : up];
+        });
+        const long = [0];
+        for (let k = 1; k <= 200; k++) long[k] = long[k - 1] + Math.hypot(way[k][0] - way[k - 1][0], (way[k][1] - way[k - 1][1]) / .66);
+        // A whole number of strides, so that a foot comes down on every day
+        const strides = Math.max(Math.round(long[200] / (27 * size)), 1);
+        for (let n = 0; n < strides; n++) {
+            const goal = (n + (n ? chance(i * 40 + n) * .1 : 0)) / strides * long[200];
+            const k = Math.max(long.findIndex((far) => far >= goal), 0);
+            const [a, b] = [way[Math.max(k - 6, 0)], way[Math.min(k + 6, 200)]];
+            print(...way[k], -Math.atan2((b[1] - a[1]) / .66, b[0] - a[0]), !n, !n && day.lit);
         }
     });
     const dots = Math.min(devicePixelRatio, 2);
@@ -345,14 +357,14 @@ function walk(from) {
         pen.setTransform(dots, 0, 0, dots, 0, 0);
         pen.clearRect(0, 0, wide + 2 * edge, high + 2 * edge);
         const time = calm ? 1 : (now - walked) / 1500;
-        steps.forEach(({ x, y, angle, side: foot, big, lit, scale, flat }, i) => {
+        steps.forEach(({ x, y, angle, side, apart, lit, scale, flat }, i) => {
             const seen = Math.min(Math.max(time * (steps.length + 6) - i, 0) / 6, 1);
             if (!seen) return;
             pen.save();
             pen.globalAlpha = seen;
             pen.translate(x + edge, high - y + edge);
             pen.scale(scale, scale * flat);
-            if (lit && foot > 0) {
+            if (lit) {
                 const glow = pen.createRadialGradient(0, 0, 0, 0, 0, 56);
                 glow.addColorStop(0, 'rgba(255, 196, 96, .6)');
                 glow.addColorStop(1, 'rgba(255, 170, 80, 0)');
@@ -360,7 +372,7 @@ function walk(from) {
                 pen.fillRect(-56, -56, 112, 112);
             }
             pen.rotate(angle);
-            pen.drawImage(prints, (foot > 0 ? 0 : 200) + (lit ? 400 : 0), 0, 200, 100, -21, foot * 9.5 - 10.5, 42, 21);
+            pen.drawImage(prints, (side > 0 ? 0 : 200) + (lit ? 400 : 0), 0, 200, 100, -21, side * apart - 10.5, 42, 21);
             pen.restore();
         });
         if (time < 1.01) requestAnimationFrame(draw);
