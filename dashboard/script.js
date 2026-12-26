@@ -58,7 +58,7 @@ addEventListener('pageshow', () => {
     document.querySelector('.veil')?.remove();
 });
 
-// The dashboard fades away. With a book page, the camera flies into that page
+// The dashboard fades away. With the open book, the whole book flies towards you
 function leave(page) {
     const veil = document.body.appendChild(Object.assign(document.createElement('div'), { className: 'veil' }));
     veil.animate({ backgroundColor: ['transparent', getComputedStyle(body).getPropertyValue('--bg')] }, { duration: 400, delay: page ? 300 : 350, fill: 'forwards' });

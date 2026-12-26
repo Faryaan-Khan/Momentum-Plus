@@ -278,20 +278,29 @@ a.award .bar::after { height: 2px; }
 @keyframes load { to { transform: rotate(720deg); } }
 @keyframes grow { to { scale: calc(var(--size, 1) * 1.18); } }
 
-/* Clicked: the book slides left, its cover and two pages turn, and script.js flies into the page under them */
+/* Clicked: the book slides right until its spine is in the centre, opens, and flips to the middle. Then script.js flies into it */
 .book { perspective: 500px; }
-.book > span, .book > i { position: absolute; transform-origin: 23.300% 50%; transform-style: preserve-3d; }
-.book > span { inset: 0; }
+.book > span { position: absolute; inset: 0; transform-origin: 23.300% 50%; transform-style: preserve-3d; }
 .book span img:last-child { backface-visibility: hidden; transform: translateZ(.4px); }
-.book > .sheet, .book > i { inset: auto; left: 23.300%; top: 1.400%; width: 57.500%; height: 75.300%; }
-.book > i { transform-origin: 0 50%; background: linear-gradient(90deg, #d8c6a4, #fffaf0 22%, #f3e8d1); visibility: hidden; }
-.card.award.go { z-index: 3; transform: none; }
-.go .book { animation: aside 2.1s ease-in-out both; }
-.go .book > span { animation: open .85s .3s cubic-bezier(.5, 0, .3, 1) both; }
-.go .book > i { animation: open .6s .85s ease-in-out both; visibility: visible; }
-.go .book > i + i { animation-delay: .68s; }
-@keyframes aside { 17%, 100% { transform: translateX(-22px) scale(1.12); } }
+.book > i { position: absolute; left: 23.300%; top: 1.400%; width: 57.500%; height: 75.300%; transform-origin: 0 50%; border-radius: 0 2px 2px 0; background: linear-gradient(90deg, #cdb88f, #efe2c8 9%, #fffaf0 24%, #f3e8d1); box-shadow: 0 0 1px #a98f62; visibility: hidden; }
+/* The same book lying open. It takes over while the cover lands and the pages still fly */
+.book > .sheet { inset: auto; left: -41.800%; top: -3.400%; width: 130.100%; height: 94.500%; max-width: none; opacity: 0; }
+.card.award.go { z-index: 3; }
+.go .book { animation: aside .4s ease-in-out both; }
+.go .book > span { animation: open .6s .3s cubic-bezier(.4, 0, .4, 1) both; }
+.go .book > .sheet { animation: appear .12s .72s both; }
+.go .book > img:first-child, .go .book > span img { animation: vanish .12s .84s both; }
+.go .book > i { animation: open .34s .77s ease-in-out both, vanish .08s 1.05s both; visibility: visible; }
+.go .book > i:nth-of-type(6) { animation-delay: 0.845s, 1.125s; }
+.go .book > i:nth-of-type(5) { animation-delay: 0.920s, 1.200s; }
+.go .book > i:nth-of-type(4) { animation-delay: 0.995s, 1.275s; }
+.go .book > i:nth-of-type(3) { animation-delay: 1.070s, 1.350s; }
+.go .book > i:nth-of-type(2) { animation-delay: 1.145s, 1.425s; }
+.go .book > i:nth-of-type(1) { animation-delay: 1.220s, 1.500s; }
+@keyframes aside { to { transform: translateX(28.900px) scale(1.2); } }
 @keyframes open { to { transform: rotateY(-176deg); } }
+@keyframes vanish { to { opacity: 0; } }
+@keyframes appear { to { opacity: 1; } }
 /* Covers the dashboard while the next page loads */
 .veil { position: fixed; inset: 0; z-index: 20; overflow: hidden; }
 .veil img { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; }

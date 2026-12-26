@@ -19,7 +19,7 @@ $logged = array_sum(array_map(fn($habit) => count(array_keys($habit['log'], 'don
 // label, number, colour, the page a click opens, how long its animation takes in ms, picture, edge
 $stats = [
     ['Active habits', count($habits), 'blue', 'habits.php', 1300, '<span class="emblem sprout"><img src="active-loop.svg" alt=""><span><img src="active-coin.svg" alt="">' . str_repeat('<i></i>', 5) . '<img src="active-coin.svg" alt=""></span></span>', 'vine'],
-    ['Habits logged', $logged, 'amber', 'log.php', 2100, '<span class="emblem book"><img src="book.svg" alt=""><img class="sheet" src="book-page.svg" alt=""><i></i><i></i><span><img src="book-inside.svg" alt=""><img src="book-cover.svg" alt=""></span></span>', 'gilt'],
+    ['Habits logged', $logged, 'amber', 'log.php', 2450, '<span class="emblem book"><img src="book.svg" alt=""><img class="sheet" src="book-spread.svg" alt="">' . str_repeat('<i></i>', 7) . '<span><img src="book-inside.svg" alt=""><img src="book-cover.svg" alt=""></span></span>', 'gilt'],
 ];
 
 $recent = last_days($today, 13);
