@@ -786,6 +786,13 @@ main > .road { height: auto; width: 100%; max-width: 1350px; justify-self: cente
 .half .badge h2 { align-self: end; }
 .half .badge p { grid-column: 2; align-self: start; }
 .half .badge .btn { grid-column: 3; margin: 0; }
+/* No room for the button beside the text: it goes below. The box can be narrow on a wide screen too */
+.column.half { container-type: inline-size; }
+@container (max-width: 500px) {
+    .half .badge { grid-template-columns: auto 1fr; }
+    .half .badge .medal { grid-row: 1 / 4; }
+    .half .badge .btn { grid-area: 3 / 2; justify-self: start; margin-top: 10px; }
+}
 .trio .badge { justify-content: start; }
 .badge .medal { width: 150px; margin-bottom: 14px; }
 .locked .medal { filter: grayscale(.7); opacity: .45; }
@@ -1112,9 +1119,6 @@ dialog :is(input, select):focus, .fields :is(input, select):focus, .stepper inpu
     .card.achievement strong { font-size: 36px; }
     main > .metric { grid-column: 1 / -1; }
     .todos { grid-template-columns: minmax(0, 1fr); max-height: 204px; }
-    .half .badge { grid-template-columns: auto 1fr; }
-    .half .badge .medal { grid-row: 1 / 4; }
-    .half .badge .btn { grid-area: 3 / 2; justify-self: start; margin-top: 10px; }
     .pair, .trio { grid-template-columns: 1fr; gap: 22px; }
     .plot span { font-size: 11px; }
     .week { gap: 6px; }
