@@ -224,6 +224,8 @@ function place(lefts = {}) {
 const end = (reel) => Math.max(reel.firstElementChild.offsetLeft + reel.firstElementChild.offsetWidth + parseFloat(getComputedStyle(reel).paddingRight) - reel.clientWidth, 0);
 // The edges fade out where there is more to see
 function fade(reel) {
+    // The sand moves along with the footprints
+    reel.closest('.steps-vista')?.querySelector('.sand').style.setProperty('--slide', reel.scrollLeft % 1600);
     reel.style.setProperty('--left', `${Math.min(reel.scrollLeft, 40)}px`);
     reel.style.setProperty('--right', `${Math.min(Math.max(end(reel) - reel.scrollLeft - 1, 0), 40)}px`);
 }
@@ -292,12 +294,88 @@ for (const visit of ['pointerover', 'focusin']) addEventListener(visit, ({ targe
 });
 
 // Runs the sky and the garden on the page's own clock, so they do not jump back when a save swaps the page
+// The steps graph: footprints from day to day over the dune, seen from low at the side. Every day has a bigger pair.
+// prints.webp has a left and a right foot from above, then the same two lit up for the chosen day
+const prints = Object.assign(new Image(), { src: 'prints.webp', onload: () => walk() });
+let walked = 0;
+// from: when a new walk starts, so the prints appear one after the other
+function walk(from) {
+    const canvas = document.querySelector('.steps-vista canvas');
+    if (!canvas?.parentElement.clientWidth || !prints.complete || !prints.naturalWidth) return;
+    if (from) walked = from;
+    const plot = canvas.parentElement;
+    const edge = 30;
+    const [wide, high] = [plot.clientWidth, plot.clientHeight];
+    const size = Math.min(Math.max(wide / plot.querySelectorAll('a').length / 110, .5), 1);
+    const days = [...plot.querySelectorAll('a.logged')].map((day) => ({ x: day.offsetLeft + day.offsetWidth / 2, y: Number(day.style.getPropertyValue('--y')) * high, lit: day.matches('[aria-current]') }));
+    const steps = [];
+    // Further up is further away: smaller and flatter
+    const print = (x, y, angle, side, big, lit) => {
+        const far = Math.min(y / high, 1);
+        steps.push({ x, y, angle, side, lit, big, scale: size * big * (1 - .3 * far), flat: .72 - .12 * far });
+    };
+    let side = 1;
+    days.forEach((day, i) => {
+        const next = days[i + 1];
+        for (const foot of [1, -1]) print(day.x + foot * 7 * size, day.y, 0, foot, 1.5, day.lit);
+        if (!next) return;
+        // Even strides along the same soft curve as the sleep graph, clear of the bigger pairs
+        let [x, y, gone] = [day.x, day.y, 0];
+        const clear = 50 * size;
+        for (let k = 1; k <= 400; k++) {
+            const t = k / 400;
+            const u = 1 - t;
+            const to = [day.x * (u ** 3 + 1.5 * u * u * t + 1.5 * u * t * t) + next.x * (1.5 * u * u * t + 1.5 * u * t * t + t ** 3), day.y + (next.y - day.y) * (3 * u * t * t + t ** 3)];
+            const [across, up] = [to[0] - x, (to[1] - y) / .65];
+            gone += Math.hypot(across, up);
+            [x, y] = to;
+            if (gone < 27 * size || Math.hypot(x - day.x, (y - day.y) / .65) < clear || Math.hypot(next.x - x, (next.y - y) / .65) < clear) continue;
+            print(x, y, -Math.atan2(up, across), side, 1, false);
+            side = -side;
+            gone = 0;
+        }
+    });
+    const dots = Math.min(devicePixelRatio, 2);
+    Object.assign(canvas, { width: (wide + 2 * edge) * dots, height: (high + 2 * edge) * dots });
+    Object.assign(canvas.style, { width: `${wide + 2 * edge}px`, height: `${high + 2 * edge}px` });
+    const pen = canvas.getContext('2d');
+    pen.imageSmoothingQuality = 'high';
+    const draw = (now) => {
+        if (!canvas.isConnected) return;
+        pen.setTransform(dots, 0, 0, dots, 0, 0);
+        pen.clearRect(0, 0, wide + 2 * edge, high + 2 * edge);
+        const time = calm ? 1 : (now - walked) / 1500;
+        steps.forEach(({ x, y, angle, side: foot, big, lit, scale, flat }, i) => {
+            const seen = Math.min(Math.max(time * (steps.length + 6) - i, 0) / 6, 1);
+            if (!seen) return;
+            pen.save();
+            pen.globalAlpha = seen;
+            pen.translate(x + edge, high - y + edge);
+            pen.scale(scale, scale * flat);
+            if (lit && foot > 0) {
+                const glow = pen.createRadialGradient(0, 0, 0, 0, 0, 56);
+                glow.addColorStop(0, 'rgba(255, 196, 96, .6)');
+                glow.addColorStop(1, 'rgba(255, 170, 80, 0)');
+                pen.fillStyle = glow;
+                pen.fillRect(-56, -56, 112, 112);
+            }
+            pen.rotate(angle);
+            pen.drawImage(prints, (foot > 0 ? 0 : 200) + (lit ? 400 : 0), 0, 200, 100, -21, foot * 9.5 - 10.5, 42, 21);
+            pen.restore();
+        });
+        if (time < 1.01) requestAnimationFrame(draw);
+    };
+    draw(performance.now());
+}
+addEventListener('resize', () => walk());
+
 let typing = false;
 let moving = false;
 function sky() {
     document.querySelectorAll('.night, .garden, .alps, .vista').forEach((scene) => scene.getAnimations({ subtree: true }).forEach((move) => { if (move.animationName) move.startTime = 0; }));
     place();
     trees();
+    walk();
     document.querySelectorAll('section:has(> .sideways)').forEach((panel) => { panel.onwheel = wheeling; });
     // The trees grow once the garden is open and you see them
     const plot = document.querySelector('.garden .reel');
@@ -323,10 +401,10 @@ const entrance = {
     hill: { transform: ['scaleY(0)', 'none'] },
     lantern: { translate: ['-50% 120px', '-50% 0'], opacity: [0, 1] },
     water: { transform: ['scaleY(0)', 'none'] },
-    trail: { clipPath: ['inset(100% -12px 0)', 'inset(0 -12px 0)'] },
 };
 function appear(panel) {
-    for (const [kind, selector] of [['hill', '.hill'], ['lantern', '.mood-vista .mark'], ['water', '.water-vista .mark b'], ['trail', '.steps-vista .mark']]) {
+    if (panel.matches('.steps-vista')) walk(performance.now() + 350);
+    for (const [kind, selector] of [['hill', '.hill'], ['lantern', '.mood-vista .mark'], ['water', '.water-vista .mark b']]) {
         const marks = panel.querySelectorAll(selector);
         marks.forEach((mark, i) => mark.animate(entrance[kind], { duration: 1100, delay: 350 + 500 * i / marks.length, easing: 'cubic-bezier(.2, .7, .2, 1)', fill: 'backwards' }));
     }

@@ -426,9 +426,14 @@ main > .wrist, main > :has(+ .wrist) { grid-column: 1 / -1; }
 .water-vista .mark b { position: absolute; inset: auto 3px 9px; height: calc(var(--y) * 206px); border-radius: 50% / 4px; overflow: hidden; background: url(bubbles.svg) center bottom / 100% auto repeat-y, linear-gradient(90deg, rgba(4, 60, 110, .55), transparent 28%, rgba(255, 255, 255, .16) 45%, transparent 66%, rgba(4, 60, 110, .5)), linear-gradient(#5cd3ee, #27a3d3 45%, #1273ad); transform-origin: 50% 100%; }
 .water-vista .mark b::before { content: ''; position: absolute; inset: 0 0 auto; height: 8px; border-radius: 50%; background: linear-gradient(90deg, #7fdff2, #c8f6ff 45%, #74d6ec); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5); }
 .water-vista .plot [aria-current]::after { content: ''; position: absolute; z-index: -1; left: 50%; bottom: -22px; width: 150px; height: 250px; translate: -50%; background: radial-gradient(closest-side, rgba(150, 236, 255, .42), transparent); pointer-events: none; }
-/* One print is about a twelfth of the height. The trail stops where the day stopped */
-.steps-vista .mark { width: min(52px, 100%); height: calc(var(--y) * 100%); border-radius: 22px 22px 0 0; background: url(prints.svg#sand) center bottom / 36px 40px repeat-y, linear-gradient(90deg, transparent, rgba(255, 206, 150, .22) 30%, rgba(255, 206, 150, .22) 70%, transparent); }
-.steps-vista .plot [aria-current] .mark { background-image: url(prints.svg#lit), linear-gradient(90deg, transparent, rgba(255, 214, 150, .34) 30%, rgba(255, 214, 150, .34) 70%, transparent); filter: drop-shadow(0 0 7px rgba(255, 200, 110, .55)); }
+/* The walk itself is drawn by walk() in script.js */
+.sand { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }
+/* Repeats every 1600px, so it can move along with the days: --slide */
+.sand::before { content: ''; position: absolute; inset: auto -1600px 0 0; height: 320px; background: url(sand.webp) 0 100% / 1600px 320px repeat-x; transform: translateX(calc(var(--slide, 0) * -1px)); }
+.steps-vista .plot canvas { position: absolute; left: -30px; bottom: -30px; pointer-events: none; }
+.steps-vista .plot span { bottom: calc(var(--y) * 100% + 34px); }
+.steps-vista .plot a:first-of-type span { left: 0; transform: translate(0, 6px); }
+.steps-vista .plot a:first-of-type:is(:hover, :focus-visible) span { transform: none; }
 /* Mist and birds */
 .dawn { position: absolute; inset: 0; z-index: -1; border-radius: 28px; overflow: hidden; }
 .dawn b { position: absolute; inset: auto -1600px 60px 0; height: 170px; background: url(mist.svg) repeat-x; opacity: .5; animation: drift 300s linear infinite; }
