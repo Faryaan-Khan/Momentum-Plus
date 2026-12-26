@@ -1037,7 +1037,7 @@ addEventListener('click', (event) => {
         remove.dataset.about = `"${habit.name}" and all of its history will be gone.`;
         remove.dataset.save = JSON.stringify({ action: 'delete_habit', id: habit.id });
         dress(form);
-        dialog.showModal();
+        popUp(dialog);
         if (habit.id) form.name.focus();
     } else if (button.dataset.idea) {
         button.form.elements.name.value = button.textContent.trim();
@@ -1059,7 +1059,7 @@ addEventListener('click', (event) => {
         document.getElementById('sure-title').textContent = button.dataset.confirm;
         document.getElementById('sure-about').textContent = button.dataset.about;
         document.getElementById('yes').dataset.save = button.dataset.save;
-        document.getElementById('sure').showModal();
+        popUp(document.getElementById('sure'));
     } else if (button.dataset.save) {
         button.closest('dialog')?.close();
         save(JSON.parse(button.dataset.save));
@@ -1067,6 +1067,13 @@ addEventListener('click', (event) => {
         button.closest('dialog').close();
     }
 });
+
+// The page behind a pop-up stays still. Without its scroll bar it would jump, so the bar's place is kept
+function popUp(dialog) {
+    const page = document.documentElement;
+    page.style.setProperty('--bar', `${innerWidth - page.clientWidth}px`);
+    dialog.showModal();
+}
 
 // A new or changed habit: the category sets the colour and the ideas, the name sets the icon
 function dress(form) {
