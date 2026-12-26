@@ -300,13 +300,27 @@ function shake(input) {
     input.animate(calm ? [] : { transform: [0, -7, 7, -5, 5, -2, 0].map((x) => `translateX(${x}px)`) }, 450)
         .onfinish = () => input.setAttribute('aria-invalid', wrong(input));
 }
+// The whole number is picked on every visit, so typing starts a new one and the cursor never lands in the middle.
+// The click comes after the focus and would put the cursor back
+for (const visit of ['focusin', 'click']) addEventListener(visit, ({ target }) => { if (target.dataset?.max) target.select(); });
+// Enter is the same as clicking somewhere else
+addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' || !event.target.dataset.max) return;
+    event.preventDefault();
+    event.target.blur();
+});
 // A key or paste that would not leave a number is undone
-addEventListener('beforeinput', ({ target }) => { if (target.dataset.max) target.before = target.value; });
+addEventListener('beforeinput', ({ target }) => {
+    if (!target.dataset.max) return;
+    target.before = target.value;
+    target.fresh = target.selectionEnd - target.selectionStart === target.value.length;
+});
 addEventListener('input', ({ target }) => {
     if (!target.dataset.max) return;
     const decimals = Number(target.dataset.decimals);
     const undo = !(decimals ? new RegExp(`^\\d{0,2}([.,]\\d{0,${decimals}})?$`) : /^\d{0,6}$/).test(target.value);
     if (undo) target.value = target.before;
+    if (undo && target.fresh) target.select();
     if (undo || (wrong(target) && /\d/.test(target.value))) shake(target);
     else target.setAttribute('aria-invalid', false);
 });

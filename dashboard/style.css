@@ -516,6 +516,7 @@ main > .road { height: auto; }
 /* A narrow card still fits 100000 steps */
 @container (max-width: 240px) { .metric .stepper { gap: 4px; padding-inline: 13px; } .metric .stepper button { width: 34px; height: 34px; padding: 0; } .metric .stepper input { font-size: 21px; } }
 .stepper input::placeholder { color: rgba(255, 255, 255, .75); }
+.stepper input::selection { background: #dccdf5; color: #111; }
 .stepper input:is(:focus, [aria-invalid=true]) { background: #f1eef8; color: #111; text-shadow: none; }
 
 /* Pages */
