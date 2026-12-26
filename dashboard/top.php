@@ -33,6 +33,7 @@ include_once 'find.php';
     sessionStorage.setItem('entered', 'yes');
 </script>
 <svg hidden>
+    <symbol id="icon-home" viewBox="0 0 24 24"><path d="M3 11.500 12 4l9 7.500M5.500 9.500V20h13V9.500M10 20v-5.500h4V20"/></symbol>
     <symbol id="icon-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/></symbol>
     <symbol id="icon-list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 6l1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"/></symbol>
     <symbol id="icon-calendar" viewBox="0 0 24 24"><rect style="fill: var(--frost, none)" x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 2v5M16 2v5"/></symbol>
@@ -95,6 +96,7 @@ include_once 'find.php';
             </ul></div>
         </div>
         <div class="side">
+        <a class="round home" href="./" aria-label="Home, the dashboard" <?= $title === 'Dashboard' ? 'aria-current="page"' : '' ?>><?= icon('home') ?></a>
         <details class="dropdown" id="bell-menu" data-live>
             <summary aria-label="Notifications, <?= count($openNotes) ?> to do"><span class="round"><?= icon('bell') ?></span><?php if ($openNotes): ?><span class="count-badge"><?= count($openNotes) ?></span><?php endif ?></summary>
             <div class="menu-panel">

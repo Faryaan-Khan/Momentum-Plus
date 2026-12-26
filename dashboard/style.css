@@ -37,15 +37,15 @@ small { font-size: 13px; color: var(--muted); }
 @keyframes bounce { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
 
 /* Buttons: float up and shine on hover, sink when pressed */
-.btn, summary .round { position: relative; overflow: hidden; background: var(--surface); border: 0; box-shadow: var(--raised); transition: all .3s ease; }
+.btn, .home, summary .round { position: relative; overflow: hidden; background: var(--surface); border: 0; box-shadow: var(--raised); transition: all .3s ease; }
 .btn { border-radius: 15px; padding: 14px 28px; min-width: 120px; font-weight: 600; }
-.btn::before, summary .round::before { content: ''; position: absolute; inset: 0; left: -100%; width: 100%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .5), transparent); transition: left .5s ease; pointer-events: none; }
-.btn:hover, summary:hover .round { box-shadow: var(--lifted); }
-summary:hover .round { transform: translateY(-2px); }
-.btn:hover::before, summary:hover .round::before { left: 100%; }
+.btn::before, .home::before, summary .round::before { content: ''; position: absolute; inset: 0; left: -100%; width: 100%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .5), transparent); transition: left .5s ease; pointer-events: none; }
+.btn:hover, .home:hover, summary:hover .round { box-shadow: var(--lifted); }
+.home:hover, summary:hover .round { transform: translateY(-2px); }
+.btn:hover::before, .home:hover::before, summary:hover .round::before { left: 100%; }
 .btn:active { transform: translateY(0); box-shadow: var(--pressed); }
-.btn:hover, summary:hover .round, .week button:not(.done):hover { color: var(--violet); }
-summary:active .round { transform: scale(.95); box-shadow: var(--pressed); }
+.btn:hover, .home:hover, summary:hover .round, .week button:not(.done):hover { color: var(--violet); }
+.home:active, summary:active .round { transform: scale(.95); box-shadow: var(--pressed); }
 .round { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--bg); box-shadow: var(--raised); flex: none; }
 
 /* Sidebar */
@@ -71,7 +71,9 @@ header::after { content: ''; position: absolute; inset: calc(100% - 1px) 0 auto;
 main :is(.card, .picked, a, button, input, select, summary):not(:is(.todos, .goals, .timeline, .streaks, .note-list, .reel, .pick) *) { scroll-margin-top: calc(var(--bar-height, 84px) + 16px); }
 .side { display: flex; align-items: center; gap: 22px; }
 .side:last-child { justify-content: end; }
-#bell-menu { margin: 0 auto; }
+.home { margin-left: auto; background: var(--surface); color: inherit; }
+.home[aria-current] { background: var(--bg); color: var(--deep); box-shadow: var(--pressed); }
+#bell-menu { margin-right: auto; }
 .menu { border: 0; background: none; width: 34px; height: 34px; display: grid; align-content: center; gap: 6px; flex: none; }
 .menu i { height: 3px; border-radius: 3px; background: #6a1bc2; transition: width .3s ease; width: 100%; }
 .menu i:nth-child(2) { width: 65%; }
@@ -1159,10 +1161,12 @@ dialog :is(input, select):focus, .fields :is(input, select):focus, .stepper inpu
     .metric { padding: 0; }
     header, .side { gap: 10px; }
     .menu { width: 28px; }
-    .display { font-size: 20px; letter-spacing: 1px; }
+    .display { font-size: min(20px, 4.9vw); line-height: 1.1; letter-spacing: 1px; white-space: normal; }
     .long-title { font-size: min(20px, 4.5vw); letter-spacing: .5px; }
     .menu-panel { position: fixed; left: 16px; right: 16px; top: 76px; width: auto !important; }
 }
+/* No room for one more button. The logo in the menu goes home too */
+@media (max-width: 350px) { .home { display: none; } }
 /* A phone on its side has no room for a bar that stays */
 @media (max-height: 480px) { header { position: relative; } html { --bar-height: 0px; } }
 @media (prefers-reduced-motion: reduce) {
