@@ -37,7 +37,7 @@ foreach ($stats as [$label, $value, $color, $picture, $frame]): ?>
                 </div>
                 <label>Minutes<input type="number" name="minutes" required min="1" max="1440" value="30"></label>
                 <div class="pick">
-                    <label>Day<input type="date" name="day" readonly aria-expanded="false" min="2000-01-01" max="<?= $today ?>" value="<?= $today ?>"></label>
+                    <label>Day<input type="date" name="day" readonly aria-expanded="false" min="<?= $from ?>" max="<?= $today ?>" value="<?= $today ?>"></label>
                     <div class="pop calendar" role="group" aria-label="Choose a day"></div>
                 </div>
                 <button class="btn" type="submit">Add</button>

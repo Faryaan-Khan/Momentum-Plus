@@ -49,6 +49,10 @@ expect 'five moods' "$(save 'action=day&field=Mood&value=0')"
 expect '7.5 h' "$(page log.php)"
 save 'action=activity&name=Yoga&minutes=45'
 expect 'Yoga' "$(page fitness.php)"
+# An activity can be up to 30 days old. A day of slack, because the test and the site can disagree on today
+expect 'last 30 days' "$(save 'action=activity&name=Yoga&minutes=45&day=2005-05-01')"
+expect 'last 30 days' "$(save "action=activity&name=Yoga&minutes=45&day=$(date -u -d '-31 days' +%F)")"
+expect 'saved' "saved$(save "action=activity&name=Yoga&minutes=45&day=$(date -u -d '-28 days' +%F)")"
 # A typed activity joins the list, once
 save 'action=activity&name=Boxing&minutes=20'
 save 'action=activity&name=boxing&minutes=20'
