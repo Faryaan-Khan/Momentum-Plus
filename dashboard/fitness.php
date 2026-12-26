@@ -9,20 +9,19 @@ $steps = array_column(load_days($userID, $from), 'Steps', 'Day');
 $week = last_days($today, 7);
 $weekMinutes = array_sum(array_intersect_key($minutes, array_flip($week)));
 $weekSteps = array_filter(array_intersect_key($steps, array_flip($week)));
+// label, number, colour, picture, edge
 $stats = [
-    ['Minutes this week', $weekMinutes, 'blue', 'bolt'],
-    ['Activities in 30 days', count($activities), 'amber', 'check'],
-    ['Steps this week', array_sum($weekSteps), 'red', 'shoe'],
-    ['Daily average', $weekSteps ? (int) round(array_sum($weekSteps) / count($weekSteps)) : 0, 'sky', 'chart'],
+    ['Minutes this week', $weekMinutes, 'blue', 'watch', 'dial'],
+    ['Activities in 30 days', count($activities), 'amber', 'bell', 'rope'],
+    ['Steps this week', array_sum($weekSteps), 'red', 'shoe', 'steps'],
+    ['Steps a day', $weekSteps ? (int) round(array_sum($weekSteps) / count($weekSteps)) : 0, 'sky', 'gauge', 'pulse'],
 ];
 $types = array_unique([...array_column($activities, 'Name'), 'Running', 'Walking', 'Cycling', 'Swimming', 'Yoga', 'Gym', 'Football']);
 $most = max(1, ...array_map(fn($day) => $minutes[$day] ?? 0, $week));
 include 'top.php';
 
-foreach ($stats as [$label, $value, $color, $icon]): ?>
-        <section class="card stat <?= $color ?>">
-            <div><strong data-count <?= $value > 9999 ? 'class="long"' : '' ?>><?= $value ?></strong><span><?= $label ?></span></div><?= icon($icon) ?>
-        </section>
+foreach ($stats as [$label, $value, $color, $picture, $frame]): ?>
+        <section class="card award <?= $color ?>"><?php readfile("frame-$frame.svg") ?><span class="emblem"><img src="fit-<?= $picture ?>.svg" alt=""></span><strong data-count <?= $value > 9999 ? 'class="long"' : '' ?>><?= $value ?></strong><p><?= $label ?></p></section>
         <?php endforeach ?>
 
         <section class="card wide">
