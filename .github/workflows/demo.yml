@@ -20,7 +20,7 @@ jobs:
       - run: |
           mkdir -p site/dashboard
           cp -r demo site/
-          cp -r dashboard/*.css dashboard/*.svg dashboard/*.png dashboard/script.js dashboard/people site/dashboard/
+          cp -r dashboard/*.css dashboard/*.svg dashboard/*.png dashboard/*.js dashboard/people site/dashboard/
           echo '<!DOCTYPE html><title>Momentum+</title><meta http-equiv="refresh" content="0; url=demo/">' > site/index.html
       - uses: actions/upload-pages-artifact@v5
         with:

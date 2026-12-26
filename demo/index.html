@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Momentum+ components</title>
-<meta name="description" content="Try the Momentum+ fires, medals, roads, badges, buttons and form boxes.">
+<meta name="description" content="Try the Momentum+ dashboard, fires, medals, roads, badges, buttons and form boxes.">
 <link rel="icon" href="../dashboard/logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <!-- The site's own styles, so this page always matches the real one -->
@@ -28,12 +28,20 @@
     .roads a { display: grid; place-items: end start; height: 260px; padding: 24px; border-radius: 28px; color: #fff; font-size: 20px; font-weight: 600; text-shadow: 0 1px 6px #000; background: center 62% / cover; box-shadow: var(--raised); }
 </style>
 <!-- The site's own script too: pop-ups, the picture wheel and form boxes -->
+<script src="../dashboard/blossom.js" defer></script>
 <script src="../dashboard/script.js" defer></script>
 </head>
 <body>
 <main>
     <h1 class="display">Momentum+ components</h1>
     <p>Hover, press and type. Nothing here is saved. <a href="https://github.com/Faryaan-Khan/Momentum-Plus">See the project on GitHub</a></p>
+
+    <section id="dashboard">
+        <h2>Dashboard</h2>
+        <div class="roads">
+            <a href="dashboard.html" style="grid-column: 1 / -1; background-image: url(../dashboard/glass-target.svg); background-position: 50% 62%; background-size: 100% 318%">Try the dashboard: moods, graphs and the blossom globe</a>
+        </div>
+    </section>
 
     <section id="fires">
         <h2>Streak fires</h2>
@@ -85,7 +93,7 @@
                                                 <img class="fire" src="../dashboard/fire-5.svg" alt="">
                         <h3>Nova</h3>
                         <p><b>300</b> days in a row</p>
-                        <p>That's 9 months and 27 days</p>                        <div class="bar fire5" style="--value:0.6"></div>
+                        <p>That's 9 months and 25 days</p>                        <div class="bar fire5" style="--value:0.6"></div>
                         <small>200 more days for Eternal</small>
                     </div>
                 </div>
@@ -162,10 +170,10 @@
     </section>
 
     <section id="roads">
-        <h2>Roads</h2>
+        <h2>Journeys</h2>
         <div class="roads">
-            <a href="fires.html" style="background-image: url(../dashboard/road-fires.svg)">Fire road</a>
-            <a href="medals.html" style="background-image: url(../dashboard/road-medals.svg)">Medal road</a>
+            <a href="fires.html" style="background-image: url(../dashboard/road-fires.svg)">Streak Journey</a>
+            <a href="medals.html" style="background-image: url(../dashboard/road-medals.svg)">Achievement Journey</a>
         </div>
     </section>
 
@@ -234,7 +242,6 @@
         <div class="card">
             <div class="set">
                 <button class="btn" type="button">+ New Habit</button>
-                <div class="stepper"><button type="button" aria-label="Less">-</button><button type="button" aria-label="More">+</button></div>
             </div>
             <div class="week"><button class="done" type="button">Mon</button><button class="done" type="button">Tue</button><button class="skipped" type="button">Wed</button><button type="button">Thu</button><button type="button">Fri</button></div>
             <p>Done, skipped and open days. Press a day to change it.</p>
