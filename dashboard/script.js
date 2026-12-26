@@ -201,14 +201,94 @@ addEventListener('click', (event) => {
     refresh(++latest).catch(() => location.reload());
 });
 
+// The garden shows a month: about 13 days, and the rest by dragging, swiping or scrolling sideways
+let placed;
+let rolling;
+let pull;
+// Opens on the chosen day, or on today at the end
+function place(left) {
+    const reel = document.querySelector('.reel');
+    if (!reel?.clientWidth || reel === placed) return;
+    placed = reel;
+    const day = reel.querySelector('[aria-current]');
+    reel.scrollLeft = left ?? (day ? day.offsetLeft - (reel.clientWidth - day.offsetWidth) / 2 : reel.scrollWidth);
+    fade(reel);
+}
+// Where today rests at the right edge. The crowns reach a little further, so scrollWidth is too much
+const end = (reel) => Math.max(reel.firstElementChild.offsetLeft + reel.firstElementChild.offsetWidth + parseFloat(getComputedStyle(reel).paddingRight) - reel.clientWidth, 0);
+// The edges fade out where there is more to see
+function fade(reel) {
+    reel.style.setProperty('--left', `${Math.min(reel.scrollLeft, 40)}px`);
+    reel.style.setProperty('--right', `${Math.min(Math.max(end(reel) - reel.scrollLeft - 1, 0), 40)}px`);
+}
+addEventListener('scroll', ({ target }) => {
+    if (target !== placed) return;
+    fade(target);
+    trees();
+}, true);
+// Fingers and trackpads scroll by themselves. A mouse drags, and a flick keeps rolling and stops on a day
+addEventListener('pointerdown', (event) => {
+    const reel = event.target.closest('.reel');
+    if (!reel || event.pointerType !== 'mouse' || event.button) return;
+    cancelAnimationFrame(rolling);
+    pull = { reel, x: event.clientX, left: reel.scrollLeft, at: reel.scrollLeft, time: event.timeStamp, speed: 0, moved: false };
+});
+addEventListener('pointermove', (event) => {
+    if (!pull) return;
+    const far = event.clientX - pull.x;
+    // The same small wobble as for the profile pictures
+    if (!pull.moved && Math.abs(far) < 6) return;
+    if (!pull.moved) pull.reel.setPointerCapture(event.pointerId);
+    pull.moved = true;
+    pull.reel.classList.add('held');
+    pull.reel.scrollLeft = pull.left - far;
+    const time = Math.max(event.timeStamp - pull.time, 1);
+    pull.speed = pull.speed * .6 + (pull.reel.scrollLeft - pull.at) / time * .4;
+    pull.at = pull.reel.scrollLeft;
+    pull.time = event.timeStamp;
+});
+for (const release of ['pointerup', 'pointercancel']) addEventListener(release, (event) => {
+    if (!pull) return;
+    const { reel, moved, time } = pull;
+    // Held still before letting go: no flick
+    const speed = event.timeStamp - time > 80 ? 0 : pull.speed;
+    pull = null;
+    if (!moved) return reel.classList.remove('held');
+    const day = reel.querySelector('a').offsetWidth;
+    const last = end(reel);
+    const from = reel.scrollLeft;
+    const near = Math.min(last - Math.round((last - from - speed * 320) / day) * day, last);
+    // The first day shows completely
+    const to = near < day * .75 ? 0 : near;
+    const start = performance.now();
+    const length = calm ? 1 : 350 + Math.min(Math.abs(to - from), 700);
+    const step = (now) => {
+        const t = Math.min(Math.max(now - start, 0) / length, 1);
+        reel.scrollLeft = from + (to - from) * (1 - (1 - t) ** 4);
+        if (t < 1) rolling = requestAnimationFrame(step);
+        else reel.classList.remove('held');
+    };
+    rolling = requestAnimationFrame(step);
+});
+// The box over a tree stays inside when the tree is at the edge
+for (const visit of ['pointerover', 'focusin']) addEventListener(visit, ({ target }) => {
+    const tree = target.closest('.reel a');
+    if (!tree) return;
+    const tip = tree.querySelector('span');
+    const middle = tree.offsetLeft + tree.offsetWidth / 2 - placed.scrollLeft;
+    const half = tip.offsetWidth / 2;
+    tip.style.left = `calc(50% + ${Math.max(half + 14 - middle, 0) - Math.max(middle + half - placed.clientWidth + 8, 0)}px)`;
+});
+
 // Runs the sky and the garden on the page's own clock, so they do not jump back when a save swaps the page
 let typing = false;
 let moving = false;
 function sky() {
     document.querySelectorAll('.sky, .garden').forEach((scene) => scene.getAnimations({ subtree: true }).forEach((move) => { if (move.animationName) move.startTime = 0; }));
+    place();
     trees();
     // The trees grow once the garden is open and you see them
-    const plot = document.querySelector('.garden .plot');
+    const plot = document.querySelector('.reel');
     if (plot && !moving && !body.classList.contains('grown')) new IntersectionObserver(([seen], eye) => {
         if (!seen.isIntersecting) return;
         eye.disconnect();
@@ -257,7 +337,10 @@ async function toggleGraph(box) {
     body.classList.toggle(name, open);
     arrows();
     // The next time the garden opens, it grows again
-    if (!body.classList.contains('blooms')) body.classList.remove('grown', 'growing');
+    if (!body.classList.contains('blooms')) {
+        body.classList.remove('grown', 'growing');
+        placed = null;
+    }
     sky();
     if (open) document.getElementById(name).scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
 }
@@ -273,6 +356,7 @@ function show(page) {
     // Someone is still typing: their own save refreshes the page next
     if (focused.matches('main input:not([type=checkbox])') && focused.value !== focused.defaultValue) return;
     const rings = [...document.querySelectorAll('.ring, .tree')].map((ring) => getComputedStyle(ring).getPropertyValue('--v'));
+    const left = placed?.scrollLeft;
     for (const part of document.querySelectorAll('[data-live]')) {
         const next = page.getElementById(part.id);
         next.open = part.open;
@@ -289,6 +373,8 @@ function show(page) {
     });
     body.getBoundingClientRect();
     news.forEach(([ring, value]) => ring.style.setProperty('--value', value));
+    // Only now: measuring earlier would make them jump
+    place(left);
     sky();
     filter();
     if (wheel !== null) turn(wheel);

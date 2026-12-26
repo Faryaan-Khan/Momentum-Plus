@@ -196,14 +196,16 @@ const trees = (() => {
         }
     }
 
-    // Draws only the trees that changed, and stops when all have finished growing.
+    // Draws only the trees in view that changed, and stops when all have finished growing.
     // Reads all of them before drawing, or the browser works out the page's styles again for every tree
     const drawn = new WeakMap();
     let next = 0;
     function frame() {
         next = 0;
         if (sharp !== devicePixelRatio) prepare();
-        const all = [...document.querySelectorAll('.garden .tree, .ring')].map((tree) => [tree.firstElementChild, Number(getComputedStyle(tree).getPropertyValue('--v')), tree.parentElement.clientWidth]);
+        const reel = document.querySelector('.reel')?.getBoundingClientRect();
+        const seen = (tree) => { const { left, right } = tree.parentElement.getBoundingClientRect(); return tree.matches('.ring') || (right > reel.left - 40 && left < reel.right + 40); };
+        const all = [...document.querySelectorAll('.garden .tree, .ring')].filter(seen).map((tree) => [tree.firstElementChild, Number(getComputedStyle(tree).getPropertyValue('--v')), tree.parentElement.clientWidth]);
         for (const [canvas, v, column] of all) {
             const now = `${v} ${column} ${sharp}`;
             // Nothing to draw on while the garden is closed

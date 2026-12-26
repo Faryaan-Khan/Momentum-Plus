@@ -22,9 +22,9 @@ $stats = [
     ['Habits logged', $logged, 'amber', 'log.php', 2650, '<span class="emblem book"><img src="book.svg" alt=""><img class="sheet" src="book-spread.svg" alt="">' . str_repeat('<i></i>', 7) . '<span><img src="book-inside.svg" alt=""><img src="book-cover.svg" alt=""></span></span>', 'gilt'],
 ];
 
-$recent = last_days($today, 13);
+$recent = last_days($today, 30);
 $score = percent($habits, $recent);
-$before = percent($habits, last_days(add_days($today, -13), 13));
+$before = percent($habits, last_days(add_days($today, -30), 30));
 [$done, $due] = day_score($habits, $day);
 
 $week = last_days($today, 7);
@@ -171,17 +171,17 @@ include 'top.php';
                     <h2>Habits Completed</h2>
                     <div class="sums">
                         <p class="headline"><b><?= $score ?? 0 ?>%</b>
-                            <?php if ($before !== null): ?><?php if ($score > $before): ?><i class="up"></i><?php endif ?> <?= $score > $before ? 'up from' : ($score < $before ? 'down from' : 'same as') ?> <?= $before ?>% in the 13 days before
-                            <?php else: ?> in the last 13 days<?php endif ?></p>
+                            <?php if ($before !== null): ?><?php if ($score > $before): ?><i class="up"></i><?php endif ?> <?= $score > $before ? 'up from' : ($score < $before ? 'down from' : 'same as') ?> <?= $before ?>% in the 30 days before
+                            <?php else: ?> in the last 30 days<?php endif ?></p>
                         <p class="headline"><?= $due ? '<b>' . percent($habits, [$day]) . '%</b>' : 'Nothing to do' ?> <?= $when ?></p>
                     </div>
                     <div class="graph">
                         <?php foreach ([4, 3, 2, 1, 0] as $line): ?><span class="level" style="--y:<?= $line / 4 ?>"><?= 25 * $line ?></span><?php endforeach ?>
-                        <div class="plot">
+                        <div class="reel"><div class="plot">
                             <?php foreach ($recent as $i => $date): [$did, $had] = day_score($habits, $date); $text = $had ? percent($habits, [$date]) . '%' : 'Nothing to do' ?>
-                            <a href="?day=<?= $date ?>" id="tree<?= $date ?>" data-swap aria-label="<?= day_name($date, $today) . ": $text" . ($had ? ", $did of $had habits" : '') ?>" <?= $date === $day ? 'aria-current="date"' : '' ?>><?php if ($had): ?><div class="tree" style="--value:<?= round($did / $had, 3) ?>;--i:<?= $i ?>"><canvas></canvas></div><?php endif ?><span><b><?= $text ?></b><?= $had ? "$did of $had, " : '' ?><?= date('D j M', strtotime($date)) ?></span><small><?= date('j', strtotime($date)) ?></small></a>
+                            <a href="?day=<?= $date ?>" id="tree<?= $date ?>" data-swap draggable="false" aria-label="<?= day_name($date, $today) . ": $text" . ($had ? ", $did of $had habits" : '') ?>" <?= $date === $day ? 'aria-current="date"' : '' ?>><?php if ($had): ?><div class="tree" style="--value:<?= round($did / $had, 3) ?>;--i:<?= max(0, $i - 17) ?>"><canvas></canvas></div><?php endif ?><span><b><?= $text ?></b><?= $had ? "$did of $had, " : '' ?><?= date('D j M', strtotime($date)) ?></span><small><?= date(substr($date, -2) === '01' ? 'j M' : 'j', strtotime($date)) ?></small></a>
                             <?php endforeach ?>
-                        </div>
+                        </div></div>
                     </div>
                 </section>
                 <section class="card column">
