@@ -233,6 +233,7 @@ addEventListener('scroll', ({ target }) => {
     if (!placed.has(target)) return;
     fade(target);
     if (target.closest('.garden')) trees();
+    if (calm && target.closest('.water-vista')) swim();
 }, true);
 // Fingers and trackpads scroll by themselves. A mouse drags, and a flick keeps rolling and stops on a day
 addEventListener('pointerdown', (event) => {
@@ -454,6 +455,145 @@ function walk(from) {
 }
 addEventListener('resize', () => walk());
 
+// The water graph: a jellyfish for every day, in a lagoon. The more you drank, the higher it swims; the chosen day glows gold.
+// jelly.webp has one beat in 32 pictures of 200 x 330, 8 in a row. lagoon.mp4 is the water around it, and lagoon.webp its first picture
+const jelly = Object.assign(new Image(), { src: 'jelly.webp', onload: () => {
+    const gold = Object.assign(document.createElement('canvas'), { width: jelly.width, height: jelly.height });
+    const pen = gold.getContext('2d');
+    pen.drawImage(jelly, 0, 0);
+    pen.globalCompositeOperation = 'multiply';
+    pen.fillStyle = '#ffd982';
+    pen.fillRect(0, 0, gold.width, gold.height);
+    pen.globalCompositeOperation = 'destination-in';
+    pen.drawImage(jelly, 0, 0);
+    jelly.gold = gold;
+    swim();
+} });
+const bubble = document.createElement('canvas');
+bubble.width = bubble.height = 32;
+{
+    const pen = bubble.getContext('2d');
+    const rim = pen.createRadialGradient(16, 16, 6, 16, 16, 15);
+    [[0, 'rgba(200, 250, 255, .05)'], [.75, 'rgba(200, 250, 255, .28)'], [.93, 'rgba(235, 255, 255, .85)'], [1, 'rgba(235, 255, 255, 0)']].forEach(([at, color]) => rim.addColorStop(at, color));
+    pen.fillStyle = rim;
+    pen.fillRect(0, 0, 32, 32);
+    pen.fillStyle = 'rgba(255, 255, 255, .9)';
+    pen.beginPath();
+    pen.ellipse(11, 10, 3.2, 2, -.7, 0, 7);
+    pen.fill();
+}
+const layer = document.createElement('canvas');
+const water = Object.assign(document.createElement('canvas'), { width: 1600, height: 460 });
+const heights = new Map();
+let lagoon;
+let swimming = 0;
+let risen = 0;
+let tick = 0;
+// from: when they start to swim up from the sand, one after the other
+function swim(from) {
+    if (from) { risen = from; heights.clear(); }
+    cancelAnimationFrame(swimming);
+    const panel = document.querySelector('.water-vista');
+    const canvas = panel?.querySelector('canvas');
+    const plot = panel?.querySelector('.plot');
+    if (!canvas?.clientWidth || !plot || !jelly.gold) return void lagoon?.pause();
+    if (!calm) {
+        if (!lagoon) {
+            lagoon = Object.assign(document.createElement('video'), { muted: true, loop: true, playsInline: true });
+            // As a whole, so it never has to wait when it starts over
+            fetch('lagoon.mp4').then((film) => film.ok ? film.blob() : Promise.reject()).then((film) => { lagoon.src = URL.createObjectURL(film); }).catch(() => {});
+        }
+        if (lagoon.src && lagoon.paused) lagoon.play().catch(() => {});
+        swimming = requestAnimationFrame(() => swim());
+        const spot = canvas.getBoundingClientRect();
+        if (spot.bottom < 0 || spot.top > innerHeight) return;
+    }
+    const now = performance.now();
+    const pause = Math.min(now - tick, 100) / 1000;
+    tick = now;
+    const [wide, high] = [canvas.clientWidth, canvas.clientHeight];
+    const dots = Math.min(devicePixelRatio, 2);
+    for (const sheet of [canvas, layer]) if (sheet.width !== Math.round(wide * dots) || sheet.height !== Math.round(high * dots)) Object.assign(sheet, { width: Math.round(wide * dots), height: Math.round(high * dots) });
+    const [pen, ink] = [canvas.getContext('2d'), layer.getContext('2d')];
+    for (const tool of [pen, ink]) { tool.setTransform(dots, 0, 0, dots, 0, 0); tool.clearRect(0, 0, wide, high); }
+    // Lies exactly on the still picture. For a moment there can be no picture, when it starts over: then the last one stays
+    if (!calm && lagoon.readyState > 1) water.getContext('2d').drawImage(lagoon, 0, 0);
+    if (!calm && lagoon.src) {
+        const size = Math.max(wide / 1600, high / 460);
+        pen.drawImage(water, (wide - 1600 * size) / 2, high - 460 * size, 1600 * size, 460 * size);
+    }
+    const time = calm ? 0 : now / 1000;
+    // Air from between the stones
+    for (let i = 0; i < 15 && !calm; i++) {
+        const gone = (time / (7 + i % 4) + i * .377) % 1;
+        const size = (2.5 + i * 7 % 5) * (.7 + .5 * gone);
+        pen.globalAlpha = Math.min(gone * 8, (1 - gone) * 3, .75);
+        pen.drawImage(bubble, wide * [.17, .62, .85][i % 3] + (i * 13 % 17) + 5 * Math.sin(time * 2.1 + i * 2) - size, high * (.86 - .56 * gone) - size, size * 2, size * 2);
+    }
+    pen.globalAlpha = 1;
+    // Where the days are, also when they have been dragged sideways
+    const reel = plot.closest('.reel');
+    let [left, top] = [-(reel?.scrollLeft ?? 0), 0];
+    for (let part = plot; part && part !== panel; part = part.offsetParent) { left += part.offsetLeft; top += part.offsetTop; }
+    const days = [...plot.querySelectorAll('a')];
+    const size = Math.min(Math.max(days[0].offsetWidth / 190, .27), .6);
+    const floor = top + plot.clientHeight;
+    days.forEach((day, i) => {
+        if (!day.classList.contains('logged')) return;
+        const goal = Number(day.style.getPropertyValue('--y'));
+        const start = risen + 700 * i / days.length;
+        const be = heights.get(day.id) ?? { up: now - risen < 2500 ? 0 : goal, seen: 0 };
+        heights.set(day.id, be);
+        if (calm) Object.assign(be, { up: goal, seen: 1 });
+        else if (now > start) { be.up += (goal - be.up) * (1 - Math.exp(-pause * 2.6)); be.seen = Math.min(be.seen + pause * 2, 1); }
+        const x = left + day.offsetLeft + day.offsetWidth / 2;
+        if (!be.seen || x < -80 || x > wide + 80) return;
+        const lit = day.matches('[aria-current]');
+        // Everyone has their own pace, and gets a little push from each beat
+        const beat = (time / (3.4 + i * 7 % 5 * .22) + i * .37) % 1;
+        const big = size * (.86 + .2 * be.up) * (lit ? 1.14 : 1);
+        const y = floor - Math.max(be.up * plot.clientHeight, 12) - 3 * Math.sin((beat - .2) * 2 * Math.PI) * size * 1.6;
+        const sway = x + 4 * size * Math.sin(time * .5 + i * 1.9);
+        if (lit || day.matches(':hover, :focus-visible')) {
+            const glow = pen.createRadialGradient(sway, y + 8 * big, 0, sway, y + 8 * big, 120 * big);
+            glow.addColorStop(0, lit ? 'rgba(255, 226, 150, .55)' : 'rgba(170, 240, 255, .5)');
+            glow.addColorStop(1, lit ? 'rgba(255, 190, 90, 0)' : 'rgba(120, 220, 255, 0)');
+            pen.globalAlpha = be.seen;
+            pen.fillStyle = glow;
+            pen.fillRect(sway - 165 * big, y - 165 * big, 330 * big, 345 * big);
+            pen.globalAlpha = 1;
+        }
+        // Near the sand the threads are pulled in
+        const tail = Math.min(Math.max((floor + 12 - y - 49 * big) / (190 * big), .2), 1);
+        const at = beat * 32;
+        for (const [frame, part] of [[Math.floor(at), 1 - at % 1], [Math.floor(at) + 1, at % 1]]) {
+            ink.globalAlpha = part * be.seen;
+            const [fx, fy] = [frame % 8 * 200, (frame % 32 >> 3) * 330];
+            ink.drawImage(lit ? jelly.gold : jelly, fx, fy, 200, 130, sway - 100 * big, y - 81 * big, 200 * big, 130 * big);
+            ink.drawImage(lit ? jelly.gold : jelly, fx, fy + 130, 200, 200, sway - 100 * big, y + 49 * big, 200 * big, 200 * big * tail);
+            ink.globalCompositeOperation = 'lighter';
+        }
+    });
+    ink.globalAlpha = 1;
+    // Days that go on beyond the edge fade out there, like their dates
+    if (reel) {
+        const edge = left + reel.scrollLeft - plot.offsetLeft;
+        const [more, after] = [Math.min(reel.scrollLeft, 40), Math.min(Math.max(end(reel) - reel.scrollLeft - 1, 0), 40)];
+        const mask = ink.createLinearGradient(edge, 0, edge + reel.clientWidth, 0);
+        mask.addColorStop(0, more ? 'transparent' : '#000');
+        mask.addColorStop(more / reel.clientWidth, '#000');
+        mask.addColorStop(1 - after / reel.clientWidth, '#000');
+        mask.addColorStop(1, after ? 'transparent' : '#000');
+        ink.globalCompositeOperation = 'destination-in';
+        ink.fillStyle = mask;
+        ink.fillRect(0, 0, wide, high);
+    }
+    ink.globalCompositeOperation = 'source-over';
+    pen.setTransform(1, 0, 0, 1, 0, 0);
+    pen.drawImage(layer, 0, 0);
+}
+if (calm) addEventListener('resize', () => swim());
+
 let typing = false;
 let moving = false;
 function sky() {
@@ -461,6 +601,7 @@ function sky() {
     place();
     trees();
     walk();
+    swim();
     document.querySelectorAll('section:has(> .sideways)').forEach((panel) => { panel.onwheel = wheeling; });
     // The trees grow once the garden is open and you see them
     const plot = document.querySelector('.garden .reel');
@@ -485,11 +626,11 @@ const beside = (panel, forward) => {
 const entrance = {
     hill: { transform: ['scaleY(0)', 'none'] },
     lantern: { translate: ['-50% 120px', '-50% 0'], opacity: [0, 1] },
-    water: { transform: ['scaleY(0)', 'none'] },
 };
 function appear(panel) {
     if (panel.matches('.steps-vista')) walk(performance.now() + 350);
-    for (const [kind, selector] of [['hill', '.hill'], ['lantern', '.mood-vista .mark'], ['water', '.water-vista .mark b']]) {
+    if (panel.matches('.water-vista')) swim(performance.now() + 350);
+    for (const [kind, selector] of [['hill', '.hill'], ['lantern', '.mood-vista .mark']]) {
         const marks = panel.querySelectorAll(selector);
         marks.forEach((mark, i) => mark.animate(entrance[kind], { duration: 1100, delay: 350 + 500 * i / marks.length, easing: 'cubic-bezier(.2, .7, .2, 1)', fill: 'backwards' }));
     }

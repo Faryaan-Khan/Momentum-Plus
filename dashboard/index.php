@@ -157,7 +157,7 @@ include 'top.php';
             <p class="empty">Log your sleep to see your graph.</p>
             <?php endif ?>
         </section>
-        <?php // --y is how high a day stands, from 0 to 1. Mood: a lantern that floats. Water: a glass that fills. Steps: a walk over the dunes, drawn by walk() ?>
+        <?php // --y is how high a day stands, from 0 to 1. Mood: a lantern that floats. Water: a jellyfish that swims in a lagoon, drawn by swim(). Steps: a walk over the dunes, drawn by walk() ?>
         <?php foreach ($scenes as $id => [$field, $title, $kind, $format]): opened($id);
             $range = $_SESSION[$kind] = ($_GET[$kind] ?? $_SESSION[$kind] ?? 7) == 30 ? 30 : 7;
             $dates = last_days($today, $range);
@@ -166,7 +166,7 @@ include 'top.php';
         <section class="card full vista <?= $kind ?>-vista" id="<?= $id ?>">
             <?php if ($kind !== 'mood'): ?><button type="button" class="sideways back" aria-label="Show <?= $kind === 'water' ? 'sleep' : 'water' ?> instead"></button><?php endif ?>
             <?php if ($kind !== 'steps'): ?><button type="button" class="sideways" aria-label="Show <?= $kind === 'mood' ? 'sleep' : 'steps' ?> instead"></button><?php endif ?>
-            <?= $kind === 'steps' ? '<div class="sand" aria-hidden="true"></div>' : '' ?>
+            <?= ['water' => '<div class="lagoon" aria-hidden="true"><canvas></canvas></div>', 'steps' => '<div class="sand" aria-hidden="true"></div>'][$kind] ?? '' ?>
             <div class="row"><h2><?= $title ?></h2>
                 <nav class="ranges" aria-label="Days to show">
                     <?php foreach ([7, 30] as $days): ?><a href="?day=<?= $day ?>&amp;<?= $kind ?>=<?= $days ?>" id="<?= $kind . $days ?>" data-swap <?= $days === $range ? 'aria-current="true"' : '' ?>><?= $days ?> days</a><?php endforeach ?>
@@ -181,7 +181,7 @@ include 'top.php';
                 <?php foreach ([4, 3, 2, 1, 0] as $line): ?><span class="level" style="--y:<?= $kind === 'mood' ? $line / 5 + .1 : $line / 4 ?>"><?= $kind === 'mood' ? icon('mood-' . $line + 1) : ($kind === 'steps' && $line ? $top * $line / 4000 . 'k' : $top * $line / 4) ?></span><?php endforeach ?>
                 <?= $range > 7 ? "<div class=\"reel\" id=\"$kind-reel\" tabindex=\"-1\">" : '' ?><div class="plot"><?= $kind === 'steps' ? '<canvas aria-hidden="true"></canvas><canvas aria-hidden="true"></canvas>' : '' ?>
                     <?php foreach ($dates as $i => $date): $value = $values[$date] ?? null; $text = $value === null ? 'Not logged' : $format($value) . ($kind === 'steps' ? ' steps' : '') ?>
-                    <a href="?day=<?= $date ?>" id="<?= $kind . $date ?>" data-swap draggable="false" <?= $value === null ? '' : 'class="logged"' ?> style="--y:<?= $value === null ? 0 : ($kind === 'mood' ? $value / 5 - .1 : round($value / $top, 3)) ?>" aria-label="<?= day_name($date, $today) . ": $text" ?>" <?= $date === $day ? 'aria-current="date"' : '' ?>><?php if ($kind === 'water' || $kind === 'mood' && $value): ?><i class="mark" style="--pace:<?= 5 + $i * 23 % 40 / 10 ?>s<?= $kind === 'mood' ? ";background-image:url(lanterns.svg#m$value)" : '' ?>"><?= $kind === 'water' && $value ? '<b></b>' : '' ?></i><?php endif ?><span><b><?= $text ?></b><?= date('D j M', strtotime($date)) ?></span><small><?= date($range <= 7 ? 'D' : (substr($date, -2) === '01' ? 'j M' : 'j'), strtotime($date)) ?></small></a>
+                    <a href="?day=<?= $date ?>" id="<?= $kind . $date ?>" data-swap draggable="false" <?= $value === null ? '' : 'class="logged"' ?> style="--y:<?= $value === null ? 0 : ($kind === 'mood' ? $value / 5 - .1 : round($value / $top, 3)) ?>" aria-label="<?= day_name($date, $today) . ": $text" ?>" <?= $date === $day ? 'aria-current="date"' : '' ?>><?php if ($kind === 'mood' && $value): ?><i class="mark" style="--pace:<?= 5 + $i * 23 % 40 / 10 ?>s;background-image:url(lanterns.svg#m<?= $value ?>)"></i><?php endif ?><span><b><?= $text ?></b><?= date('D j M', strtotime($date)) ?></span><small><?= date($range <= 7 ? 'D' : (substr($date, -2) === '01' ? 'j M' : 'j'), strtotime($date)) ?></small></a>
                     <?php endforeach ?>
                 </div><?= $range > 7 ? '</div>' : '' ?>
             </div>
