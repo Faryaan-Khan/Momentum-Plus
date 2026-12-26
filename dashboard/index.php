@@ -134,7 +134,7 @@ include 'top.php';
                 <div class="plot">
                     <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
                         <?php $path = curve($sleep) ?>
-                        <linearGradient id="under" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".42"/><stop offset="1" stop-color="#fff" stop-opacity=".08"/></linearGradient>
+                        <linearGradient id="under" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".26"/><stop offset="1" stop-color="#fff" stop-opacity=".03"/></linearGradient>
                         <path fill="url(#under)" d="<?= $path . 'V100H' . $sleep[0][0] ?>z"/><path class="trace" d="<?= $path ?>"/>
                     </svg>
                     <?php foreach ($nights as $date): $hours = $slept[$date] ?? null; $text = $hours === null ? 'Not logged' : "$hours h" ?>
