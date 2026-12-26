@@ -295,44 +295,66 @@ main > .card { height: 100%; }
 @container (max-width: 470px) { .lap b { font-size: 32px; } }
 @media (max-width: 480px) { .run { min-height: 340px; } }
 /* Activity Minutes on Fitness: a watch lying in front of a big dial */
-.wrist { container-type: inline-size; position: relative; isolation: isolate; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 26px 20px; padding: 34px 30px; overflow: hidden; color: #cfcbe2; background: radial-gradient(60% 90% at 50% 108%, rgba(233, 124, 58, .34), transparent 70%), radial-gradient(75% 110% at 50% 40%, #3f3a63, #231f3f 55%, #15132a); box-shadow: 9px 9px 18px #cbced1, -9px -9px 18px #fff; }
+.wrist { container-type: inline-size; position: relative; isolation: isolate; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 26px 20px; padding: 34px 30px; overflow: hidden; color: #c6cbd6; background: radial-gradient(70% 115% at 50% 42%, #434a57, #262b35 52%, #14171d); box-shadow: 9px 9px 18px #cbced1, -9px -9px 18px #fff; }
 .wrist h2 { position: absolute; left: 30px; top: 26px; color: #fff; }
-.orbit, .orbit::before, .orbit::after, .orbit i { position: absolute; left: 50%; top: 50%; width: 2400px; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; }
-.orbit { z-index: -2; }
-.orbit::before, .orbit::after { content: ''; background: repeating-conic-gradient(from -.13deg, #e9e2ff 0 .26deg, transparent .26deg 1.5deg); opacity: .22; mask: radial-gradient(circle, transparent 279px, #000 280px 294px, transparent 295px calc(50cqw - 13px), #000 calc(50cqw - 12px) calc(50cqw + 8px), transparent calc(50cqw + 9px)), linear-gradient(transparent calc(50% - 125px), #000 calc(50% - 70px) calc(50% + 70px), transparent calc(50% + 125px)); mask-composite: intersect; }
+.orbit, .orbit::before, .orbit::after { position: absolute; left: 50%; top: 50%; width: 2400px; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; }
+.orbit { --near: calc(var(--w) * 6.6px + 58px); z-index: -2; }
+.orbit::before, .orbit::after { content: ''; background: repeating-conic-gradient(from -.13deg, #e6ebf5 0 .26deg, transparent .26deg 1.5deg); opacity: .22; mask: radial-gradient(circle, transparent calc(var(--near) - 1px), #000 var(--near) calc(var(--near) + 14px), transparent calc(var(--near) + 15px) calc(50cqw - 13px), #000 calc(50cqw - 12px) calc(50cqw + 8px), transparent calc(50cqw + 9px)), linear-gradient(transparent calc(50% - 125px), #000 calc(50% - 70px) calc(50% + 70px), transparent calc(50% + 125px)); mask-composite: intersect; }
 .orbit::after { background: repeating-conic-gradient(from -.2deg, #ffb878 0 .4deg, transparent .4deg 7.5deg); opacity: .6; }
-.orbit i { background: conic-gradient(transparent 72%, rgba(255, 190, 130, .1) 99.6%, rgba(255, 224, 190, .22) 99.85%, transparent); animation: sweep 30s linear infinite; }
-@keyframes sweep { to { rotate: 360deg; } }
-/* The screen measures in em, so it shrinks as one on a phone */
-.watch { flex: none; position: relative; width: 33.6em; padding: 1.5em 1.7em 1.3em; font-size: min(14px, 100cqw / 34.6); border-radius: 4.2em; background: linear-gradient(125deg, rgba(255, 255, 255, .15), rgba(255, 255, 255, .03) 36%, transparent 36.4%), #050509; box-shadow: inset 0 0 1.1em rgba(190, 180, 255, .2), 0 0 0 .14em #000, 0 0 0 .3em #c9c4d6, 0 0 0 .75em #77738a, 0 0 0 .95em #3a374c, 0 2.6em 2.6em -.4em rgba(0, 0, 0, .75); }
-.watch::before, .watch::after { content: ''; position: absolute; z-index: -1; right: -1.6em; top: 4.6em; width: 1em; height: 4em; border-radius: 0 .45em .45em 0; background: repeating-linear-gradient(#4a475c 0 .13em, #c6c2d4 .13em .28em); box-shadow: inset -.2em 0 .3em rgba(0, 0, 0, .5); }
-.watch::after { top: 11.6em; right: -1.25em; width: .6em; height: 5em; background: linear-gradient(90deg, #8d899f, #4a475c); }
-.watch p { display: flex; justify-content: space-between; margin: 0 1.2em .9em; }
+/* The screen measures in em, so it shrinks as one on a phone. --w and --h grow with the days shown */
+@property --w { syntax: '<number>'; inherits: true; initial-value: 33.6; }
+@property --h { syntax: '<number>'; inherits: true; initial-value: 23.3; }
+@property --s { syntax: '<number>'; inherits: true; initial-value: 6; }
+.ready .wrist { transition: --w .7s cubic-bezier(.3, .9, .3, 1), --h .7s cubic-bezier(.3, .9, .3, 1); }
+.watch { flex: none; position: relative; width: calc(var(--w) * 1em); height: calc(var(--h) * 1em); padding: 1.5em 1.7em; font-size: min(14px, 100cqw / (var(--w) + 1)); border-radius: 4.2em; background: #000; box-shadow: 0 0 0 .14em #000, 0 0 0 .3em #c9c4d6, 0 0 0 .75em #77738a, 0 0 0 .95em #3a374c, 0 2.6em 2.6em -.4em rgba(0, 0, 0, .75); }
+/* The glass: a soft window light on top and a bright line where it bends at the edge */
+.watch::before { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: inherit; background: radial-gradient(95% 62% at 16% -14%, rgba(214, 228, 255, .24), rgba(214, 228, 255, .07) 55%, transparent 78%), radial-gradient(60% 30% at 82% 112%, rgba(214, 228, 255, .1), transparent 80%); box-shadow: inset 0 0 0 .07em rgba(255, 255, 255, .2), inset .34em .42em .55em -.3em rgba(255, 255, 255, .6), inset -.3em -.4em .7em -.3em rgba(255, 255, 255, .3), inset 0 0 1.5em rgba(170, 195, 240, .1); pointer-events: none; }
+.watch::after { content: ''; position: absolute; z-index: -1; top: 12.4em; right: -1.25em; width: .6em; height: 5em; border-radius: 0 .45em .45em 0; background: linear-gradient(90deg, #8d899f, #4a475c); box-shadow: inset -.2em 0 .3em rgba(0, 0, 0, .5); }
+/* The crown: --turn moves its ridges, the dark ends make it round */
+.crown { --turn: 0px; position: absolute; z-index: -1; right: -2em; top: 4.6em; width: 1.4em; height: 5em; padding: 0; border: 0; border-radius: .1em .55em .55em .1em; background: linear-gradient(rgba(0, 0, 0, .82), transparent 32%, rgba(255, 255, 255, .34) 46%, transparent 62%, rgba(0, 0, 0, .82)), linear-gradient(#35333f, #d2cfdc 45%, #8c899b 70%, #35333f) 0 var(--turn) / 100% 6px; box-shadow: inset -.2em 0 .25em rgba(0, 0, 0, .45), 0 .5em .8em rgba(0, 0, 0, .5); cursor: ns-resize; touch-action: none; user-select: none; transition: background-position .9s cubic-bezier(.2, .8, .2, 1), filter .3s, translate .3s; }
+.crown.held { transition: filter .3s, translate .3s; }
+.crown::after { content: ''; position: absolute; inset: -1em -1.4em -1em 0; }
+.crown:is(:hover, .held, :focus-visible) { filter: brightness(1.35) drop-shadow(0 0 .5em rgba(255, 162, 77, .7)); translate: .15em 0; outline: none; }
+.watch p { display: flex; justify-content: space-between; margin: 0 1.2em; text-shadow: 0 0 .6em rgba(255, 255, 255, .25); }
 .watch p b { color: #fff; font-weight: 600; }
-.watch p span { color: #aaa6bd; }
-.watch ul { display: flex; flex-wrap: wrap; justify-content: center; gap: .7em 0; list-style: none; }
-.watch li { width: 25%; display: grid; justify-items: center; color: #aaa6bd; }
+.watch time { color: #d5d8e0; }
+.watch ul { position: absolute; left: 50%; top: 3.9em; list-style: none; }
+.watch li { --wait: 0s; position: absolute; left: calc(var(--s) * -.5em); top: 0; width: calc(var(--s) * 1em); display: grid; justify-items: center; translate: calc(var(--x, 0) * 1em) calc(var(--y, 0) * 1em); }
+.ready .watch li { transition: translate .7s cubic-bezier(.3, .9, .3, 1), --s .7s cubic-bezier(.3, .9, .3, 1), scale .35s cubic-bezier(.3, 1.6, .5, 1), opacity .4s, filter .3s, visibility .4s; }
+.watch li.off { visibility: hidden; opacity: 0; scale: .2; }
+.ready .watch li.new { transition-delay: var(--wait), var(--wait), var(--wait), var(--wait), 0s, var(--wait); }
 .watch li > :is(i, b) { grid-area: 1 / 1; align-self: center; }
-.watch li b { font-size: 1.3em; font-weight: 600; color: #fff; }
-.watch li small { margin-top: .35em; font-size: .95em; color: #bdb9d0; }
+.watch li b { font-size: calc((.62 + .11 * var(--s)) * 1em); font-weight: 600; color: #fff; text-shadow: 0 0 .5em rgba(255, 255, 255, .3); }
+.watch li small { margin-top: .3em; font-size: calc((.62 + .055 * var(--s)) * 1em); color: #b4b9c5; white-space: nowrap; }
 .watch li[aria-current] small { color: #fff; font-weight: 600; }
-/* A round tube with a groove for every minute. --under is the hour that is already full */
-.watch i { --v: 0; --rest: #23212e; --under: var(--rest); --cast: transparent; width: 6em; height: 6em; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .55) 71%, transparent 77%, rgba(255, 255, 255, .26) 85%, transparent 92%, rgba(0, 0, 0, .5)), repeating-conic-gradient(rgba(0, 0, 0, .34) 0 1deg, transparent 1deg 6deg), conic-gradient(var(--low), var(--mid) calc(var(--v) * .55turn), var(--top) calc(var(--v) * 1turn), var(--cast) 0, transparent calc(var(--v) * 1turn + 26deg)), var(--under); -webkit-mask: radial-gradient(closest-side, transparent 70%, #000 71.5% 98.5%, transparent); mask: radial-gradient(closest-side, transparent 70%, #000 71.5% 98.5%, transparent); transition: --v 1.3s cubic-bezier(.35, .05, .25, 1) calc(.2s + var(--i) * .1s); }
-.ready .watch i { --v: var(--value); }
-.heat0 { --low: #8a2c14; --mid: #dd5a26; --top: #ff9a52; }
-.heat1 { --low: #a8691a; --mid: #eab04a; --top: #ffe3a0; }
-.heat2 { --low: #a9a3c8; --mid: #ddd8f2; --top: #fff; }
-.watch .over { --cast: rgba(0, 0, 0, .6); --under: #a93f1c; }
-.watch .over.heat2 { --under: #c98d30; }
-.watch .over.heat0 { --under: #a5a0be; }
+/* A round tube with a groove for every minute. An hour starts in --a and fades to --b, where the next hour starts: the change never shows */
+.watch i { --v: 0; position: relative; width: calc(var(--s) * 1em); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .5) 71%, transparent 77%, rgba(255, 255, 255, .24) 85%, transparent 92%, rgba(0, 0, 0, .45)), repeating-conic-gradient(rgba(0, 0, 0, .28) 0 1deg, transparent 1deg 6deg), conic-gradient(in oklab, var(--a), color-mix(in oklab, var(--a), var(--b) calc(var(--v) * 100%)) calc(var(--v) * 1turn), var(--cast, transparent) 0, transparent calc(var(--v) * 1turn + 26deg)), var(--back, #1d1f26); mask: radial-gradient(closest-side, transparent 70%, #000 71.5% 98.5%, transparent); transition: --v 1.2s cubic-bezier(.35, .05, .25, 1) calc(.2s + var(--wait)); }
+.ready .watch li:not(.off) i { --v: var(--value); }
+.heat0 { --a: #ffa24d; --b: #ff6b4a; }
+.heat1 { --last: #ffa24d; --a: #ff6b4a; --b: #f4407f; }
+.heat2 { --last: #ff6b4a; --a: #f4407f; --b: #b44ae6; }
+.heat3 { --last: #f4407f; --a: #b44ae6; --b: #7d5cff; }
+.heat4 { --last: #b44ae6; --a: #7d5cff; --b: #7d5cff; }
+:is(.heat1, .heat2, .heat3, .heat4) i { --cast: rgba(0, 0, 0, .55); --back: conic-gradient(in oklab, var(--last), var(--a)); }
+/* The day under the cursor comes forward, and a light runs around it once */
+.watch ul:has(li:hover) li:not(:hover, .off) { opacity: .4; }
+.watch li:hover { z-index: 1; scale: 1.16; filter: brightness(1.12) drop-shadow(0 0 .7em color-mix(in srgb, var(--b), transparent 35%)); }
+.watch li:hover small { color: #fff; }
+.watch i::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(transparent 72%, rgba(255, 255, 255, .85) 99%, transparent); opacity: 0; }
+.watch li:hover i::after { animation: comet .95s ease-out; }
+@keyframes comet { from { opacity: 1; } 70% { opacity: .9; } to { opacity: 0; rotate: 360deg; } }
 /* The numbers roll into place like the counter of a stopwatch */
-.tally { flex: 1; min-width: 130px; text-align: center; }
+/* No pointer events: its column reaches over the crown */
+.tally { flex: 1; min-width: 130px; text-align: center; pointer-events: none; }
 .tally b { font-weight: 600; color: #fff; }
+.tally [hidden] { display: none; }
 .digits { display: flex; justify-content: center; gap: 5px; margin: 10px 0 12px; font-size: 38px; font-weight: 600; line-height: 58px; color: #fff; perspective: 400px; }
-.digits span { width: 42px; height: 58px; overflow: hidden; border-radius: 10px; background: linear-gradient(#0d0b1c, #37325a 48%, #2b2749 52%, #0d0b1c); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16), 0 8px 14px -4px rgba(0, 0, 0, .6); }
+.digits span { width: 42px; height: 58px; overflow: hidden; border-radius: 10px; background: linear-gradient(#0c0e12, #353b47 48%, #282d37 52%, #0c0e12); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16), 0 8px 14px -4px rgba(0, 0, 0, .6); }
 .digits i { display: block; width: 42px; word-spacing: 42px; font-style: normal; transition: translate 1.7s cubic-bezier(.2, .8, .2, 1) calc(var(--i) * .16s); }
 .ready .digits i { translate: 0 calc(var(--d) * -58px); }
+.wound .digits i { transition: translate .5s cubic-bezier(.2, .8, .2, 1); }
 .digits:has(:nth-child(4)) { zoom: .82; }
+.digits:has(:nth-child(5)) { zoom: .66; }
 .digits.when span { width: auto; padding: 0 12px; font-size: 27px; rotate: x -95deg; transition: rotate .9s cubic-bezier(.3, 1.5, .5, 1) .9s; }
 .digits.when span + span { color: #ffb878; transition-delay: 1.1s; }
 .ready .digits.when span { rotate: x 0deg; }
@@ -995,5 +1017,5 @@ dialog :is(input, select):focus, .fields :is(input, select):focus, .stepper inpu
 }
 @media (prefers-reduced-motion: reduce) {
     *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
-    :is(.night, .garden, .valley, .arena, .alps, .lap, .dial, .steps, .orbit) *, :is(.night, .garden) ::after, .dawn i::before { animation: none !important; }
+    :is(.night, .garden, .valley, .arena, .alps, .lap, .dial, .steps) *, :is(.night, .garden) ::after, .dawn i::before { animation: none !important; }
 }

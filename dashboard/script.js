@@ -457,6 +457,8 @@ function show(page) {
         next.open = part.open;
         part.replaceWith(next);
     }
+    wind();
+    tell();
     // My Habits: ticking an earlier day does not move its card away. It gets its new place on the next visit
     const rank = (card) => order.indexOf(card.id) + 1 || order.length + 1;
     [...document.querySelectorAll('.manage')].sort((a, b) => rank(a) - rank(b)).forEach((card) => card.parentElement.append(card));
@@ -479,6 +481,124 @@ function show(page) {
     if (wheel !== null) turn(wheel);
     if (focused.id) document.getElementById(focused.id)?.focus({ preventScroll: true });
 }
+
+// The watch on Fitness: its crown shows 7 to 30 days
+let shown = Number(sessionStorage.getItem('shown')) || 7;
+let ridges = 0;
+function wind(to = shown) {
+    const watch = document.querySelector('.watch');
+    if (!watch) return;
+    const box = watch.parentElement;
+    if (to !== shown) box.classList.add('wound');
+    shown = Math.min(30, Math.max(7, to));
+    sessionStorage.setItem('shown', shown);
+    // Sizes in em. On a phone there is no room to the side, so the watch gets taller instead
+    const more = (shown - 7) / 23;
+    const small = box.clientWidth < 560;
+    const wide = 33.6 + more * (small ? -7.6 : 7);
+    const tall = 23.3 + more * (small ? 19.4 : 0);
+    const [width, height] = [wide - 3.4, tall - 5.2];
+    const size = (columns) => Math.min(6.1, width / columns * .86, height / Math.ceil(shown / columns) / 1.5);
+    const columns = [3, 4, 5, 6, 7, 8, 9, 10].reduce((best, count) => size(count) > size(best) ? count : best);
+    const pitch = height / Math.ceil(shown / columns);
+    box.style.setProperty('--w', wide);
+    box.style.setProperty('--h', tall);
+    const list = [...watch.querySelectorAll('li')];
+    const first = list.length - shown;
+    list.forEach((day, i) => {
+        const place = Math.max(0, i - first);
+        const row = Math.floor(place / columns);
+        const inRow = Math.min(columns, shown - row * columns);
+        const fresh = i >= first && day.classList.contains('off');
+        day.style.setProperty('--x', (place % columns - (inRow - 1) / 2) * width / columns);
+        day.style.setProperty('--y', row * pitch + (pitch - size(columns) * 1.32) / 2);
+        day.style.setProperty('--s', size(columns));
+        // The newest of the added days comes first
+        day.style.setProperty('--wait', `${fresh ? (list.length - 8 - i) * .02 : body.classList.contains('ready') ? 0 : place * .1}s`);
+        day.classList.toggle('new', fresh);
+        day.classList.toggle('off', i < first);
+    });
+    const days = list.slice(first).map((day) => [Number(day.querySelector('b').textContent), day.querySelector('small').textContent]);
+    const total = String(days.reduce((sum, [minutes]) => sum + minutes, 0));
+    const [most, name] = days.reduce((best, day) => day[0] > best[0] ? day : best);
+    watch.querySelector('p b').textContent = `Last ${shown} days`;
+    watch.querySelector('.crown').setAttribute('aria-label', shown < 30 ? 'Show 30 days' : 'Show 7 days');
+    const [left, right] = box.querySelectorAll('.tally');
+    left.querySelector('p').textContent = shown === 7 ? 'This week' : `Last ${shown} days`;
+    const digits = left.querySelector('.digits');
+    digits.setAttribute('aria-label', total);
+    while (digits.children.length > total.length) digits.lastChild.remove();
+    while (digits.children.length < total.length) digits.append(digits.lastChild.cloneNode(true));
+    [...total].forEach((digit, i) => { digits.children[i].firstChild.style.cssText = `--d:${digit};--i:${i}`; });
+    right.children[0].hidden = !most;
+    right.children[1].hidden = Boolean(most);
+    if (!most) return;
+    right.querySelector('b').textContent = `${most} min`;
+    right.querySelectorAll('span').forEach((tile, i) => {
+        const text = name.split(' ')[i];
+        if (tile.textContent === text) return;
+        tile.textContent = text;
+        if (!calm) tile.animate([{ rotate: 'x -95deg' }, { rotate: 'x 0deg' }], { duration: 500, delay: i * 90, fill: 'backwards', easing: 'cubic-bezier(.3, 1.5, .5, 1)' });
+    });
+}
+// Its ridges move along: distance is in pixels
+function twist(crown, distance) {
+    ridges += distance;
+    crown.style.setProperty('--turn', `${ridges}px`);
+}
+let grip = null;
+addEventListener('pointerdown', (event) => {
+    if (!event.target.matches('.crown') || event.button) return;
+    grip = { y: event.clientY, from: shown, moved: false };
+    event.target.setPointerCapture(event.pointerId);
+});
+addEventListener('pointermove', (event) => {
+    if (!grip || !event.target.matches('.crown')) return;
+    const distance = event.clientY - grip.y;
+    if (!grip.moved && Math.abs(distance) < 5) return;
+    grip.moved = true;
+    event.target.classList.add('held');
+    twist(event.target, event.movementY);
+    wind(grip.from + Math.round(distance / 7));
+});
+for (const end of ['pointerup', 'pointercancel']) addEventListener(end, () => {
+    document.querySelector('.crown.held')?.classList.remove('held');
+    // The click comes right after, and still has to know that this was a drag
+    setTimeout(() => { grip = null; });
+});
+addEventListener('click', (event) => {
+    if (!event.target.matches('.crown') || grip?.moved) return;
+    const more = shown < 30;
+    twist(event.target, more ? 180 : -180);
+    wind(more ? 30 : 7);
+});
+let notches = 0;
+addEventListener('wheel', (event) => {
+    if (!event.target.matches?.('.crown')) return;
+    event.preventDefault();
+    const pixels = event.deltaY * (event.deltaMode ? 33 : 1);
+    twist(event.target, pixels / 4);
+    if (Math.sign(pixels) !== Math.sign(notches)) notches = 0;
+    notches += pixels;
+    const steps = Math.trunc(notches / 33);
+    notches -= steps * 33;
+    if (steps) wind(shown + steps);
+}, { passive: false });
+addEventListener('keydown', (event) => {
+    const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+    if (!step || !event.target.matches('.crown')) return;
+    event.preventDefault();
+    twist(event.target, step * 8);
+    wind(shown + step);
+});
+addEventListener('resize', () => wind());
+function tell() {
+    const time = document.querySelector('.watch time');
+    if (time) time.textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+}
+wind();
+tell();
+setInterval(tell, 5000);
 
 // Profile pictures: an endless wheel that shows three people
 let wheel = null;

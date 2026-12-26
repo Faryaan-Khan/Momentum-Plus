@@ -51,9 +51,9 @@ foreach ($stats as [$label, $value, $color, $picture, $frame]): ?>
             <p>Log your steps on the <a href="./#Steps">dashboard</a>.</p>
         </section>
 
-        <?php // Every day is a small clock: a full circle is 60 minutes, and the next hour goes around again in the next colour ?>
+        <?php // Every day is a small clock: a full circle is 60 minutes, and the next hour goes around again. wind() in script.js places them ?>
         <section class="card wide wrist">
-            <div class="orbit" aria-hidden="true"><i></i></div>
+            <div class="orbit" aria-hidden="true"></div>
             <h2>Activity Minutes</h2>
             <div class="tally">
                 <p>This week</p>
@@ -61,21 +61,21 @@ foreach ($stats as [$label, $value, $color, $picture, $frame]): ?>
                 <p><b>minutes</b></p>
             </div>
             <div class="watch">
-                <p><b>Last 7 days</b><span>1 circle = 60 min</span></p>
+                <button type="button" class="crown" aria-label="Show 30 days"></button>
+                <p><b>Last 7 days</b><time></time></p>
                 <ul>
-                    <?php foreach ($week as $i => $day): $value = $minutes[$day] ?? 0; $lap = max(1, (int) ceil($value / 60)) ?>
-                    <li <?= $day === $today ? 'aria-current="date"' : '' ?>><i class="heat<?= ($lap - 1) % 3 . ($lap > 1 ? ' over' : '') ?>" style="--value:<?= round($value / 60 - $lap + 1, 3) ?>;--i:<?= $i ?>"></i><b><?= $value ?></b><small><?= date('D j', strtotime($day)) ?></small></li>
+                    <?php foreach (last_days($today, 30) as $day): $value = $minutes[$day] ?? 0; $lap = max(1, (int) ceil($value / 60)) ?>
+                    <li class="heat<?= min($lap - 1, 4) ?>" <?= $day === $today ? 'aria-current="date"' : '' ?>><i style="--value:<?= round($value / 60 - $lap + 1, 3) ?>"></i><b><?= $value ?></b><small><?= date('D j', strtotime($day)) ?></small></li>
                     <?php endforeach ?>
                 </ul>
             </div>
             <div class="tally">
-                <?php if ($most): ?>
-                <p>Most active</p>
-                <div class="digits when"><span><?= date('D', strtotime($most)) ?></span><span><?= date('j', strtotime($most)) ?></span></div>
-                <p><b><?= $minutes[$most] ?> min</b></p>
-                <?php else: ?>
-                <p>Log an activity to start your first circle.</p>
-                <?php endif ?>
+                <div <?= $most ? '' : 'hidden' ?>>
+                    <p>Most active</p>
+                    <div class="digits when"><span><?= $most ? date('D', strtotime($most)) : '' ?></span><span><?= $most ? date('j', strtotime($most)) : '' ?></span></div>
+                    <p><b><?= $minutes[$most] ?? 0 ?> min</b></p>
+                </div>
+                <p <?= $most ? 'hidden' : '' ?>>Log an activity to start your first circle.</p>
             </div>
         </section>
 
