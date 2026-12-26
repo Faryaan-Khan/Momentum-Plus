@@ -132,10 +132,12 @@ include 'top.php';
             <div class="graph <?= $range > 7 ? 'long' : '' ?>">
                 <?php foreach ([4, 3, 2, 1, 0] as $line): ?><span class="level" style="--y:<?= $line / 4 ?>"><?= $top * $line / 4 ?></span><?php endforeach ?>
                 <div class="plot">
+                    <i class="night" style="clip-path: url(#slept)"></i>
                     <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-                        <linearGradient id="under" x2="0" y2="1"><stop stop-color="#bc00ff" stop-opacity=".28"/><stop offset="1" stop-color="#bc00ff" stop-opacity="0"/></linearGradient>
                         <?php $path = curve($sleep) ?>
-                        <path fill="url(#under)" d="<?= $path . 'V100H' . $sleep[0][0] ?>z"/><path class="trace" d="<?= $path ?>"/>
+                        <clipPath id="slept" clipPathUnits="objectBoundingBox" transform="scale(.01)"><path d="<?= $path . 'V100H' . $sleep[0][0] ?>z"/></clipPath>
+                        <linearGradient id="dusk" gradientUnits="userSpaceOnUse" x2="100"><stop stop-color="#3f5fd8"/><stop offset="1" stop-color="#7a5fe0"/></linearGradient>
+                        <path class="trace" style="stroke: url(#dusk)" d="<?= $path ?>"/>
                     </svg>
                     <?php foreach ($nights as $date): $hours = $slept[$date] ?? null; $text = $hours === null ? 'Not logged' : "$hours h" ?>
                     <a href="?day=<?= $date ?>&amp;sleep=<?= $range ?>" id="night<?= $date ?>" data-swap <?= $hours === null ? '' : 'class="point" style="--y:' . $hours / $top . '"' ?> aria-label="<?= day_name($date, $today) . ": $text" ?>" <?= $date === $day ? 'aria-current="date"' : '' ?>><span><b><?= $text ?></b><?= date('D j M', strtotime($date)) ?></span><small><?= date($range > 7 ? 'j' : 'D', strtotime($date)) ?></small></a>

@@ -140,7 +140,11 @@ main > .card { height: 100%; }
 .column.fill { gap: 0; }
 .fill .bars { flex: none; margin-top: auto; }
 .fill .bars span { height: 206px; }
-/* Hours slept: --y is how high a night or a line stands, from 0 to 1 */
+/* Hours slept: --y is how high a night or a line stands, from 0 to 1.
+   Under the line lies the night sky of the sleep box: the longer the sleep, the deeper the night. The stars stand still,
+   and each has its own distance to the next one, so they never form a pattern */
+.night { position: absolute; inset: 0; background: radial-gradient(circle at 24px 84px, rgba(255, 255, 255, 1) 1.2px, transparent 1.8px), radial-gradient(circle at 131px 102px, rgba(255, 255, 255, 0.85) 0.9px, transparent 1.5px), radial-gradient(circle at 70px 74px, rgba(255, 255, 255, 0.9) 1px, transparent 1.6px), radial-gradient(circle at 160px 92px, rgba(255, 255, 255, 1) 1.3px, transparent 1.9px), radial-gradient(circle at 98px 120px, rgba(255, 255, 255, 0.7) 0.9px, transparent 1.5px), radial-gradient(circle at 40px 50px, rgba(255, 255, 255, 1) 1.2px, transparent 1.8px), radial-gradient(circle at 88px 24px, rgba(255, 255, 255, 0.9) 1.1px, transparent 1.7px), radial-gradient(circle at 120px 134px, rgba(255, 255, 255, 0.6) 0.8px, transparent 1.4px), linear-gradient(rgba(27, 27, 88, .95), rgba(58, 55, 150, .82) 38%, rgba(104, 92, 206, .45) 74%, rgba(122, 95, 224, .1)); background-size: 229px 206px, 173px 206px, 311px 206px, 263px 206px, 197px 206px, 181px 206px, 149px 206px, 241px 206px, auto; opacity: 0; transition: opacity 1s .5s ease; }
+.ready .night { opacity: 1; }
 .graph { position: relative; height: 252px; padding: 16px 0 30px 34px; }
 .level { position: absolute; right: 0; bottom: calc(30px + var(--y) * 206px); height: 0; border-top: 1px dashed #cfd4dc; font-size: 14px; line-height: 0; color: var(--muted); }
 .level { left: 34px; text-indent: -34px; }
@@ -149,26 +153,28 @@ main > .card { height: 100%; }
 .plot svg, .spark { clip-path: inset(-10px 100% -10px -10px); transition: clip-path 1.4s ease; }
 .ready :is(.plot svg, .spark) { clip-path: inset(-10px); }
 .trace { fill: none; stroke: var(--purple); stroke-width: 4; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.plot .trace { stroke-width: 2.5; }
 .plot a { position: relative; flex: 1; min-width: 0; color: var(--muted); }
 .plot small { position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); font-size: 14px; line-height: 1; }
 /* Every fifth day has a number, counted back from today */
 .long a:not(:nth-last-child(5n + 1)) small { visibility: hidden; }
-.plot [aria-current] small { color: var(--deep); font-weight: 700; }
-.plot a::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 2px solid var(--violet); opacity: 0; transition: opacity .2s; }
-.point::after { content: ''; position: absolute; left: 50%; bottom: calc(var(--y) * 100%); width: 14px; height: 14px; border: 3px solid var(--purple); border-radius: 50%; background: #fff; transform: translate(-50%, 50%); transition: transform .2s, box-shadow .2s; }
-.long .point::after { width: 9px; height: 9px; border-width: 2px; }
-.plot span { position: absolute; left: 50%; bottom: calc(var(--y, 0) * 100% + 16px); z-index: 2; padding: 7px 14px; border-radius: 12px; background: var(--bg); box-shadow: 0 0 0 2px var(--violet), 0 8px 18px rgba(40, 45, 80, .28); font-size: 12px; line-height: 1.4; text-align: center; white-space: nowrap; opacity: 0; transform: translate(-50%, 6px); transition: opacity .2s, transform .2s; pointer-events: none; }
-.plot span b { display: block; font-size: 16px; color: #111; }
+.plot [aria-current] small { color: #3b36a0; font-weight: 700; }
+.point[aria-current]::after { box-shadow: 0 0 0 4px rgba(90, 79, 184, .22); }
+.plot a::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 1.5px solid #5a4fb8; opacity: 0; transition: opacity .2s; }
+.point::after { content: ''; position: absolute; left: 50%; bottom: calc(var(--y) * 100%); width: 9px; height: 9px; border: 2px solid #4a45ac; border-radius: 50%; background: #fff; transform: translate(-50%, 50%); transition: transform .2s, box-shadow .2s; }
+.long .point::after { width: 6px; height: 6px; border-width: 1.5px; }
+.plot span { position: absolute; left: 50%; bottom: calc(var(--y, 0) * 100% + 16px); z-index: 2; padding: 7px 14px; border-radius: 12px; background: linear-gradient(160deg, #1b1b58, #4a45ac); color: #d9dcff; box-shadow: 0 8px 18px rgba(40, 45, 100, .35); font-size: 12px; line-height: 1.4; text-align: center; white-space: nowrap; opacity: 0; transform: translate(-50%, 6px); transition: opacity .2s, transform .2s; pointer-events: none; }
+.plot span b { display: block; font-size: 16px; color: #fff; }
 .plot svg + a span { left: 0; transform: translate(0, 6px); }
 .plot a:last-child span { left: auto; right: 0; transform: translate(0, 6px); }
 .plot a:is(:hover, :focus-visible) span { opacity: 1; transform: translate(-50%, 0); }
 .plot a:is(:last-child, svg + a):is(:hover, :focus-visible) span { transform: none; }
 .plot a:is(:hover, :focus-visible)::before { opacity: .35; }
-.point:is(:hover, :focus-visible)::after { transform: translate(-50%, 50%) scale(1.35); box-shadow: 0 0 0 6px rgba(188, 0, 255, .18); }
+.point:is(:hover, :focus-visible)::after { transform: translate(-50%, 50%) scale(1.35); box-shadow: 0 0 0 5px rgba(90, 79, 184, .25); }
 .ranges { display: flex; gap: 4px; padding: 5px; border-radius: 14px; box-shadow: var(--pressed); }
 .ranges a { padding: 6px 14px; border-radius: 10px; font-size: 14px; color: var(--muted); transition: all .3s ease; }
-.ranges a:hover { color: var(--violet); }
-.ranges [aria-current] { background: var(--surface); box-shadow: 3px 3px 8px var(--dark), -3px -3px 8px #fff; color: var(--deep); font-weight: 600; }
+.ranges a:hover { color: #5a4fb8; }
+.ranges [aria-current] { background: var(--surface); box-shadow: 3px 3px 8px var(--dark), -3px -3px 8px #fff; color: #3b36a0; font-weight: 600; }
 .spark { width: 100%; height: 0; min-height: 90px; overflow: visible; }
 .ring { position: relative; width: 176px; margin: 20px auto; display: grid; place-items: center; }
 .ring svg { width: 100%; transform: rotate(-90deg); fill: none; stroke: #f6f8f9; stroke-width: 12; }
