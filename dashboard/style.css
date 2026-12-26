@@ -380,7 +380,8 @@ a.award .bar::after { height: 2px; }
 @property --at { syntax: '<number>'; inherits: true; initial-value: 0; }
 .road [style*='--i'] { --y: calc(var(--height) - 130px - var(--i) * 84px); --x: calc(sin(var(--i) * .9rad) * 95px); }
 .card.road { grid-column: 1 / -1; padding: 0; overflow: clip; }
-main > .road { height: auto; }
+/* Never wider than its picture: 1000px at the zoom of .map */
+main > .road { height: auto; width: 100%; max-width: 1350px; justify-self: center; }
 .map { zoom: 1.35; position: relative; height: var(--height); overflow: hidden; background: center / auto 100% no-repeat; --at: var(--to); animation: walk 2.2s .7s cubic-bezier(.45, 0, .3, 1) backwards; }
 .fires .map { background-color: #2a1a4e; background-image: url(road-fires.svg); }
 .medals .map { background-color: #35466a; background-image: url(road-medals.svg); }

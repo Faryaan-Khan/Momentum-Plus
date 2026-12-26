@@ -25,6 +25,9 @@ $pages = ['./' => ['grid', 'Dashboard'], 'habits.php' => ['list', 'My Habits'], 
     <noscript><style>#preloader { display: none !important; }</style></noscript>
 </head>
 <body>
+<?php if (isset($road)): // The journeys start with the side menu closed. On phones it always does ?>
+<script>if (matchMedia('(min-width: 901px)').matches) document.body.classList.add('toggled');</script>
+<?php endif ?>
 <svg hidden>
     <symbol id="icon-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/></symbol>
     <symbol id="icon-list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 6l1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"/></symbol>
