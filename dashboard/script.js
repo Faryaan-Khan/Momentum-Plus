@@ -295,6 +295,7 @@ function sky() {
     document.querySelectorAll('.night, .garden, .alps').forEach((scene) => scene.getAnimations({ subtree: true }).forEach((move) => { if (move.animationName) move.startTime = 0; }));
     place();
     trees();
+    document.querySelectorAll('.garden, .alps').forEach((panel) => { panel.onwheel = wheeling; });
     // The trees grow once the garden is open and you see them
     const plot = document.querySelector('.garden .reel');
     if (plot && !moving && !body.classList.contains('grown')) new IntersectionObserver(([seen], eye) => {
@@ -352,9 +353,91 @@ async function toggleGraph(box) {
     sky();
     if (open) document.getElementById(name).scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
 }
+// The garden and the mountains change places: one leaves to the side while the other comes in from the other side
+async function swapGraph(panel) {
+    if (moving) return;
+    const name = panel.id === 'blooms' ? 'trail' : 'blooms';
+    const next = document.getElementById(name);
+    const way = name === 'trail' ? 1 : -1;
+    const inside = panel.contains(document.activeElement);
+    sessionStorage.setItem(panel.id, '');
+    sessionStorage.setItem(name, 'open');
+    const others = [];
+    for (let part = next; !part.matches('main'); part = part.parentElement) others.push(...[...part.parentElement.children].filter((other) => other !== part && other !== panel));
+    const tops = others.map((part) => part.getBoundingClientRect().top);
+    const from = panel.getBoundingClientRect();
+    // Out of the way, but still where it was on the screen
+    if (!calm) panel.style.cssText = `display: block; position: absolute; left: 0; top: 0; margin: 0; width: ${from.width}px; height: ${from.height}px`;
+    body.classList.remove(panel.id, ...(name === 'blooms' ? ['grown', 'growing'] : []));
+    body.classList.add(name);
+    // On a phone the boxes are below each other. The new graph still comes in where the old one was
+    scrollBy({ top: next.getBoundingClientRect().top - from.top, behavior: 'instant' });
+    arrows();
+    if (inside) next.querySelector('.sideways').focus({ preventScroll: true });
+    moving = !calm;
+    sky();
+    if (!calm) {
+        body.classList.add('leaving', 'swapping');
+        const off = panel.getBoundingClientRect();
+        panel.style.left = `${from.left - off.left}px`;
+        panel.style.top = `${from.top - off.top}px`;
+        const far = way * (from.width + 40);
+        const play = (part, frames) => part.animate(frames, { duration: 600, easing: 'cubic-bezier(.35, .05, .2, 1)', fill: 'both' });
+        const moves = others.flatMap((part, i) => {
+            const gone = tops[i] - part.getBoundingClientRect().top;
+            return Math.abs(gone) < 1 ? [] : play(part, { transform: [`translateY(${gone}px)`, 'translateY(0)'] });
+        });
+        moves.push(play(panel, { transform: ['none', `translateX(${-far}px)`], opacity: [1, 0] }), play(next, { transform: [`translateX(${far}px)`, 'none'], opacity: [0, 1] }));
+        await Promise.allSettled(moves.map((move) => move.finished));
+        panel.style.cssText = '';
+        moves.forEach((move) => move.cancel());
+        body.classList.remove('leaving', 'swapping');
+        moving = false;
+    }
+    if (name === 'trail') body.classList.remove('grown', 'growing');
+    sky();
+    document.getElementById(name).scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+}
+// Swiping forward goes from the garden to the mountains, and back again. Over the days it scrolls them first: only a swipe that starts at the last one goes on
+function swipe(target, forward) {
+    const panel = target.closest?.('.garden, .alps');
+    if (!panel || panel.matches('.garden') !== forward || body.matches('.blooms.trail')) return null;
+    const reel = target.closest('.reel');
+    if (reel && (forward ? reel.scrollLeft < end(reel) - 2 : reel.scrollLeft > 2)) return null;
+    return panel;
+}
+let touch = null;
+addEventListener('touchstart', ({ touches, target, timeStamp }) => {
+    touch = touches.length > 1 ? null : { time: timeStamp, x: touches[0].clientX, y: touches[0].clientY, on: swipe(target, true), back: swipe(target, false) };
+}, { passive: true });
+addEventListener('touchmove', ({ touches, timeStamp }) => {
+    // Chrome sometimes sends the end of the swipe before this one late
+    if (!touch || timeStamp < touch.time) return;
+    const x = touches[0].clientX - touch.x;
+    if (Math.abs(touches[0].clientY - touch.y) > Math.max(Math.abs(x), 12)) touch = null;
+    else if (Math.abs(x) > 50) {
+        const panel = x < 0 ? touch.on : touch.back;
+        touch = null;
+        if (panel) swapGraph(panel);
+    }
+}, { passive: true });
+// Two fingers on a trackpad. One swipe is many small steps, and it keeps rolling for a while
+let roll = { time: 0 };
+function wheeling(event) {
+    if (Math.abs(event.deltaX) <= Math.abs(event.deltaY) || event.shiftKey) return;
+    if (event.timeStamp - roll.time > 180) roll = { far: 0, panel: swipe(event.target, event.deltaX > 0) };
+    roll.time = event.timeStamp;
+    // Over the days they scroll by themselves. Elsewhere the browser would go back a page
+    if (roll.panel || !event.target.closest('.reel')) event.preventDefault();
+    roll.far += Math.abs(event.deltaX);
+    if (!roll.panel || roll.far < 60) return;
+    swapGraph(roll.panel);
+    roll.panel = null;
+}
 // A click that only leaves a number box does not open it
 addEventListener('pointerdown', () => { typing = Boolean(document.activeElement.dataset.max); });
 addEventListener('click', (event) => {
+    if (event.target.matches('.sideways')) return swapGraph(event.target.parentElement);
     const box = event.target.closest('.sleep-glass, .target, .run');
     if (box && !event.target.closest('.stepper :is(button, input), .run a') && !typing) toggleGraph(box);
 });

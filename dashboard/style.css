@@ -139,6 +139,17 @@ main > .card { height: 100%; }
 /* It opens from the sleep box, the garden from Today's Target and the mountains from Activity Minutes */
 .night, .garden, .alps { display: none; z-index: 1; transform-origin: 0 0; }
 .nights .night, .blooms .garden, .trail .alps { display: block; }
+/* With one of the garden and the mountains open, a swipe or this faint arrow at the edge changes to the other */
+.sideways { position: absolute; top: 50%; right: 0; z-index: 3; width: 30px; height: 84px; margin-top: -42px; border: 0; background: none; opacity: .5; transition: opacity .3s ease; }
+.sideways::before { content: ''; position: absolute; left: 7px; top: 36px; width: 11px; height: 11px; border: solid #fff; border-width: 2px 2px 0 0; border-radius: 2px; transform: rotate(45deg); transition: translate .3s ease; }
+.sideways:is(:hover, :focus-visible) { opacity: 1; }
+.sideways:hover::before { translate: 3px; }
+.sideways.back { right: auto; left: 0; }
+.sideways.back::before { left: 12px; transform: rotate(-135deg); }
+.sideways.back:hover::before { translate: -3px; }
+.blooms.trail .sideways { display: none; }
+.swapping main { overflow-x: clip; }
+@media (max-width: 480px) { .sideways::before { left: 13px; width: 9px; height: 9px; } .sideways.back::before { left: 6px; } }
 /* The average, then the chosen day. Also in the garden. The line at the start of a row is cut off, so it only shows between them */
 .sums { display: flex; flex-wrap: wrap; gap: 0 28px; margin: 8px 0 20px -29px; clip-path: inset(0 0 0 29px); }
 .sums .headline { margin: 0; padding-left: 28px; border-left: 1px solid rgba(255, 255, 255, .28); }

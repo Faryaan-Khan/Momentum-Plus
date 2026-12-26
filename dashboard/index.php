@@ -187,6 +187,7 @@ include 'top.php';
                 <?php opened('blooms') ?>
                 <?php // Every day is a tree: --value is the part of that day's habits that is done. blossom.js draws it ?>
                 <section class="card full garden" id="blooms">
+                    <button type="button" class="sideways" aria-label="Show active minutes instead"></button>
                     <div class="glade" aria-hidden="true"><b></b><?= str_repeat('<i></i>', 14) ?></div>
                     <h2>Habits Completed</h2>
                     <div class="sums">
@@ -215,6 +216,7 @@ include 'top.php';
                 <?php opened('trail') ?>
                 <?php // Every day is a mountain: --y is how high it is, from 0 to 1 ?>
                 <section class="card full alps" id="trail">
+                    <button type="button" class="sideways back" aria-label="Show habits completed instead"></button>
                     <div class="dawn" aria-hidden="true"><b></b><i></i><i></i><i></i></div>
                     <div class="row"><h2>Active Minutes</h2>
                         <nav class="ranges" aria-label="Days to show">
