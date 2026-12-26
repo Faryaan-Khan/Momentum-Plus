@@ -41,15 +41,36 @@ addEventListener('click', (event) => {
 });
 addEventListener('keydown', (event) => { if (event.key === 'Escape') { closeDropdowns(); closePopups(); document.activeElement.closest('.achievement button')?.blur(); } });
 
-// The fire and medal boxes play their animation first, then open their road
+// The four boxes play their animation first, then open their page
 addEventListener('click', (event) => {
     const box = event.target.closest('a.award');
     if (!box || calm || event.ctrlKey || event.metaKey || event.shiftKey) return;
     event.preventDefault();
+    if (box.classList.contains('go')) return;
+    const wait = Number(box.dataset.wait ?? 750);
     box.classList.add('go');
-    setTimeout(() => { location.href = box.href; }, 750);
+    if (box.dataset.wait) setTimeout(() => leave(box.querySelector('.sheet')), wait - 800);
+    setTimeout(() => { location.href = box.href; }, wait);
 });
-addEventListener('pageshow', () => document.querySelector('.go')?.classList.remove('go'));
+// Also when the browser's back button brings the page back as it was
+addEventListener('pageshow', () => {
+    document.querySelector('.go')?.classList.remove('go');
+    document.querySelector('.veil')?.remove();
+});
+
+// The dashboard fades away. With a book page, the camera flies into that page
+function leave(page) {
+    const veil = document.body.appendChild(Object.assign(document.createElement('div'), { className: 'veil' }));
+    veil.animate({ backgroundColor: ['transparent', getComputedStyle(body).getPropertyValue('--bg')] }, { duration: 400, delay: page ? 300 : 350, fill: 'forwards' });
+    if (!page) return;
+    const { left, top, width, height } = page.getBoundingClientRect();
+    const zoom = 1.2 * Math.max(innerWidth / width, innerHeight / height);
+    const sheet = veil.appendChild(page.cloneNode());
+    // Drawn at its final size and shrunk onto the book, so it stays sharp
+    Object.assign(sheet.style, { width: `${width * zoom}px`, height: `${height * zoom}px` });
+    sheet.animate({ transform: [`translate(${left}px, ${top}px) scale(${1 / zoom})`, `translate(${(innerWidth - width * zoom) / 2}px, ${(innerHeight - height * zoom) / 2}px)`] }, { duration: 800, easing: 'cubic-bezier(.6, 0, .7, .5)', fill: 'forwards' });
+    sheet.animate({ opacity: [1, 0] }, { duration: 300, delay: 480, fill: 'forwards' });
+}
 
 // A road opens where the user is now, also after a reload
 const here = document.getElementById('here');

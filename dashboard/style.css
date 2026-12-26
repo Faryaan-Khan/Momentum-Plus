@@ -237,7 +237,7 @@ main > .card { height: 100%; }
 .award .bar { width: 100%; margin-top: 16px; }
 .award small { display: block; }
 .card.award { display: grid; grid-template-columns: 100%; align-content: center; justify-items: center; padding: 24px 20px; text-align: center; }
-/* The fire and medal boxes open their road */
+/* All four boxes open a page */
 /* The book glows in the brown of its leather, so it is not mistaken for the first fire */
 .card.award.amber { --mid: #934d1a; }
 a.award { color: inherit; }
@@ -251,20 +251,59 @@ a.award:active { transform: scale(.98); }
 a.award > .fire { height: 108px; margin: 0; object-fit: contain; }
 a.award > .coin { zoom: 1.35; }
 a.award::after { top: 40px !important; }
-a.award p { font-size: 16px; white-space: nowrap; }
-a.award strong { font-size: 42px; line-height: 1.15; }
+.card.achievement p { font-size: 16px; white-space: nowrap; }
+.card.achievement strong { font-size: 42px; line-height: 1.15; }
 a.award .bar { width: calc(100% - 36px); height: 11px; margin: 8px 0 14px; padding: 2px; background-color: var(--bg); }
 a.award .bar::before { height: 7px; }
 a.award .bar::after { height: 2px; }
-.award > .emblem { height: 90px; margin: 14px 0 4px; transition: transform .3s ease; }
+.award > .emblem { position: relative; width: 90px; height: 90px; margin: 14px 0 4px; transition: transform .3s ease; }
 .award:hover > .emblem { transform: scale(1.06); }
+
+/* Clicked: the arrow turns like something loading, the habit spins like the medal and the vines grow in all four corners */
+.emblem img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sprout { perspective: 400px; }
+.sprout > span { position: absolute; inset: 0; transform-style: preserve-3d; }
+.sprout span img { backface-visibility: hidden; transform: translateZ(2.5px); }
+.sprout span img:last-child { transform: rotateY(180deg) translateZ(2.5px); }
+/* The edge of the coin: a few discs between its two sides. They are hidden until it spins */
+.sprout i { position: absolute; inset: 20.5%; border-radius: 50%; background: linear-gradient(100deg, #14207f, #b9ceff 30%, #1f35ad 55%, #8ea6e6 80%, #14207f); visibility: hidden; }
+.sprout i:nth-of-type(1) { transform: translateZ(-2px); }
+.sprout i:nth-of-type(2) { transform: translateZ(-1px); }
+.sprout i:nth-of-type(4) { transform: translateZ(1px); }
+.sprout i:nth-of-type(5) { transform: translateZ(2px); }
+.go .sprout i { visibility: visible; }
+.go .sprout > img { animation: load 1.3s cubic-bezier(.45, .05, .35, 1) both; }
+.go .sprout > span { animation: spin 1.3s cubic-bezier(.3, .3, .2, 1) both; }
+.go .vine > svg > g { animation: grow 1.2s ease-out both; }
+@keyframes load { to { transform: rotate(720deg); } }
+@keyframes grow { to { scale: calc(var(--size, 1) * 1.18); } }
+
+/* Clicked: the book slides left, its cover and two pages turn, and script.js flies into the page under them */
+.book { perspective: 500px; }
+.book > span, .book > i { position: absolute; transform-origin: 23.300% 50%; transform-style: preserve-3d; }
+.book > span { inset: 0; }
+.book span img:last-child { backface-visibility: hidden; transform: translateZ(.4px); }
+.book > .sheet, .book > i { inset: auto; left: 23.300%; top: 1.400%; width: 57.500%; height: 75.300%; }
+.book > i { transform-origin: 0 50%; background: linear-gradient(90deg, #d8c6a4, #fffaf0 22%, #f3e8d1); visibility: hidden; }
+.card.award.go { z-index: 3; transform: none; }
+.go .book { animation: aside 2.1s ease-in-out both; }
+.go .book > span { animation: open .85s .3s cubic-bezier(.5, 0, .3, 1) both; }
+.go .book > i { animation: open .6s .85s ease-in-out both; visibility: visible; }
+.go .book > i + i { animation-delay: .68s; }
+@keyframes aside { 17%, 100% { transform: translateX(-22px) scale(1.12); } }
+@keyframes open { to { transform: rotateY(-176deg); } }
+/* Covers the dashboard while the next page loads */
+.veil { position: fixed; inset: 0; z-index: 20; overflow: hidden; }
+.veil img { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; }
 
 /* The moving decoration along the inner edge of the four boxes */
 .frame { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; border-radius: inherit; overflow: hidden; pointer-events: none; }
 .none .frame { opacity: .4; }
+.frame > svg > g { scale: var(--size, 1); }
+.frame .sprig { scale: 0; }
 /* It shrinks with the box, so it never reaches the text */
-@container (max-width: 205px) { .frame > svg > g { scale: .8; } }
-@container (max-width: 175px) { .frame > svg > g { scale: .65; } a.award strong { font-size: 32px; } a.award p { font-size: 14px; } }
+@container (max-width: 205px) { .frame { --size: .8; } }
+@container (max-width: 175px) { .frame { --size: .65; } .card.achievement strong { font-size: 32px; } .card.achievement p { font-size: 14px; } }
 .frame :is(.leaf, .blade) { animation: sway 4s ease-in-out infinite alternate; }
 .frame .bloom { animation: bloom 5s ease-in-out infinite alternate; }
 .frame .blade { animation: gleam 5s ease-in-out infinite; }
@@ -576,7 +615,7 @@ dialog select, .fields select { appearance: none; padding-right: 48px; backgroun
     main > .stat { padding: 22px 18px; }
     main > .award { padding: 20px 14px; }
     a.award p { font-size: 15px; }
-    a.award strong { font-size: 36px; }
+    .card.achievement strong { font-size: 36px; }
     .stat strong, .stat strong.long { font-size: 38px; line-height: 1.2; }
     .stat .icon { width: 28px; }
     main > .metric { grid-column: 1 / -1; }

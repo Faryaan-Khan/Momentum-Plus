@@ -16,9 +16,10 @@ $streak = $habits ? max(array_column($habits, 'streak')) : 0;
 $best = $habits ? max(array_column($habits, 'best')) : 0;
 $badges = count_badges($habits);
 $logged = array_sum(array_map(fn($habit) => count(array_keys($habit['log'], 'done')), $habits));
+// label, number, colour, the page a click opens, how long its animation takes in ms, picture, edge
 $stats = [
-    ['Active habits', count($habits), 'blue', 'active.svg', 'vine'],
-    ['Habits logged', $logged, 'amber', 'logged.svg', 'gilt'],
+    ['Active habits', count($habits), 'blue', 'habits.php', 1300, '<span class="emblem sprout"><img src="active-loop.svg" alt=""><span><img src="active-coin.svg" alt="">' . str_repeat('<i></i>', 5) . '<img src="active-coin.svg" alt=""></span></span>', 'vine'],
+    ['Habits logged', $logged, 'amber', 'log.php', 2100, '<span class="emblem book"><img src="book.svg" alt=""><img class="sheet" src="book-page.svg" alt=""><i></i><i></i><span><img src="book-inside.svg" alt=""><img src="book-cover.svg" alt=""></span></span>', 'gilt'],
 ];
 
 $recent = last_days($today, 13);
@@ -102,8 +103,8 @@ include 'top.php';
 
         <?php if (!$habits) include 'starters.php' ?>
 
-        <?php foreach ($stats as [$label, $value, $color, $picture, $frame]): ?>
-        <section class="card award <?= $color ?>"><?php readfile("frame-$frame.svg") ?><img class="emblem" src="<?= $picture ?>" alt=""><strong data-count><?= $value ?></strong><p><?= $label ?></p></section>
+        <?php foreach ($stats as [$label, $value, $color, $link, $wait, $picture, $frame]): ?>
+        <a class="card award <?= $color ?>" href="<?= $link ?>" data-wait="<?= $wait ?>"><?php readfile("frame-$frame.svg") ?><?= $picture ?><strong data-count><?= $value ?></strong><p><?= $label ?></p></a>
         <?php endforeach ?>
         <?php fire_box($streak) ?>
         <?php medal_box($habits) ?>
