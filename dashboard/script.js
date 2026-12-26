@@ -29,6 +29,24 @@ menuButton.addEventListener('click', () => { body.classList.toggle('toggled'); m
 phone.addEventListener('change', () => { body.classList.remove('toggled'); menuState(); });
 menuState();
 
+// Night mode, remembered on this device
+const root = document.documentElement;
+const themeState = () => document.querySelectorAll('[data-theme-switch]').forEach((button) => { button.ariaPressed = root.dataset.theme === 'dark'; });
+addEventListener('click', (event) => {
+    if (!event.target.closest('[data-theme-switch]')) return;
+    if (root.dataset.theme) delete root.dataset.theme;
+    else root.dataset.theme = 'dark';
+    localStorage.setItem('theme', root.dataset.theme ?? 'light');
+    themeState();
+});
+addEventListener('storage', (event) => {
+    if (event.key !== 'theme') return;
+    if (event.newValue === 'dark') root.dataset.theme = 'dark';
+    else delete root.dataset.theme;
+    themeState();
+});
+themeState();
+
 // Dropdowns close on an outside click or Escape
 const closeDropdowns = (keep) => document.querySelectorAll('.dropdown[open]').forEach((d) => { if (d !== keep) d.open = false; });
 // The streak and achievement pop-ups stay open after a click, until the next click or Escape
