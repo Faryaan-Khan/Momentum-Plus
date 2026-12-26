@@ -75,13 +75,12 @@ addEventListener('pointermove', (event) => { mouse = event.pointerType === 'mous
 addEventListener('scroll', follow, { passive: true });
 document.documentElement.addEventListener('pointerleave', () => { mouse = null; glide(); });
 
-// A clicked day stays pressed in until another one, or itself, is clicked
+// A clicked day stays pressed in until the next click, wherever that is
 addEventListener('click', (event) => {
     const row = event.target.closest('tbody tr');
-    if (!row || event.target.closest('a')) return;
     const old = document.querySelector('tr.picked');
     old?.classList.remove('picked');
-    row.classList.toggle('picked', row !== old);
+    if (row !== old && !event.target.closest('a')) row?.classList.add('picked');
 });
 
 // The four boxes play their animation first, then open their page
