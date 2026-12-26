@@ -718,6 +718,13 @@ h2 + .bars { margin-top: 24px; }
 .manage { border-left: 6px solid var(--c); }
 .manage p:last-child { white-space: nowrap; }
 .manage h2 { overflow-wrap: anywhere; }
+/* An empty place among the habits, pressed in until you go over it */
+.add { display: grid; place-content: center; justify-items: center; gap: 14px; min-height: 190px; border: 0; color: var(--deep); box-shadow: var(--pressed); transition: transform .3s ease, box-shadow .3s ease; }
+.add span { width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(var(--deep), var(--deep)) center / 20px 2px no-repeat, linear-gradient(var(--deep), var(--deep)) center / 2px 20px no-repeat, var(--bg); box-shadow: var(--raised); transition: transform .5s ease; }
+.add b { font-weight: 600; }
+.add:hover { box-shadow: 9px 9px 18px #cbced1, -9px -9px 18px #fff; }
+.add:hover span { transform: rotate(90deg); }
+.add:active { transform: scale(.98); box-shadow: var(--pressed); }
 .week { display: flex; gap: 10px; margin: 22px 0 14px; }
 .week button { flex: 1; min-width: 0; padding: 12px 0; border-radius: 12px; font-size: 13px; }
 .week button:disabled, .habit button:disabled, .habit input:disabled { opacity: .5; pointer-events: none; }

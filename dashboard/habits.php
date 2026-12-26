@@ -6,7 +6,9 @@ $week = last_days($today, 7);
 include 'top.php';
 
 if (!$habits) include 'starters.php';
-?>
+else { ?>
+        <button type="button" class="card wide add" data-habit="{}"><span></span><b>Add a habit</b></button>
+<?php } ?>
         <?php foreach ($habits as $id => $habit): $score = percent([$habit], last_days($today, 30)); ?>
         <section class="card wide manage <?= CATEGORIES[$habit['Category']] ?>" data-search>
             <div class="row">
