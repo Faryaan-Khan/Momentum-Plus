@@ -7,7 +7,7 @@ if (!valid_day($day, $today)) {
     $day = $today;
 }
 $habits = load_habits($userID, $today);
-$log = load_days($userID, min($day, add_days($today, -6)));
+$log = load_days($userID, min($day, add_days($today, -29)));
 $activities = load_activities($userID, add_days($today, -6));
 $minutes = minutes_per_day($activities);
 $entry = $log[$day] ?? [];
@@ -16,21 +16,32 @@ $streak = $habits ? max(array_column($habits, 'streak')) : 0;
 $best = $habits ? max(array_column($habits, 'best')) : 0;
 $badges = count_badges($habits);
 $logged = array_sum(array_map(fn($habit) => count(array_keys($habit['log'], 'done')), $habits));
+// label, number, colour, the page a click opens, how long its animation takes in ms, picture, edge
 $stats = [
-    ['Active habits', count($habits), 'blue', icon('star')],
-    ['Habits logged', $logged, 'amber', icon('check')],
+    ['Active habits', count($habits), 'blue', 'habits.php', 1750, file_get_contents('active.svg'), 'vine'],
+    ['Habits logged', $logged, 'amber', 'log.php', 2650, '<span class="emblem book"><img src="book.svg" alt=""><img class="sheet" src="book-spread.svg" alt="">' . str_repeat('<i></i>', 7) . '<span><img src="book-inside.svg" alt=""><img src="book-cover.svg" alt=""></span></span>', 'gilt'],
 ];
 
-$recent = last_days($today, 13);
+$recent = last_days($today, 30);
 $score = percent($habits, $recent);
-$before = percent($habits, last_days(add_days($today, -13), 13));
+$before = percent($habits, last_days(add_days($today, -30), 30));
 [$done, $due] = day_score($habits, $day);
 
 $week = last_days($today, 7);
-$sleep = [];
-foreach ($week as $i => $date) {
+// The choice stays until you log out
+$range = $_SESSION['sleep'] = ($_GET['sleep'] ?? $_SESSION['sleep'] ?? 7) == 30 ? 30 : 7;
+$nights = last_days($today, $range);
+$slept = [];
+foreach ($nights as $date) {
     if (isset($log[$date]['SleepHours'])) {
-        $sleep[] = [35 + $i * 42, 130 - $log[$date]['SleepHours'] * 10];
+        $slept[$date] = (float) $log[$date]['SleepHours'];
+    }
+}
+$top = chart_top($slept);
+$sleep = [];
+foreach ($nights as $i => $date) {
+    if (isset($slept[$date])) {
+        $sleep[] = [($i + 0.5) / $range * 100, 100 - 100 * $slept[$date] / $top];
     }
 }
 $moves = array_map(fn($date) => $minutes[$date] ?? 0, $week);
@@ -60,6 +71,19 @@ foreach ($habits as $habit) {
 }
 usort($events, fn($a, $b) => $b[0] <=> $a[0]);
 
+// A graph that opens with a click on its box. Left open, it is there again when you come back, before the page is drawn
+function peek(string $graph, string $label): void { ?>
+<button type="button" class="peek" aria-label="<?= $label ?>" aria-expanded="false" aria-controls="<?= $graph ?>"></button>
+<?php }
+function opened(string $graph): void { ?>
+<script>
+    if (sessionStorage.getItem('<?= $graph ?>')) {
+        document.body.classList.add('<?= $graph ?>');
+        document.querySelector('[aria-controls=<?= $graph ?>]').setAttribute('aria-expanded', 'true');
+    }
+</script>
+<?php }
+
 include 'top.php';
 ?>
         <nav class="notice day" aria-label="Choose a day">
@@ -71,84 +95,102 @@ include 'top.php';
             <?php endif ?>
         </nav>
 
-        <section class="card metric">
-            <h2 style="background:#7a3fc4"><?= icon('smile') ?>Mood</h2>
+        <?php $sky = $entry['Mood'] ?? 0 ?: 4 ?>
+        <section class="card metric" style="--scene: url(glass-mood-<?= $sky ?>.svg); --cast: <?= ['#4d3d80', '#77539f', '#8f559c', '#a54a92', '#b04a86'][$sky - 1] ?>">
+            <h2><img src="glass-mood-<?= $sky ?>-icon.svg" alt="">Mood</h2>
             <div class="moods">
-                <?php foreach (MOODS as $level => [$face, $label]): $on = ($entry['Mood'] ?? 0) == $level; ?>
-                <button type="button" id="mood<?= $level ?>" title="<?= $label ?>" aria-label="<?= $label ?>" aria-pressed="<?= $on ? 'true' : 'false' ?>" <?= saves(['action' => 'day', 'field' => 'Mood', 'value' => $on ? '' : $level, 'day' => $day]) ?>><?= $face ?></button>
+                <?php foreach (MOODS as $level => $label): $on = ($entry['Mood'] ?? 0) == $level; ?>
+                <button type="button" id="mood<?= $level ?>" title="<?= $label ?>" aria-label="<?= $label ?>" aria-pressed="<?= $on ? 'true' : 'false' ?>" <?= saves(['action' => 'day', 'field' => 'Mood', 'value' => $on ? '' : $level, 'day' => $day]) ?>><?= icon("mood-$level") ?></button>
                 <?php endforeach ?>
             </div>
         </section>
-        <?php foreach ([['Sleep', 'moon', '#3444d5', 'SleepHours', 'hours', 24, 0.5], ['Water', 'drop', '#0077b5', 'WaterLitres', 'litres', 10, 0.25], ['Steps', 'shoe', '#a90d1d', 'Steps', 'steps', 100000, 500]] as [$label, $icon, $color, $field, $unit, $max, $step]): ?>
-        <section class="card metric">
-            <h2 style="background:<?= $color ?>"><?= icon($icon) . $label ?></h2>
+        <?php foreach ([['Sleep', 'SleepHours', 'hours', 0.5], ['Water', 'WaterLitres', 'litres', 0.25], ['Steps', 'Steps', 'steps', 500]] as [$label, $field, $unit, $step]): $kind = strtolower($label); [$max, $decimals] = DAY_LIMITS[$field]; ?>
+        <section class="card metric <?= $kind ?>-glass">
+            <h2><img src="glass-<?= $kind ?>-icon.svg" alt=""><?= $label ?></h2>
+            <?php if ($kind === 'sleep') peek('nights', 'Hours slept graph') ?>
             <div class="stepper">
-                <button type="button" id="<?= $field ?>-less" aria-label="Less <?= strtolower($label) ?>" data-add="-<?= $step ?>">&minus;</button>
-                <label><input type="number" id="<?= $field ?>" min="0" max="<?= $max ?>" step="any" placeholder="0" value="<?= isset($entry[$field]) ? (float) $entry[$field] : '' ?>" <?= saves(['action' => 'day', 'field' => $field, 'day' => $day]) ?>><?= $unit ?></label>
-                <button type="button" id="<?= $field ?>-more" aria-label="More <?= strtolower($label) ?>" data-add="<?= $step ?>">+</button>
+                <button type="button" id="<?= $field ?>-less" aria-label="Less <?= $kind ?>" data-add="-<?= $step ?>">&minus;</button>
+                <label><input id="<?= $field ?>" inputmode="<?= $decimals ? 'decimal' : 'numeric' ?>" autocomplete="off" aria-description="0 to <?= $max ?>" data-max="<?= $max ?>" data-decimals="<?= $decimals ?>" placeholder="0" value="<?= isset($entry[$field]) ? (float) $entry[$field] : '' ?>" <?= saves(['action' => 'day', 'field' => $field, 'day' => $day]) ?>><?= $unit ?></label>
+                <button type="button" id="<?= $field ?>-more" aria-label="More <?= $kind ?>" data-add="<?= $step ?>">+</button>
             </div>
         </section>
         <?php endforeach ?>
 
+        <?php $when = $day < add_days($today, -1) ? 'on ' . day_name($day, $today) : strtolower(day_name($day, $today)) ?>
+        <?php opened('nights') ?>
+        <section class="card full sky" id="nights">
+            <div class="heaven" aria-hidden="true"><div><?php readfile('shimmer.html') ?></div><b></b></div>
+            <div class="row"><h2>Hours Slept</h2>
+                <nav class="ranges" aria-label="Days to show">
+                    <?php foreach ([7, 30] as $days): ?><a href="?day=<?= $day ?>&amp;sleep=<?= $days ?>" id="sleep<?= $days ?>" data-swap <?= $days === $range ? 'aria-current="true"' : '' ?>><?= $days ?> days</a><?php endforeach ?>
+                </nav>
+            </div>
+            <?php if ($slept): ?>
+            <div class="sums">
+                <p class="headline"><b><?= round(array_sum($slept) / count($slept), 1) ?> h</b> a night on average</p>
+                <p class="headline"><?= isset($entry['SleepHours']) ? '<b>' . (float) $entry['SleepHours'] . ' h</b>' : 'Not logged' ?> <?= $when ?></p>
+            </div>
+            <div class="graph <?= $range > 7 ? 'long' : '' ?>">
+                <?php foreach ([4, 3, 2, 1, 0] as $line): ?><span class="level" style="--y:<?= $line / 4 ?>"><?= $top * $line / 4 ?></span><?php endforeach ?>
+                <div class="plot">
+                    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                        <?php $path = curve($sleep) ?>
+                        <linearGradient id="under" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".26"/><stop offset="1" stop-color="#fff" stop-opacity=".03"/></linearGradient>
+                        <path fill="url(#under)" d="<?= $path . 'V100H' . $sleep[0][0] ?>z"/><path class="trace" d="<?= $path ?>"/>
+                    </svg>
+                    <?php foreach ($nights as $date): $hours = $slept[$date] ?? null; $text = $hours === null ? 'Not logged' : "$hours h" ?>
+                    <a href="?day=<?= $date ?>&amp;sleep=<?= $range ?>" id="night<?= $date ?>" data-swap <?= $hours === null ? '' : 'class="point" style="--y:' . $hours / $top . ';--pace:' . 4 + array_search($date, $nights) * 23 % 60 / 10 . 's"' ?> aria-label="<?= day_name($date, $today) . ": $text" ?>" <?= $date === $day ? 'aria-current="date"' : '' ?>><span><b><?= $text ?></b><?= date('D j M', strtotime($date)) ?></span><small><?= date($range > 7 ? 'j' : 'D', strtotime($date)) ?></small></a>
+                    <?php endforeach ?>
+                </div>
+            </div>
+            <?php else: ?>
+            <p class="empty">Log your sleep to see your graph.</p>
+            <?php endif ?>
+        </section>
+
         <?php if (!$habits) include 'starters.php' ?>
 
-        <?php foreach ($stats as [$label, $value, $color, $picture]): ?>
-        <section class="card award <?= $color ?>"><?= $picture ?><strong data-count><?= $value ?></strong><p><?= $label ?></p></section>
+        <?php foreach ($stats as [$label, $value, $color, $link, $wait, $picture, $frame]): ?>
+        <a class="card award <?= $color ?>" href="<?= $link ?>" data-wait="<?= $wait ?>"><?php readfile("frame-$frame.svg") ?><?= $picture ?><strong data-count><?= $value ?></strong><p><?= $label ?></p></a>
         <?php endforeach ?>
         <?php fire_box($streak) ?>
         <?php medal_box($habits) ?>
 
-        <section class="card wide">
-            <h2>Habits Completed</h2>
-            <p class="headline"><b><?= $score ?? 0 ?>%</b>
-                <?php if ($before !== null): ?><?php if ($score > $before): ?><i class="up"></i><?php endif ?> <?= $score > $before ? 'up from' : ($score < $before ? 'down from' : 'same as') ?> <?= $before ?>% in the 13 days before
-                <?php else: ?> in the last 13 days<?php endif ?></p>
-            <div class="bars">
-                <?php foreach ($recent as $date): $value = percent($habits, [$date]) ?? 0; ?>
-                <a href="?day=<?= $date ?>" title="<?= day_name($date, $today) . ": $value%" ?>" aria-label="<?= day_name($date, $today) . ": $value%" ?>" <?= $date === $day ? 'aria-current="date"' : '' ?>><span><i style="height:<?= $value ?>%"></i></span><?= substr($date, 8) ?></a>
-                <?php endforeach ?>
-            </div>
-        </section>
-
-        <section class="card half">
-            <h2>Hours Slept</h2>
-            <?php if (count($sleep) > 1): ?>
-            <svg class="line" viewBox="0 0 300 170" role="img" aria-label="Hours slept in the last 7 days">
-                <path class="gridlines" d="M30 10H290M30 50H290M30 90H290M30 130H290"/>
-                <path class="curve" pathLength="1" d="<?= curve($sleep) ?>"/>
-                <?php foreach ([12 => 15, 8 => 55, 4 => 95, 0 => 135] as $hours => $y): ?><text x="12" y="<?= $y ?>"><?= $hours ?></text><?php endforeach ?>
-                <?php foreach ($week as $i => $date): ?><text x="<?= 35 + $i * 42 ?>" y="160"><?= date('D', strtotime($date)) ?></text><?php endforeach ?>
-            </svg>
-            <?php else: ?>
-            <p class="empty">Log your sleep on two days to see your chart.</p>
-            <?php endif ?>
-        </section>
-
-        <section class="card half center">
-            <h2><?= $day === $today ? "Today's Target" : 'Target' ?></h2>
-            <div class="ring" style="--value:<?= $due ? $done / $due : 0 ?>">
-                <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50"/><circle class="value" cx="60" cy="60" r="50" pathLength="1"/></svg>
-                <b><?= $due ? round(100 * $done / $due) : 0 ?>%</b>
-            </div>
-            <p><?= $due ? ($done === $due ? 'All done, well done!' : "$done of $due habits done") : 'Nothing due' ?></p>
-        </section>
-
         <div class="column wide">
             <div class="pair">
-                <section class="card">
+                <section class="card center target">
+                    <div class="valley" aria-hidden="true"><?= str_repeat('<i></i>', 11) ?></div>
+                    <h2><?= $day === $today ? "Today's Target" : 'Target' ?></h2>
+                    <?php peek('blooms', 'Habits completed graph') ?>
+                    <div class="ring" style="--value:<?= ($percent = percent($habits, [$day]) ?? 0) / 100 ?>"><canvas aria-hidden="true"></canvas><b><?= $percent ?>%</b></div>
+                    <p><?= $due ? ($done === $due ? 'All done, well done!' : "$done of $due habits done") : 'Nothing due' ?></p>
+                </section>
+                <?php opened('blooms') ?>
+                <?php // Every day is a tree: --value is the part of that day's habits that is done. blossom.js draws it ?>
+                <section class="card full garden" id="blooms">
+                    <div class="glade" aria-hidden="true"><b></b><?= str_repeat('<i></i>', 14) ?></div>
+                    <h2>Habits Completed</h2>
+                    <div class="sums">
+                        <p class="headline"><b><?= $score ?? 0 ?>%</b>
+                            <?php if ($before !== null): ?><?php if ($score > $before): ?><i class="up"></i><?php endif ?> <?= $score > $before ? 'up from' : ($score < $before ? 'down from' : 'same as') ?> <?= $before ?>% in the 30 days before
+                            <?php else: ?> in the last 30 days<?php endif ?></p>
+                        <p class="headline"><?= $due ? '<b>' . percent($habits, [$day]) . '%</b>' : 'Nothing to do' ?> <?= $when ?></p>
+                    </div>
+                    <div class="graph">
+                        <?php foreach ([4, 3, 2, 1, 0] as $line): ?><span class="level" style="--y:<?= $line / 4 ?>"><?= 25 * $line ?></span><?php endforeach ?>
+                        <div class="reel" id="reel" tabindex="-1"><div class="plot">
+                            <?php foreach ($recent as $i => $date): [$did, $had] = day_score($habits, $date); $text = $had ? percent($habits, [$date]) . '%' : 'Nothing to do' ?>
+                            <a href="?day=<?= $date ?>" id="tree<?= $date ?>" data-swap draggable="false" aria-label="<?= day_name($date, $today) . ": $text" . ($had ? ", $did of $had habits" : '') ?>" <?= $date === $day ? 'aria-current="date"' : '' ?>><?php if ($had): ?><div class="tree" style="--value:<?= round($did / $had, 3) ?>;--i:<?= max(0, $i - 17) ?>"><canvas></canvas></div><?php endif ?><span><b><?= $text ?></b><?= $had ? "$did of $had, " : '' ?><?= date('D j M', strtotime($date)) ?></span><small><?= date(substr($date, -2) === '01' ? 'j M' : 'j', strtotime($date)) ?></small></a>
+                            <?php endforeach ?>
+                        </div></div>
+                    </div>
+                </section>
+                <section class="card column">
                     <div class="row"><h2>Activity Minutes</h2><b class="big"><?= array_sum($moves) ?></b></div>
                     <?php if (array_sum($moves)): ?>
-                    <svg class="line spark" viewBox="0 0 300 60" preserveAspectRatio="none" role="img" aria-label="Activity minutes in the last 7 days"><path class="curve" pathLength="1" d="<?= curve($spark) ?>"/></svg>
+                    <svg class="spark" viewBox="0 0 300 60" preserveAspectRatio="none" role="img" aria-label="Activity minutes in the last 7 days"><path class="trace" d="<?= curve($spark) ?>"/></svg>
                     <?php else: ?>
                     <p><a href="fitness.php">Log an activity</a></p>
-                    <?php endif ?>
-                </section>
-                <section class="card row">
-                    <?php if ($goals): $goal = $goals[0]; ?>
-                    <div class="ring small" style="--value:<?= $goal['habit']['streak'] / $goal['days'] ?>"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50"/><circle class="value" cx="60" cy="60" r="50" pathLength="1"/></svg><b><?= round(100 * $goal['habit']['streak'] / $goal['days']) ?>%</b></div>
-                    <p class="right"><b class="big"><?= $goal['habit']['streak'] . ' / ' . $goal['days'] ?></b><br>Days to <?= $goal['badge'] ?></p>
-                    <?php else: ?>
-                    <p><?= $habits ? 'You earned every badge!' : 'Add a habit to start earning badges.' ?></p>
                     <?php endif ?>
                 </section>
             </div>

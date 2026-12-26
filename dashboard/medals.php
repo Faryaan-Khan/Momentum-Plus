@@ -1,7 +1,7 @@
 <?php
 include 'start.php';
 include 'awards.php';
-$title = 'Medals';
+$title = 'Achievement Journey';
 $habits = load_habits($userID, $today);
 
 $counts = medal_counts($habits);

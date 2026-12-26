@@ -9,6 +9,7 @@ const phone = matchMedia('(max-width: 900px)');
 // Preloader, then the charts and numbers animate in
 requestAnimationFrame(() => {
     body.classList.add('ready');
+    trees();
     if (calm) return;
     document.querySelectorAll('[data-count]').forEach((el) => {
         const end = Number(el.textContent);
@@ -41,15 +42,105 @@ addEventListener('click', (event) => {
 });
 addEventListener('keydown', (event) => { if (event.key === 'Escape') { closeDropdowns(); closePopups(); document.activeElement.closest('.achievement button')?.blur(); } });
 
-// The fire and medal boxes play their animation first, then open their road
+// The highlight in the Daily Log follows the mouse, also when the page scrolls under it.
+// When the rows rush past it lets go, and it comes back on the right row once they slow down
+let mouse;
+let seen = { y: 0, time: 0, speed: 0, fast: false };
+let settle;
+function follow() {
+    if (!document.querySelector('.glide')) return;
+    clearTimeout(settle);
+    const [y, time] = [mouse ? mouse[1] + scrollY : seen.y, performance.now()];
+    // In pixels per millisecond, evened out over a few events. A row is about 53 pixels high
+    const speed = seen.speed * .4 + Math.abs(y - seen.y) / Math.max(time - seen.time, 8) * .6;
+    seen = { y, time, speed, fast: speed > (seen.fast ? .25 : .5) };
+    glide();
+    settle = setTimeout(() => { seen.speed = 0; seen.fast = false; glide(); }, 140);
+}
+function glide() {
+    const bar = document.querySelector('.glide');
+    if (!bar) return;
+    const row = mouse && !seen.fast && document.elementFromPoint(...mouse)?.closest('tbody tr');
+    const old = document.querySelector('tr.over');
+    if (row === old) return;
+    old?.classList.remove('over');
+    bar.classList.toggle('on', Boolean(row));
+    if (!row) return;
+    row.classList.add('over');
+    // Coming from outside the table it appears in place, without flying in
+    if (!old) bar.style.transition = 'opacity .2s ease';
+    Object.assign(bar.style, { width: `${row.offsetWidth}px`, height: `${row.offsetHeight}px`, transform: `translateY(${row.offsetTop}px)` });
+    if (!old) { bar.getBoundingClientRect(); bar.style.transition = ''; }
+}
+addEventListener('pointermove', (event) => { mouse = event.pointerType === 'mouse' && [event.clientX, event.clientY]; follow(); });
+addEventListener('scroll', follow, { passive: true });
+document.documentElement.addEventListener('pointerleave', () => { mouse = null; glide(); });
+
+// A clicked day stays pressed in until the next click, wherever that is
+addEventListener('click', (event) => {
+    const row = event.target.closest('tbody tr');
+    const old = document.querySelector('tr.picked');
+    old?.classList.remove('picked');
+    if (row !== old && !event.target.closest('a')) row?.classList.add('picked');
+});
+
+// The four boxes play their animation first, then open their page
 addEventListener('click', (event) => {
     const box = event.target.closest('a.award');
     if (!box || calm || event.ctrlKey || event.metaKey || event.shiftKey) return;
     event.preventDefault();
+    if (box.classList.contains('go')) return;
+    const wait = Number(box.dataset.wait ?? 750);
     box.classList.add('go');
-    setTimeout(() => { location.href = box.href; }, 750);
+    const page = box.querySelector('.sheet');
+    if (box.dataset.wait) setTimeout(prepare(page), wait - (page ? 1000 : 800));
+    setTimeout(() => { location.href = box.href; }, wait);
 });
-addEventListener('pageshow', () => document.querySelector('.go')?.classList.remove('go'));
+// Also when the browser's back button brings the page back as it was
+addEventListener('pageshow', () => {
+    document.querySelector('.go')?.classList.remove('go');
+    document.querySelector('.veil')?.remove();
+    body.classList.remove('leaving', 'gone');
+});
+
+// The dashboard fades away. With the open book, the whole book flies towards you.
+// Everything heavy happens at the click, so the flight itself only moves and fades finished pictures
+function prepare(page) {
+    const veil = document.body.appendChild(Object.assign(document.createElement('div'), { className: 'veil' }));
+    const cover = veil.appendChild(document.createElement('i'));
+    if (!page) return () => cover.animate({ opacity: [0, 1] }, { duration: 400, delay: 350, fill: 'forwards' });
+    // Still pictures of the book: a large one, and a small one on top that looks sharp at the start.
+    // The drawing itself would be redrawn at every size, which stutters
+    const book = veil.appendChild(document.createElement('div'));
+    const wide = Math.min(1600, 1.2 * innerWidth);
+    const high = wide * page.naturalHeight / page.naturalWidth;
+    Object.assign(book.style, { width: `${wide}px`, height: `${high}px` });
+    const [, first] = [1, 4].map((part) => {
+        const still = book.appendChild(document.createElement('canvas'));
+        Object.assign(still, { width: wide / part, height: high / part });
+        still.getContext('2d').drawImage(page, 0, 0, still.width, still.height);
+        return still;
+    });
+    return () => {
+        body.classList.add('leaving');
+        const { left, top, width, height } = page.getBoundingClientRect();
+        const small = width / wide;
+        const big = 1.2 * Math.max(innerWidth / wide, innerHeight / high);
+        const [x, y] = [left + width / 2, top + height / 2];
+        // Grows by the same share in every step, like a camera that moves closer
+        const steps = Array.from({ length: 31 }, (_, i) => {
+            const t = i / 30;
+            const scale = small * (big / small) ** (t * t * (3 - 2 * t));
+            const way = (scale - small) / (big - small);
+            return `translate(${x + (innerWidth / 2 - x) * way}px, ${y + (innerHeight / 2 - y) * way}px) translate(-50%, -50%) scale(${scale})`;
+        });
+        book.animate({ transform: steps }, { duration: 1000, fill: 'forwards' });
+        book.animate({ opacity: [1, 1] }, { duration: 650, fill: 'forwards' });
+        book.animate({ opacity: [1, 0] }, { duration: 300, delay: 650, fill: 'forwards' });
+        first.animate({ opacity: [1, 0] }, { duration: 150, delay: 430, fill: 'forwards' });
+        cover.animate({ opacity: [0, 1] }, { duration: 350, delay: 120, fill: 'forwards' }).onfinish = () => body.classList.add('gone');
+    };
+}
 
 // A road opens where the user is now, also after a reload
 const here = document.getElementById('here');
@@ -89,31 +180,206 @@ async function save(values, form) {
         else if (!saved) say(answer.status === 400 ? await answer.text() : 'That did not save. Please try again.');
         // A refused form keeps what was typed
         if (!saved && values instanceof FormData) return false;
-        const html = await (await fetch(location.href)).text();
-        if (turn === latest) show(new DOMParser().parseFromString(html, 'text/html'));
+        await refresh(turn);
     } catch {
-        say('That did not save. Check your connection and try again.');
+        say(saved ? 'Saved, but the page could not update. Refresh it to see the change.' : 'That did not save. Check your connection and try again.');
     }
     return saved;
 }
+
+async function refresh(turn) {
+    const html = await (await fetch(location.href)).text();
+    if (turn === latest) show(new DOMParser().parseFromString(html, 'text/html'));
+}
+
+// A link that only changes part of the page keeps you where you are
+addEventListener('click', (event) => {
+    const link = event.target.closest('a[data-swap]');
+    if (!link || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    history.replaceState(null, '', link.href);
+    refresh(++latest).catch(() => location.reload());
+});
+
+// The garden shows a month: about 13 days, and the rest by dragging, swiping or scrolling sideways
+let placed;
+let rolling;
+let pull;
+// Opens on the chosen day, or on today at the end
+function place(left) {
+    const reel = document.querySelector('.reel');
+    if (!reel?.clientWidth || reel === placed) return;
+    placed = reel;
+    const day = reel.querySelector('[aria-current]');
+    reel.scrollLeft = left ?? (day ? day.offsetLeft - (reel.clientWidth - day.offsetWidth) / 2 : reel.scrollWidth);
+    fade(reel);
+}
+// Where today rests at the right edge. The crowns reach a little further, so scrollWidth is too much
+const end = (reel) => Math.max(reel.firstElementChild.offsetLeft + reel.firstElementChild.offsetWidth + parseFloat(getComputedStyle(reel).paddingRight) - reel.clientWidth, 0);
+// The edges fade out where there is more to see
+function fade(reel) {
+    reel.style.setProperty('--left', `${Math.min(reel.scrollLeft, 40)}px`);
+    reel.style.setProperty('--right', `${Math.min(Math.max(end(reel) - reel.scrollLeft - 1, 0), 40)}px`);
+}
+addEventListener('scroll', ({ target }) => {
+    if (target !== placed) return;
+    fade(target);
+    trees();
+}, true);
+// Fingers and trackpads scroll by themselves. A mouse drags, and a flick keeps rolling and stops on a day
+addEventListener('pointerdown', (event) => {
+    const reel = event.target.closest('.reel');
+    if (!reel || event.pointerType !== 'mouse' || event.button) return;
+    cancelAnimationFrame(rolling);
+    pull = { reel, x: event.clientX, left: reel.scrollLeft, at: reel.scrollLeft, time: event.timeStamp, speed: 0, moved: false };
+});
+addEventListener('pointermove', (event) => {
+    if (!pull) return;
+    const far = event.clientX - pull.x;
+    // The same small wobble as for the profile pictures
+    if (!pull.moved && Math.abs(far) < 6) return;
+    if (!pull.moved) pull.reel.setPointerCapture(event.pointerId);
+    pull.moved = true;
+    pull.reel.classList.add('held');
+    pull.reel.scrollLeft = pull.left - far;
+    const time = Math.max(event.timeStamp - pull.time, 1);
+    pull.speed = pull.speed * .6 + (pull.reel.scrollLeft - pull.at) / time * .4;
+    pull.at = pull.reel.scrollLeft;
+    pull.time = event.timeStamp;
+});
+for (const release of ['pointerup', 'pointercancel']) addEventListener(release, (event) => {
+    if (!pull) return;
+    const { reel, moved, time } = pull;
+    // Held still before letting go: no flick
+    const speed = event.timeStamp - time > 80 ? 0 : pull.speed;
+    pull = null;
+    if (!moved) return reel.classList.remove('held');
+    const day = reel.querySelector('a').offsetWidth;
+    const last = end(reel);
+    const from = reel.scrollLeft;
+    const near = Math.min(last - Math.round((last - from - speed * 320) / day) * day, last);
+    // The first day shows completely
+    const to = near < day * .75 ? 0 : near;
+    const start = performance.now();
+    const length = calm ? 1 : 350 + Math.min(Math.abs(to - from), 700);
+    const step = (now) => {
+        const t = Math.min(Math.max(now - start, 0) / length, 1);
+        reel.scrollLeft = from + (to - from) * (1 - (1 - t) ** 4);
+        if (t < 1) rolling = requestAnimationFrame(step);
+        else reel.classList.remove('held');
+    };
+    rolling = requestAnimationFrame(step);
+});
+// The arrow keys slide the garden. The tree you clicked before lets go, or its box would stay open
+addEventListener('keydown', ({ key, target }) => {
+    if (key === 'ArrowLeft' || key === 'ArrowRight') target.closest('.reel')?.focus({ preventScroll: true });
+});
+// The box over a tree stays inside when the tree is at the edge
+for (const visit of ['pointerover', 'focusin']) addEventListener(visit, ({ target }) => {
+    const tree = target.closest('.reel a');
+    if (!tree) return;
+    const tip = tree.querySelector('span');
+    const middle = tree.offsetLeft + tree.offsetWidth / 2 - placed.scrollLeft;
+    const half = tip.offsetWidth / 2;
+    tip.style.left = `calc(50% + ${Math.max(half + 14 - middle, 0) - Math.max(middle + half - placed.clientWidth + 8, 0)}px)`;
+});
+
+// Runs the sky and the garden on the page's own clock, so they do not jump back when a save swaps the page
+let typing = false;
+let moving = false;
+function sky() {
+    document.querySelectorAll('.sky, .garden').forEach((scene) => scene.getAnimations({ subtree: true }).forEach((move) => { if (move.animationName) move.startTime = 0; }));
+    place();
+    trees();
+    // The trees grow once the garden is open and you see them
+    const plot = document.querySelector('.reel');
+    if (plot && !moving && !body.classList.contains('grown')) new IntersectionObserver(([seen], eye) => {
+        if (!seen.isIntersecting) return;
+        eye.disconnect();
+        // Still opening: a new one starts right after
+        if (moving) return;
+        body.classList.add('grown', 'growing');
+        trees();
+    }, { threshold: .4 }).observe(plot);
+}
+sky();
+
+// The hours slept graph grows out of the sleep box and the garden out of Today's Target.
+// They shrink back into it too, while everything below makes room
+const arrows = () => document.querySelectorAll('.peek').forEach((peek) => peek.setAttribute('aria-expanded', body.classList.contains(peek.getAttribute('aria-controls'))));
+async function toggleGraph(box) {
+    if (moving) return;
+    const peek = box.querySelector('.peek');
+    const name = peek.getAttribute('aria-controls');
+    const panel = document.getElementById(name);
+    const open = !body.classList.contains(name);
+    sessionStorage.setItem(name, open ? 'open' : '');
+    let others = [];
+    for (let part = panel; !part.matches('main'); part = part.parentElement) others.push(...[...part.parentElement.children].filter((other) => other !== part));
+    const tops = (shown) => { body.classList.toggle(name, shown); return others.map((part) => part.getBoundingClientRect().top); };
+    const [shut, wide] = [tops(false), tops(true)];
+    peek.setAttribute('aria-expanded', open);
+    moving = !calm;
+    sky();
+    if (!calm) {
+        // Everything else holds still for a moment, so this stays smooth
+        body.classList.add('leaving');
+        const from = box.getBoundingClientRect();
+        const to = panel.getBoundingClientRect();
+        const play = (part, small, big) => part.animate(open ? [small, big] : [big, small], { duration: open ? 750 : 550, easing: 'cubic-bezier(.45, .05, .2, 1)', fill: 'both' });
+        const moves = others.flatMap((part, i) => shut[i] === wide[i] ? [] : play(part, { transform: `translateY(${shut[i] - wide[i]}px)` }, { transform: 'translateY(0)' }));
+        moves.push(play(panel, { transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})`, opacity: 0 }, { transform: 'none', opacity: 1 }));
+        // The line draws itself, like the bars grow
+        if (open) panel.querySelector('.plot > svg')?.animate({ clipPath: ['inset(-10px 100% -10px -10px)', 'inset(-10px)'] }, { duration: 1000, delay: 300, easing: 'ease', fill: 'backwards' });
+        // A save in between swaps the page and ends this early
+        await Promise.allSettled(moves.map((move) => move.finished));
+        body.classList.toggle(name, open);
+        moves.forEach((move) => move.cancel());
+        body.classList.remove('leaving');
+        moving = false;
+    }
+    body.classList.toggle(name, open);
+    arrows();
+    // The next time the garden opens, it grows again
+    if (!body.classList.contains('blooms')) {
+        body.classList.remove('grown', 'growing');
+        placed = null;
+    }
+    sky();
+    if (open) document.getElementById(name).scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+}
+// A click that only leaves a number box does not open it
+addEventListener('pointerdown', () => { typing = Boolean(document.activeElement.dataset.max); });
+addEventListener('click', (event) => {
+    const box = event.target.closest('.sleep-glass, .target');
+    if (box && !event.target.closest('.stepper :is(button, input)') && !typing) toggleGraph(box);
+});
 
 function show(page) {
     const focused = document.activeElement;
     // Someone is still typing: their own save refreshes the page next
     if (focused.matches('main input:not([type=checkbox])') && focused.value !== focused.defaultValue) return;
-    const rings = [...document.querySelectorAll('.ring')].map((ring) => ring.style.getPropertyValue('--value'));
+    const rings = [...document.querySelectorAll('.ring, .tree')].map((ring) => getComputedStyle(ring).getPropertyValue('--v'));
+    const left = placed?.scrollLeft;
     for (const part of document.querySelectorAll('[data-live]')) {
         const next = page.getElementById(part.id);
         next.open = part.open;
         part.replaceWith(next);
     }
-    // Rings move from the old value to the new one
-    document.querySelectorAll('.ring').forEach((ring, i) => {
+    // Before anything looks at the new page, so the arrow does not turn again
+    arrows();
+    // Rings and trees move from the old value to the new one
+    const news = [...document.querySelectorAll('.ring, .tree')].map((ring, i) => {
         const value = ring.style.getPropertyValue('--value');
         ring.style.setProperty('--value', rings[i] ?? 0);
-        ring.getBoundingClientRect();
-        ring.style.setProperty('--value', value);
+        ring.style.transitionDelay = '0s';
+        return [ring, value];
     });
+    body.getBoundingClientRect();
+    news.forEach(([ring, value]) => ring.style.setProperty('--value', value));
+    // Only now: measuring earlier would make them jump
+    place(left);
+    sky();
     filter();
     if (wheel !== null) turn(wheel);
     if (focused.id) document.getElementById(focused.id)?.focus({ preventScroll: true });
@@ -213,7 +479,10 @@ addEventListener('click', (event) => {
         form.name.focus();
     } else if (button.dataset.add) {
         const input = button.parentElement.querySelector('input');
-        input.value = Math.min(Math.max(Number(input.value) + Number(button.dataset.add), 0), input.max);
+        const old = Number(input.value.replace(',', '.'));
+        const next = Number(Math.min(Math.max(old + Number(button.dataset.add), 0), input.dataset.max).toFixed(input.dataset.decimals));
+        if (next === old) return shake(input);
+        input.value = next;
         input.dispatchEvent(new Event('change', { bubbles: true }));
     } else if (button.dataset.save && (!button.dataset.confirm || confirm(button.dataset.confirm))) {
         save(JSON.parse(button.dataset.save));
@@ -222,8 +491,49 @@ addEventListener('click', (event) => {
     }
 });
 
+// Sleep, water and steps: a number that is too high turns red
+const wrong = (input) => !(Number(input.value.replace(',', '.')) <= input.dataset.max);
+function shake(input) {
+    input.setAttribute('aria-invalid', true);
+    input.animate(calm ? [] : { transform: [0, -7, 7, -5, 5, -2, 0].map((x) => `translateX(${x}px)`) }, 450)
+        .onfinish = () => input.setAttribute('aria-invalid', wrong(input));
+}
+// The whole number is picked on every visit, so typing starts a new one and the cursor never lands in the middle.
+// The click comes after the focus and would put the cursor back
+for (const visit of ['focusin', 'click']) addEventListener(visit, ({ target }) => { if (target.dataset?.max) target.select(); });
+// Enter is the same as clicking somewhere else
+addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' || !event.target.dataset.max) return;
+    event.preventDefault();
+    event.target.blur();
+});
+// A key or paste that would not leave a number is undone
+addEventListener('beforeinput', ({ target }) => {
+    if (!target.dataset.max) return;
+    target.before = target.value;
+    target.fresh = target.selectionEnd - target.selectionStart === target.value.length;
+});
+addEventListener('input', ({ target }) => {
+    if (!target.dataset.max) return;
+    const decimals = Number(target.dataset.decimals);
+    const undo = !(decimals ? new RegExp(`^\\d{0,2}([.,]\\d{0,${decimals}})?$`) : /^\d{0,6}$/).test(target.value);
+    if (undo) target.value = target.before;
+    if (undo && target.fresh) target.select();
+    if (undo || (wrong(target) && /\d/.test(target.value))) shake(target);
+    else target.setAttribute('aria-invalid', false);
+});
+
 addEventListener('change', (event) => {
     const input = event.target;
+    if (input.dataset.max) {
+        // Left empty: back to the last saved number
+        if (input.value === '') return void (input.value = input.defaultValue);
+        if (wrong(input)) {
+            input.value = input.defaultValue;
+            return shake(input);
+        }
+        input.value = Number(input.value.replace(',', '.'));
+    }
     if (input.dataset.photo) return savePhoto(input);
     if (!input.dataset.save) return;
     const value = input.type === 'checkbox' ? (input.checked ? 'done' : '') : input.value;

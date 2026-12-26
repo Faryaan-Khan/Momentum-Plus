@@ -1,10 +1,30 @@
 # Gallery
 
-Every page and component of Momentum+ v0.5. The data comes from a demo account.
+Every page and component of Momentum+ v0.6. The data comes from a demo account.
 
 **[Try the components yourself](https://faryaan-khan.github.io/Momentum-Plus/demo/)**: hover, press and type in your browser. Nothing to install.
 
 ## Components
+
+### Mood, sleep, water and steps
+
+![Four glass boxes: a pink sky for mood, a night sky for sleep, the sea for water and a sunset for steps](gallery/day-cards.png)
+
+### Hours Slept
+
+![Nights as stars on a dusk sky, joined by a line](gallery/sleep.png)
+
+### Today's Target
+
+![A glass globe filled with blossom to 80%, in front of a lake](gallery/target.png)
+
+### Habits Completed
+
+![A garden where every day is a blossom tree, taller when more habits were done](gallery/garden.png)
+
+### Boxes that open their page
+
+![Active habits, Habits logged, the streak and the medal, each with its own edge](gallery/stats.png)
 
 ### Streak fires
 
@@ -48,13 +68,13 @@ Every page and component of Momentum+ v0.5. The data comes from a demo account.
 
 ![Dashboard](gallery/dashboard.png)
 
-### Fire road
+### Streak Journey
 
-![The fire road](fire-road.png)
+![The Streak Journey](fire-road.png)
 
-### Medal road
+### Achievement Journey
 
-![The medal road](medal-road.png)
+![The Achievement Journey](medal-road.png)
 
 ### My Habits
 

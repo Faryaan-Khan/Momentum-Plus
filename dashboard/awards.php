@@ -65,17 +65,17 @@ function medal_card(array $habits) {
 <?php }
 
 // The two boxes on top of the dashboard. A click opens their road
-function road_box($link, $class, $picture, $name, $count, $text, $bar) { ?>
-        <a class="card award achievement <?= $class ?>" href="<?= $link ?>"><?= $picture ?><h3><?= $name ?></h3><p><strong data-count><?= $count ?></strong> <?= $text ?></p><div class="bar <?= $class ?>" style="--value:<?= $bar ?>"></div></a>
+function road_box($link, $class, $frame, $picture, $name, $count, $text, $bar) { ?>
+        <a class="card award achievement <?= $class ?>" href="<?= $link ?>"><?= $frame ?><?= $picture ?><h3><?= $name ?></h3><p><strong data-count><?= $count ?></strong> <?= $text ?></p><div class="bar <?= $class ?>" style="--value:<?= $bar ?>"></div></a>
 <?php }
 
 function fire_box($streak) {
     [$level, $name, , , $bar] = fire($streak);
-    road_box('fires.php', $level ? "fire$level" : 'none', "<img class=\"fire\" src=\"fire-$level.svg\" alt=\"\">", $name ?? 'No fire yet', $streak, 'day streak', $bar);
+    road_box('fires.php', $level ? "fire$level" : 'none', "<canvas class=\"frame flames\" data-level=\"$level\" aria-hidden=\"true\"></canvas>", "<img class=\"fire\" src=\"fire-$level.svg\" alt=\"\">", $name ?? 'No fire yet', $streak, 'day streak', $bar);
 }
 
 function medal_box(array $habits) {
     [$medal, , , $bar] = medal($habits);
     $badges = count_badges($habits);
-    road_box('medals.php', strtolower($medal ?? 'none'), coin($medal), $medal ?? 'No medal yet', $badges, 'active ' . ($badges === 1 ? 'badge' : 'badges'), $bar);
+    road_box('medals.php', strtolower($medal ?? 'none'), file_get_contents('frame-' . strtolower($medal ?? 'bronze') . '.svg'), coin($medal), $medal ?? 'No medal yet', $badges, 'active ' . ($badges === 1 ? 'badge' : 'badges'), $bar);
 }

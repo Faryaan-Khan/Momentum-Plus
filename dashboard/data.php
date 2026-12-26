@@ -15,7 +15,9 @@ const FIRES = ['Spark' => 1, 'Flame' => 7, 'Blaze' => 30, 'Inferno' => 100, 'Nov
 // Habits can be ticked today and this many days back. Below 7, or Bronze could be earned in one go
 const LATE_DAYS = 3;
 const CATEGORIES = ['Fitness' => 'amber', 'Study' => 'purple', 'Sleep' => 'red', 'Nutrition' => 'blue', 'Mindfulness' => 'pink', 'Productivity' => 'green'];
-const MOODS = [1 => ['😞', 'Awful'], ['😕', 'Bad'], ['😐', 'Okay'], ['🙂', 'Good'], ['😄', 'Great']];
+const MOODS = [1 => 'Awful', 'Bad', 'Okay', 'Good', 'Great'];
+// The most a day can hold, and how many decimals the database keeps
+const DAY_LIMITS = ['SleepHours' => [24, 1, 'hours of sleep'], 'WaterLitres' => [10, 2, 'litres of water'], 'Steps' => [100000, 0, 'steps']];
 const GENDERS = ['Female', 'Male', 'Other'];
 // Saved name => label. Everyone but Simple has a picture in people/
 const AVATARS = ['default' => 'Simple', 'boy' => 'Leo', 'girl' => 'Mia', 'omar' => 'Omar', 'amara' => 'Amara', 'kenji' => 'Kenji', 'sofia' => 'Sofia', 'walter' => 'Walter', 'rose' => 'Rose', 'bruno' => 'Bruno', 'priya' => 'Priya', 'finn' => 'Finn', 'layla' => 'Layla', 'diego' => 'Diego', 'grace' => 'Grace', 'zoe' => 'Zoe', 'nora' => 'Nora'];
@@ -67,6 +69,19 @@ function valid_day($day, $today, $from = '2000-01-01') {
     return $date && $date->format('Y-m-d') === $day && $day >= $from && $day <= $today;
 }
 
+// Says what is wrong with a mood, sleep, water or steps value; an empty one clears it
+function day_problem($field, $value) {
+    if ($field === 'Mood') {
+        return $value === '' || (is_string($value) && preg_match('/^[1-5]$/D', $value)) ? '' : 'Pick one of the five moods.';
+    }
+    if (!isset(DAY_LIMITS[$field])) {
+        return 'That did not save. Please try again.';
+    }
+    [$max, $decimals, $unit] = DAY_LIMITS[$field];
+    $number = $decimals ? "/^\d+(\.\d{1,$decimals})?$/D" : '/^\d+$/D';
+    return $value === '' || (is_string($value) && preg_match($number, $value) && $value <= $max) ? '' : 'Enter 0 to ' . number_format($max) . " $unit.";
+}
+
 function day_name($day, $today) {
     return match ($day) {
         $today => 'Today',
@@ -108,7 +123,9 @@ function day_score(array $habits, $day) {
 function percent(array $habits, array $days) {
     $scores = array_map(fn($day) => day_score($habits, $day), $days);
     $due = array_sum(array_column($scores, 1));
-    return $due ? (int) round(100 * array_sum(array_column($scores, 0)) / $due) : null;
+    $done = array_sum(array_column($scores, 0));
+    // 100% only when everything is done, so 99.9% stays 99%
+    return $due ? ($done < $due ? min(99, (int) round(100 * $done / $due)) : 100) : null;
 }
 
 // The first badge this habit has not earned: [name, days needed, days to go]
@@ -170,6 +187,11 @@ function curve(array $points) {
         $path .= $i ? "C$middle {$points[$i - 1][1]} $middle $y $x $y" : "M$x $y";
     }
     return $path;
+}
+
+// The top of a chart's scale: the first multiple of 4 that fits every value, so its five lines are whole numbers
+function chart_top(array $values) {
+    return 4 * max(1, (int) ceil(max([0, ...$values]) / 4));
 }
 
 function query($sql, ...$values) {

@@ -59,10 +59,10 @@ switch ($_POST['action'] ?? '') {
         break;
 
     case 'day':
-        $limits = ['Mood' => 5, 'SleepHours' => 24, 'WaterLitres' => 10, 'Steps' => 100000];
         $field = $_POST['field'] ?? '';
-        if (!isset($limits[$field]) || ($value !== '' && (!is_numeric($value) || $value < 0 || $value > $limits[$field]))) {
-            refuse('That number does not look right.');
+        $problem = day_problem($field, $value);
+        if ($problem) {
+            refuse($problem);
         }
         $value = $value === '' ? null : $value;
         query("INSERT INTO DayLogs (UserID, Day, $field) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE $field = ?", $userID, $day, $value, $value);
