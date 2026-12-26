@@ -111,10 +111,11 @@ const trees = (() => {
         Object.assign(canvas.style, { width: `${width}px`, height: `${height}px` });
     }
 
-    // A glass globe. Blossoms drop in from above and fill it from the bottom
+    // A glass globe. Blossoms drop in from above and fill it from the bottom. At rest, 28% shows exactly 28% of them
     const GLOBE = 200;
     const RADIUS = 88;
     let drops;
+    const fills = new WeakMap();
     function globe(canvas, v) {
         if (!drops) {
             const r = dice(11);
@@ -130,6 +131,11 @@ const trees = (() => {
             // The lowest land first and lie in front
             drops.sort((a, b) => a.rank - b.rank).forEach((d, i) => { d.at = 1 - (i + 1) / drops.length; });
         }
+        // Which part changes: from where it was to where it goes. Only those blossoms move
+        const value = Number(getComputedStyle(canvas).getPropertyValue('--value')), was = fills.get(canvas);
+        const from = was?.value === value ? was.from : was?.v ?? v;
+        fills.set(canvas, { value, from, v });
+        const low = Math.min(from, value), high = Math.max(from, value), part = high > low ? clamp((v - low) / (high - low)) : 1;
         resize(canvas, GLOBE, GLOBE);
         const c = canvas.getContext('2d'), middle = GLOBE / 2;
         const base = () => c.setTransform(sharp, 0, 0, sharp, middle * sharp, middle * sharp);
@@ -146,8 +152,9 @@ const trees = (() => {
         c.save();
         c.clip();
         for (const d of drops) {
-            const t = clamp((v * 1.1 - d.at) * 10);
-            if (t && v) stamp(c, d.look > .87 ? 0 : 1, d.shade, d.size * Math.min(1, t * 2), d.turn + (1 - t) * 3, middle + d.x, middle + d.y - (1 - t) ** 2 * 60);
+            if (d.at >= high) continue;
+            const t = d.at < low ? 1 : clamp((part * 1.3 - (d.at - low) / (high - low)) / .3);
+            if (t) stamp(c, d.look > .87 ? 0 : 1, d.shade, d.size * Math.min(1, t * 2), d.turn + (1 - t) * 3, middle + d.x, middle + d.y - (1 - t) ** 2 * 60);
         }
         base();
         round(RADIUS, shade(-8, -14, RADIUS / 2, [0, 'rgba(20, 6, 40, 0)'], [.86, 'rgba(20, 6, 40, .26)'], [1, 'rgba(255, 255, 255, .2)']));

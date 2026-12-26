@@ -162,7 +162,7 @@ include 'top.php';
                     <div class="valley" aria-hidden="true"><?= str_repeat('<i></i>', 11) ?></div>
                     <h2><?= $day === $today ? "Today's Target" : 'Target' ?></h2>
                     <?php peek('blooms', 'Habits completed graph') ?>
-                    <div class="ring" style="--value:<?= $due ? round($done / $due, 3) : 0 ?>"><canvas aria-hidden="true"></canvas><b><?= $due ? round(100 * $done / $due) : 0 ?>%</b></div>
+                    <div class="ring" style="--value:<?= ($percent = $due ? round(100 * $done / $due) : 0) / 100 ?>"><canvas aria-hidden="true"></canvas><b><?= $percent ?>%</b></div>
                     <p><?= $due ? ($done === $due ? 'All done, well done!' : "$done of $due habits done") : 'Nothing due' ?></p>
                 </section>
                 <?php opened('blooms') ?>
