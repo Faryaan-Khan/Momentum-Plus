@@ -41,12 +41,34 @@ addEventListener('click', (event) => {
 });
 addEventListener('keydown', (event) => { if (event.key === 'Escape') { closeDropdowns(); closePopups(); document.activeElement.closest('.achievement button')?.blur(); } });
 
+// The highlight in the Daily Log follows the mouse, also when the page scrolls under it
+let mouse;
+function glide() {
+    const bar = document.querySelector('.glide');
+    if (!bar) return;
+    const row = mouse && document.elementFromPoint(...mouse)?.closest('tbody tr');
+    const old = document.querySelector('tr.over');
+    if (row === old) return;
+    old?.classList.remove('over');
+    bar.classList.toggle('on', Boolean(row));
+    if (!row) return;
+    row.classList.add('over');
+    // Coming from outside the table it appears in place, without flying in
+    if (!old) bar.style.transition = 'opacity .2s ease';
+    Object.assign(bar.style, { width: `${row.offsetWidth}px`, height: `${row.offsetHeight}px`, transform: `translateY(${row.offsetTop}px)` });
+    if (!old) { bar.getBoundingClientRect(); bar.style.transition = ''; }
+}
+addEventListener('pointermove', (event) => { mouse = event.pointerType === 'mouse' && [event.clientX, event.clientY]; glide(); });
+addEventListener('scroll', glide, { passive: true });
+document.documentElement.addEventListener('pointerleave', () => { mouse = null; glide(); });
+
 // A clicked day stays pressed in until another one, or itself, is clicked
 addEventListener('click', (event) => {
     const row = event.target.closest('tbody tr');
     if (!row || event.target.closest('a')) return;
-    document.querySelector('tr.picked:not(:hover)')?.classList.remove('picked');
-    row.classList.toggle('picked');
+    const old = document.querySelector('tr.picked');
+    old?.classList.remove('picked');
+    row.classList.toggle('picked', row !== old);
 });
 
 // The four boxes play their animation first, then open their page
