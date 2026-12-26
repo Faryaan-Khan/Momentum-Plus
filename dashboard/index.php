@@ -200,6 +200,7 @@ include 'top.php';
             <ul class="todos" id="todos">
                 <?php foreach (often_first($habits, $day) as $id => $habit): $status = $habit['log'][$day] ?? ''; $save = ['action' => 'log', 'id' => $id, 'day' => $day]; ?>
                 <li class="habit <?= CATEGORIES[$habit['Category']] . ' ' . $status ?>">
+                    <?= gem(CATEGORY_ICONS[$habit['Category']]) ?>
                     <label for="habit<?= $id ?>"><small><?= $habit['Category'] ?></small><span><?= e($habit['Name']) ?></span></label>
                     <button type="button" id="skip<?= $id ?>" title="Skipping keeps your streak" aria-pressed="<?= $status === 'skipped' ? 'true' : 'false' ?>" aria-label="Skip <?= e($habit['Name']) ?>" <?= saves($save + ['value' => $status === 'skipped' ? '' : 'skipped']) ?> <?= $late ?>>Skip</button>
                     <input type="checkbox" id="habit<?= $id ?>" <?= $status === 'done' ? 'checked' : '' ?> <?= saves($save) ?> <?= $late ?>>

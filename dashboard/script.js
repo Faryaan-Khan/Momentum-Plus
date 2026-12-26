@@ -787,15 +787,18 @@ function show(page) {
     // Ticking a habit further down does not throw its list back to the top
     const tops = [...document.querySelectorAll('.todos, .goals, .timeline, #note-list')].map((list) => [list.id, list.scrollTop]);
     const order = [...document.querySelectorAll('.manage')].map((card) => card.id);
+    // A habit someone was still writing. Once it is saved, its value is the default one
+    const draft = document.getElementById('new');
     for (const part of document.querySelectorAll('[data-live]')) {
         const next = page.getElementById(part.id);
         next.open = part.open;
         part.replaceWith(next);
     }
+    if (draft && draft.elements.name.value !== draft.elements.name.defaultValue) document.getElementById('new').replaceWith(draft);
     wind();
     tell();
-    // My Habits: ticking an earlier day does not move its card away. It gets its new place on the next visit
-    const rank = (card) => order.indexOf(card.id) + 1 || order.length + 1;
+    // My Habits: ticking an earlier day does not move its card away. It gets its new place on the next visit. A new habit comes first
+    const rank = (card) => order.indexOf(card.id);
     [...document.querySelectorAll('.manage')].sort((a, b) => rank(a) - rank(b)).forEach((card) => card.parentElement.append(card));
     // Before anything looks at the new page, so the arrow does not turn again
     arrows();
@@ -1025,10 +1028,22 @@ addEventListener('click', (event) => {
         form.name.removeAttribute('aria-invalid');
         form.id.value = habit.id ?? '';
         form.name.value = habit.name ?? '';
-        form.category.value = habit.category ?? form.querySelector('li').textContent.trim();
-        document.getElementById('habit-title').textContent = habit.id ? 'Edit Habit' : 'New Habit';
+        if (habit.category) form.category.value = habit.category;
+        document.getElementById('habit-title').textContent = habit.id ? 'Change this habit' : 'What do you want to work on?';
+        form.querySelector('.send').textContent = habit.id ? 'Save' : 'Add habit';
+        form.querySelector('.ideas').hidden = Boolean(habit.id);
+        const remove = form.querySelector('[data-confirm]');
+        remove.hidden = !habit.id;
+        remove.dataset.about = `"${habit.name}" and all of its history will be gone.`;
+        remove.dataset.save = JSON.stringify({ action: 'delete_habit', id: habit.id });
+        dress(form);
         dialog.showModal();
-        form.name.focus();
+        if (habit.id) form.name.focus();
+    } else if (button.dataset.idea) {
+        button.form.elements.name.value = button.textContent.trim();
+        button.form.elements.name.removeAttribute('aria-invalid');
+        dress(button.form);
+        button.form.elements.name.focus();
     } else if (button.dataset.add) {
         const input = button.parentElement.querySelector('input');
         const old = Number(input.value.replace(',', '.'));
@@ -1040,6 +1055,7 @@ addEventListener('click', (event) => {
         input.dispatchEvent(new Event('change', { bubbles: true }));
     } else if (button.dataset.confirm) {
         // Asks first. The Delete button in there does what this one would have done
+        button.closest('dialog')?.close();
         document.getElementById('sure-title').textContent = button.dataset.confirm;
         document.getElementById('sure-about').textContent = button.dataset.about;
         document.getElementById('yes').dataset.save = button.dataset.save;
@@ -1051,6 +1067,23 @@ addEventListener('click', (event) => {
         button.closest('dialog').close();
     }
 });
+
+// A new or changed habit: the category sets the colour and the ideas, the name sets the icon
+function dress(form) {
+    const tile = form.querySelector('.cats :checked')?.parentElement;
+    form.querySelector('.fold').className = tile ? `fold open ${tile.className}` : 'fold';
+    if (!tile) return;
+    const name = form.elements.name.value;
+    const line = form.querySelector('.line');
+    const words = JSON.parse(line.dataset.words);
+    const icon = Object.keys(words).find((icon) => new RegExp(words[icon], 'i').test(name)) ?? tile.dataset.icon;
+    line.querySelector('use').setAttribute('href', `#icon-${icon}`);
+    form.querySelectorAll('.ideas button').forEach((idea) => {
+        idea.hidden = idea.dataset.idea !== form.elements.category.value;
+        idea.setAttribute('aria-pressed', idea.textContent.trim() === name);
+    });
+}
+addEventListener('input', ({ target }) => { if (target.form?.querySelector('.cats')) dress(target.form); });
 
 // A number that is too high turns red, and in a form also a box that is empty or not right
 const wrong = (input) => Boolean((input === search && lost) || (input.form && !input.validity.valid) || (input.dataset.max && !(Number(input.value.replace(',', '.')) <= input.dataset.max)));

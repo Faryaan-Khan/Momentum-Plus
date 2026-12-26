@@ -146,3 +146,5 @@ This version is designed and maintained by [Faryaan Khan](https://github.com/Far
 
 - Login and sign-up pages designed by Faryaan Khan, starting from the neumorphism form in [Colorlib login-forms](https://github.com/puikinsh/login-forms) by Aigars Silkalns. The sign-up fields, date picker, extra styling and PHP connection were added for Momentum+.
 - Date picker from [Neumorphism UI](https://github.com/themesberg/neumorphism-ui-bootstrap) by Themesberg (MIT).
+
+The habit photos are CC0, from StockSnap: [water](https://stocksnap.io/photo/glass-water-SVHF6MUWVZ) by Krzysztof Puszczyński, [food](https://stocksnap.io/photo/apple-fruit-HBYTKRWJZB) by The World is a Stage, [fitness](https://stocksnap.io/photo/hiking-hikers-820A2B4E00) by David Marcu, [study](https://stocksnap.io/photo/books-reading-CN63QSUO8C) by Aaron Burden, [sleep](https://stocksnap.io/photo/moon-night-DVJ8TI7H1H) by Free Nature Stock, [lotus](https://stocksnap.io/photo/flowers-nature-BBJRN5PXFN) by Tj Holowaychuk, [plan](https://stocksnap.io/photo/writing-hand-2FRRD2PUVA) by Kristin Hardwick.
