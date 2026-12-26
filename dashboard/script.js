@@ -158,6 +158,12 @@ addEventListener('click', (event) => {
     refresh(++latest).catch(() => location.reload());
 });
 
+// Runs the sky on the page's own clock, so it does not jump back when a save swaps the page
+function sky() {
+    document.querySelector('.heaven')?.getAnimations({ subtree: true }).forEach((move) => { move.startTime = 0; });
+}
+sky();
+
 function show(page) {
     const focused = document.activeElement;
     // Someone is still typing: their own save refreshes the page next
@@ -168,6 +174,7 @@ function show(page) {
         next.open = part.open;
         part.replaceWith(next);
     }
+    sky();
     // Rings move from the old value to the new one
     document.querySelectorAll('.ring').forEach((ring, i) => {
         const value = ring.style.getPropertyValue('--value');

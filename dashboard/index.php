@@ -122,6 +122,7 @@ include 'top.php';
         </section>
 
         <section class="card wide sky">
+            <div class="heaven" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
             <div class="row"><h2>Hours Slept</h2>
                 <nav class="ranges" aria-label="Days to show">
                     <?php foreach ([7, 30] as $days): ?><a href="?day=<?= $day ?>&amp;sleep=<?= $days ?>" id="sleep<?= $days ?>" data-swap <?= $days === $range ? 'aria-current="true"' : '' ?>><?= $days ?> days</a><?php endforeach ?>
