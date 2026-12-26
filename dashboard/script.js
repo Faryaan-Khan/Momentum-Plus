@@ -84,9 +84,6 @@ addEventListener('click', (event) => {
     if (row !== old && !event.target.closest('a')) row?.classList.add('picked');
 });
 
-// Coming from Recent Activity, the day you clicked is selected
-if (location.hash.startsWith('#day')) document.getElementById(location.hash.slice(1))?.classList.add('picked');
-
 // The four boxes play their animation first, then open their page
 addEventListener('click', (event) => {
     const box = event.target.closest('a.award');

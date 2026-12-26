@@ -16,7 +16,7 @@ include 'top.php';
                     <thead><tr><th>Day<th>Habits<th>Mood<th>Sleep<th>Water<th>Steps<th>Activity</tr></thead>
                     <tbody>
                         <?php foreach ($days as $day): [$done, $due] = day_score($habits, $day); $entry = $log[$day] ?? []; ?>
-                        <tr id="day<?= $day ?>" data-search>
+                        <tr data-search>
                             <th scope="row"><a href="./?day=<?= $day ?>"><?= day_name($day, $today) ?></a></th>
                             <td><?= $due ? "$done of $due" : '&ndash;' ?></td>
                             <td><?= isset($entry['Mood']) ? '<span class="mood">' . MOODS[$entry['Mood']] . icon("mood-{$entry['Mood']}") . '</span>' : '&ndash;' ?></td>

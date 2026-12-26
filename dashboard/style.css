@@ -698,13 +698,13 @@ main > .road { height: auto; width: 100%; max-width: 1350px; justify-self: cente
 :is(.timeline, .pick li) use { filter: drop-shadow(0 1.5px 1px rgba(0, 0, 0, .35)); }
 .timeline p { flex: 1; min-width: 0; line-height: 1.35; overflow-wrap: anywhere; }
 .timeline :is(b, p a) { display: block; font-weight: 500; color: #111; }
-/* On the dashboard the whole row is the link */
+/* On the dashboard the whole row of an exercise is the link */
 .timeline p a::after { content: ''; position: absolute; inset: 0; border-radius: 18px; transition: background .25s ease; }
 .timeline p a:hover::after { background: rgba(60, 60, 90, .06); }
 .timeline p a:focus-visible { outline: 0; }
 .timeline p a:focus-visible::after { outline: 2px solid var(--purple); outline-offset: -2px; }
 /* The row you came for lights up for a moment */
-.timeline li, tbody tr[id] { scroll-margin: 160px; }
+.timeline li { scroll-margin: 160px; }
 .timeline li:target { border-radius: 18px; animation: landed 2.4s ease-out; }
 @keyframes landed { 0%, 45% { background: color-mix(in srgb, var(--c) 20%, transparent); } }
 .timeline small, .timeline span { font-size: 13px; color: var(--muted); }

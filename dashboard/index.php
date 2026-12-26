@@ -63,7 +63,7 @@ usort($goals, fn($a, $b) => $a['left'] <=> $b['left']);
 $events = array_map(fn($activity) => [$activity['Day'], $activity['Name'], 'Exercise', $activity['Minutes'] . ' min', ...EXERCISE_ICONS[strtolower($activity['Name'])] ?? ['rose', 'heart'], "fitness.php#activity$activity[ActivityID]"], $activities);
 foreach ($habits as $habit) {
     foreach (array_slice(array_keys($habit['log'], 'done'), -5) as $date) {
-        $events[] = [$date, $habit['Name'], $habit['Category'], 'Done', CATEGORIES[$habit['Category']], CATEGORY_ICONS[$habit['Category']], "log.php#day$date"];
+        $events[] = [$date, $habit['Name'], $habit['Category'], 'Done', CATEGORIES[$habit['Category']], CATEGORY_ICONS[$habit['Category']], null];
     }
 }
 usort($events, fn($a, $b) => $b[0] <=> $a[0]);
@@ -284,7 +284,7 @@ include 'top.php';
                     <h3><?= day_name($date, $today) ?></h3>
                     <ul>
                         <?php foreach ($rows as [, $name, $kind, $detail, $color, $picture, $page]): ?>
-                        <li class="<?= $color ?>"><?= icon($picture) ?><p><a href="<?= $page ?>"><?= e($name) ?></a><small><?= $kind ?></small></p><span><?= $detail ?></span></li>
+                        <li class="<?= $color ?>"><?= icon($picture) ?><p><?= $page ? "<a href=\"$page\">" . e($name) . '</a>' : '<b>' . e($name) . '</b>' ?><small><?= $kind ?></small></p><span><?= $detail ?></span></li>
                         <?php endforeach ?>
                     </ul>
                     <?php endforeach ?>
