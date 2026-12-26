@@ -88,7 +88,7 @@
     // About 30 pictures a second. The box is looked up each time, because saving replaces it
     let last = -99;
     function burn(now) {
-        if (now - last > (calm ? 500 : 30)) {
+        if (now - last > (calm ? 500 : 30) && !document.body.classList.contains('leaving')) {
             last = now;
             for (const canvas of document.querySelectorAll('canvas.flames')) {
                 const { top, bottom } = canvas.getBoundingClientRect();

@@ -49,27 +49,54 @@ addEventListener('click', (event) => {
     if (box.classList.contains('go')) return;
     const wait = Number(box.dataset.wait ?? 750);
     box.classList.add('go');
-    if (box.dataset.wait) setTimeout(() => leave(box.querySelector('.sheet')), wait - 800);
+    const page = box.querySelector('.sheet');
+    if (box.dataset.wait) setTimeout(prepare(page), wait - (page ? 1000 : 800));
     setTimeout(() => { location.href = box.href; }, wait);
 });
 // Also when the browser's back button brings the page back as it was
 addEventListener('pageshow', () => {
     document.querySelector('.go')?.classList.remove('go');
     document.querySelector('.veil')?.remove();
+    body.classList.remove('leaving', 'gone');
 });
 
-// The dashboard fades away. With the open book, the whole book flies towards you
-function leave(page) {
+// The dashboard fades away. With the open book, the whole book flies towards you.
+// Everything heavy happens at the click, so the flight itself only moves and fades finished pictures
+function prepare(page) {
     const veil = document.body.appendChild(Object.assign(document.createElement('div'), { className: 'veil' }));
-    veil.animate({ backgroundColor: ['transparent', getComputedStyle(body).getPropertyValue('--bg')] }, { duration: 400, delay: page ? 300 : 350, fill: 'forwards' });
-    if (!page) return;
-    const { left, top, width, height } = page.getBoundingClientRect();
-    const zoom = 1.2 * Math.max(innerWidth / width, innerHeight / height);
-    const sheet = veil.appendChild(page.cloneNode());
-    // Drawn at its final size and shrunk onto the book, so it stays sharp
-    Object.assign(sheet.style, { width: `${width * zoom}px`, height: `${height * zoom}px` });
-    sheet.animate({ transform: [`translate(${left}px, ${top}px) scale(${1 / zoom})`, `translate(${(innerWidth - width * zoom) / 2}px, ${(innerHeight - height * zoom) / 2}px)`] }, { duration: 800, easing: 'cubic-bezier(.6, 0, .7, .5)', fill: 'forwards' });
-    sheet.animate({ opacity: [1, 0] }, { duration: 300, delay: 480, fill: 'forwards' });
+    const cover = veil.appendChild(document.createElement('i'));
+    if (!page) return () => cover.animate({ opacity: [0, 1] }, { duration: 400, delay: 350, fill: 'forwards' });
+    // Still pictures of the book: a large one, and a small one on top that looks sharp at the start.
+    // The drawing itself would be redrawn at every size, which stutters
+    const book = veil.appendChild(document.createElement('div'));
+    const wide = Math.min(1600, 1.2 * innerWidth);
+    const high = wide * page.naturalHeight / page.naturalWidth;
+    Object.assign(book.style, { width: `${wide}px`, height: `${high}px` });
+    const [, first] = [1, 4].map((part) => {
+        const still = book.appendChild(document.createElement('canvas'));
+        Object.assign(still, { width: wide / part, height: high / part });
+        still.getContext('2d').drawImage(page, 0, 0, still.width, still.height);
+        return still;
+    });
+    return () => {
+        body.classList.add('leaving');
+        const { left, top, width, height } = page.getBoundingClientRect();
+        const small = width / wide;
+        const big = 1.2 * Math.max(innerWidth / wide, innerHeight / high);
+        const [x, y] = [left + width / 2, top + height / 2];
+        // Grows by the same share in every step, like a camera that moves closer
+        const steps = Array.from({ length: 31 }, (_, i) => {
+            const t = i / 30;
+            const scale = small * (big / small) ** (t * t * (3 - 2 * t));
+            const way = (scale - small) / (big - small);
+            return `translate(${x + (innerWidth / 2 - x) * way}px, ${y + (innerHeight / 2 - y) * way}px) translate(-50%, -50%) scale(${scale})`;
+        });
+        book.animate({ transform: steps }, { duration: 1000, fill: 'forwards' });
+        book.animate({ opacity: [1, 1] }, { duration: 650, fill: 'forwards' });
+        book.animate({ opacity: [1, 0] }, { duration: 300, delay: 650, fill: 'forwards' });
+        first.animate({ opacity: [1, 0] }, { duration: 150, delay: 430, fill: 'forwards' });
+        cover.animate({ opacity: [0, 1] }, { duration: 350, delay: 120, fill: 'forwards' }).onfinish = () => body.classList.add('gone');
+    };
 }
 
 // A road opens where the user is now, also after a reload

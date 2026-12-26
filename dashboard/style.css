@@ -315,9 +315,15 @@ a.award .bar::after { height: 2px; }
 @keyframes open { to { transform: rotateY(-176deg); } }
 @keyframes vanish { to { opacity: 0; } }
 @keyframes appear { to { opacity: 1; } }
+/* Everything else holds still while the book flies in, and rests once it is hidden, so the flight stays smooth */
+.leaving main *, .leaving main ::before, .leaving main ::after { animation-play-state: paused !important; }
+.gone main { visibility: hidden; }
 /* Covers the dashboard while the next page loads */
-.veil { position: fixed; inset: 0; z-index: 20; overflow: hidden; }
-.veil img { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; }
+.veil { position: fixed; inset: 0; z-index: 20; overflow: hidden; pointer-events: none; }
+.veil i { position: absolute; inset: 0; background: var(--bg); opacity: 0; will-change: opacity; }
+.veil div { position: absolute; left: 0; top: 0; opacity: 0; will-change: transform, opacity; }
+.veil canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.veil canvas + canvas { will-change: opacity; }
 
 /* The moving decoration along the inner edge of the four boxes */
 .frame { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; border-radius: inherit; overflow: hidden; pointer-events: none; }
