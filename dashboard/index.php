@@ -159,6 +159,7 @@ include 'top.php';
         <div class="column wide">
             <div class="pair">
                 <section class="card center target">
+                    <div class="valley" aria-hidden="true"><?= str_repeat('<i></i>', 11) ?></div>
                     <h2><?= $day === $today ? "Today's Target" : 'Target' ?></h2>
                     <?php peek('blooms', 'Habits completed graph') ?>
                     <div class="ring" style="--value:<?= $due ? round($done / $due, 3) : 0 ?>"><canvas aria-hidden="true"></canvas><b><?= $due ? round(100 * $done / $due) : 0 ?>%</b></div>

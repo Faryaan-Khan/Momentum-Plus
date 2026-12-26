@@ -1,4 +1,4 @@
-// The trees in Habits completed and the wreath in Today's Target. --v (0 to 1) says how far they have grown, CSS moves it, and this draws them.
+// The trees in Habits completed and the glass globe in Today's Target. --v (0 to 1) says how far they have grown, CSS moves it, and this draws them.
 // Every leaf slowly turns into a blossom, so a better day is taller and more purple
 const trees = (() => {
     const TALL = 206;
@@ -31,7 +31,7 @@ const trees = (() => {
     let sharp;
     function prepare() {
         sharp = devicePixelRatio;
-        // Finer than the screen, as the wreath shows them larger
+        // Finer than the screen, as the globe shows them larger
         const fine = sharp * 1.5;
         sprites = Object.assign(document.createElement('canvas'), { width: Math.ceil(SHADES * SPRITE * fine), height: Math.ceil(2 * SPRITE * fine) });
         const c = sprites.getContext('2d');
@@ -111,43 +111,52 @@ const trees = (() => {
         Object.assign(canvas.style, { width: `${width}px`, height: `${height}px` });
     }
 
-    // A ring of thin twigs. Leaves come out clockwise from the top, and blossoms open behind them
-    const WREATH = 224;
-    const RADIUS = 74;
-    let sprigs;
-    function wreath(canvas, v) {
-        if (!sprigs) {
-            const r = dice(7);
-            sprigs = Array.from({ length: 380 }, (_, i) => {
-                const away = (r() + r() + r() - 1.5) * 21, at = (i + r()) / 380, look = r();
-                return { at, away, look, size: .62 + r() * .5, turn: r() * 2 * Math.PI, light: .5 - Math.cos(at * 2 * Math.PI) * -.2 + away * .012 + (look - .5) * .4 };
-            }).sort((a, b) => a.light - b.light);
+    // A glass globe. Blossoms drop in from above and fill it from the bottom
+    const GLOBE = 200;
+    const RADIUS = 88;
+    let drops;
+    function globe(canvas, v) {
+        if (!drops) {
+            const r = dice(11);
+            drops = [];
+            for (let y = 8 - RADIUS; y < RADIUS - 3; y += 7.4) {
+                const half = Math.sqrt(Math.max(0, (RADIUS - 7) ** 2 - y * y));
+                for (let x = -half; x <= half; x += 9.2) {
+                    const look = r(), px = x + (r() - .5) * 6, py = y + (r() - .5) * 5, edge = (px * px + py * py) / RADIUS ** 2;
+                    const light = .62 - px / RADIUS * .16 - py / RADIUS * .2 - edge * .22 + (look - .5) * .42;
+                    drops.push({ x: px, y: py, look, shade: Math.round(clamp(light) * (SHADES - 1)), size: .8 + r() * .47, turn: r() * 2 * Math.PI, rank: py + (look - .5) * 12 + Math.sin(px / 26 + 1) * 4 });
+                }
+            }
+            // The lowest land first and lie in front
+            drops.sort((a, b) => a.rank - b.rank).forEach((d, i) => { d.at = 1 - (i + 1) / drops.length; });
         }
-        resize(canvas, WREATH, WREATH);
-        const c = canvas.getContext('2d'), middle = WREATH / 2;
+        resize(canvas, GLOBE, GLOBE);
+        const c = canvas.getContext('2d'), middle = GLOBE / 2;
+        const base = () => c.setTransform(sharp, 0, 0, sharp, middle * sharp, middle * sharp);
+        const round = (r, fill) => { c.beginPath(); c.arc(0, 0, r, 0, 7); c.fillStyle = fill; c.fill(); };
+        const shade = (x, y, r, ...stops) => { const g = c.createRadialGradient(x, y, r, 0, 0, RADIUS); stops.forEach(([at, color]) => g.addColorStop(at, color)); return g; };
+        const shine = (r, from, to, width, light) => { c.beginPath(); c.arc(0, 0, r, Math.PI * from, Math.PI * to); c.lineWidth = width; c.strokeStyle = `rgba(255, 255, 255, ${light})`; c.stroke(); };
         c.setTransform(1, 0, 0, 1, 0, 0);
         c.clearRect(0, 0, canvas.width, canvas.height);
-        c.setTransform(sharp, 0, 0, sharp, middle * sharp, middle * sharp);
-        for (const [color, wave, phase, thick] of [['#3b2c38', 3, 0, 3.4], ['#6e5560', 3.4, 2.1, 2.4], ['#957a86', 3, 4.2, 1.3]]) {
-            c.beginPath();
-            for (let i = 0; i <= 120; i++) {
-                const a = i / 60 * Math.PI, d = RADIUS + Math.sin(a * 7 + phase) * wave;
-                c.lineTo(Math.sin(a) * d, -Math.cos(a) * d);
-            }
-            c.strokeStyle = color;
-            c.lineWidth = thick;
-            c.stroke();
+        // Its shadow on the water
+        c.setTransform(sharp * .7, 0, 0, sharp * .09, middle * sharp, (middle + 91) * sharp);
+        round(RADIUS, shade(0, 0, 0, [0, 'rgba(4, 36, 32, .5)'], [1, 'rgba(4, 36, 32, 0)']));
+        base();
+        round(RADIUS, shade(-20, -30, 10, [0, 'rgba(255, 255, 255, .1)'], [.75, 'rgba(6, 54, 48, .18)'], [1, 'rgba(255, 255, 255, .24)']));
+        c.save();
+        c.clip();
+        for (const d of drops) {
+            const t = clamp((v * 1.1 - d.at) * 10);
+            if (t && v) stamp(c, d.look > .87 ? 0 : 1, d.shade, d.size * Math.min(1, t * 2), d.turn + (1 - t) * 3, middle + d.x, middle + d.y - (1 - t) ** 2 * 60);
         }
-        for (const l of sprigs) {
-            // The start and the end meet at the top once everything is done
-            const past = v * 1.12 - l.at, out = soft(past * 14);
-            if (!out || !v) continue;
-            const a = l.at * 2 * Math.PI, d = RADIUS + l.away * out;
-            const open = l.look > .8 ? 0 : soft((past - .035 - l.look * .05) * 16);
-            const put = (row, k) => stamp(c, row, Math.round(clamp(l.light) * (SHADES - 1)), k, l.turn, middle + Math.sin(a) * d, middle - Math.cos(a) * d);
-            if (open < 1) put(0, l.size * out * (1 - open));
-            if (open) put(1, l.size * 1.2 * open);
-        }
+        base();
+        round(RADIUS, shade(-8, -14, RADIUS / 2, [0, 'rgba(20, 6, 40, 0)'], [.86, 'rgba(20, 6, 40, .26)'], [1, 'rgba(255, 255, 255, .2)']));
+        c.restore();
+        c.lineCap = 'round';
+        shine(RADIUS, 0, 2, 1.6, .72);
+        shine(RADIUS - 11, 1.1, 1.36, 6, .6);
+        shine(RADIUS - 11, 1.42, 1.45, 5, .6);
+        shine(RADIUS - 8, .1, .38, 3, .26);
     }
 
     function draw(canvas, v, column) {
@@ -211,7 +220,7 @@ const trees = (() => {
             // Nothing to draw on while the garden is closed
             if (!column || drawn.get(canvas) === now) continue;
             drawn.set(canvas, now);
-            (canvas.parentElement.matches('.ring') ? wreath : draw)(canvas, v, column);
+            (canvas.parentElement.matches('.ring') ? globe : draw)(canvas, v, column);
         }
         if (all.some(([canvas]) => canvas.parentElement.getAnimations().some((move) => move.transitionProperty === '--v'))) wake();
         else document.body.classList.remove('growing');

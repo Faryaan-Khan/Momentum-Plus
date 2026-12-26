@@ -235,8 +235,27 @@ main > .card { height: 100%; }
 .garden .plot span b { color: #1d5a50; }
 .garden .plot a span { right: auto; transform: translate(-50%, 6px); }
 .garden .plot a:is(:hover, :focus-visible) span { transform: translate(-50%, 0); }
-/* Today's target: glass like the boxes at the top, with a spring day in it and a wreath of blossom. --v is how much of it has grown */
+/* Today's target: glass like the boxes at the top, with a valley in spring behind it and a globe that fills with blossom. --v is how much of it has grown */
 .target { --edge: 9px; position: relative; isolation: isolate; border-radius: 24px; background: url(glass-target.svg) center / cover; box-shadow: 0 22px 30px -14px #2c7f6c, 9px 9px 18px #cbced1, -9px -9px 18px #fff; cursor: pointer; transition: transform .5s ease, box-shadow .5s ease; }
+/* What moves in the valley. Each piece is drawn once and then only shifted, turned or faded */
+.valley { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; }
+.valley i { position: absolute; inset: 0; background: url(glass-target-life.svg#clouds) center / 100% 100%; will-change: transform, opacity; animation: sail 48s ease-in-out infinite alternate; }
+.valley i:first-child { inset: 0 -15%; }
+.valley i:nth-child(2) { background-image: url(glass-target-life.svg#shine); animation: glisten 4.4s ease-in-out infinite; }
+.valley i:nth-child(3) { background-image: url(glass-target-life.svg#glint); animation: glisten 6.2s -2.6s ease-in-out infinite; }
+.valley i:nth-child(4) { background-image: url(glass-target-life.svg#grass); transform-origin: 50% 100%; animation: nod 6.5s ease-in-out infinite alternate; }
+.valley i:nth-child(5) { background-image: url(glass-target-life.svg#reeds); transform-origin: 50% 100%; animation: nod 4.7s -2s ease-in-out infinite alternate; }
+.valley i:nth-child(6) { background-image: url(glass-target-life.svg#bough); transform-origin: 0 0; animation: bough 5s ease-in-out infinite alternate; }
+.valley i:nth-child(n+7) { inset: 18% auto auto 4%; width: 7px; height: 9px; border-radius: 90% 10% 80% 30%; background: linear-gradient(#f6dfff, #c98be4); opacity: 0; animation: waft 17s linear infinite; }
+.valley i:nth-child(8) { left: 22%; top: 4%; scale: .8; animation-duration: 21s; animation-delay: -6s; }
+.valley i:nth-child(9) { left: 48%; top: 10%; scale: .65; animation-duration: 25s; animation-delay: -15s; }
+.valley i:nth-child(10) { left: 66%; top: 26%; scale: .9; animation-duration: 19s; animation-delay: -11s; }
+.valley i:nth-child(11) { left: 12%; top: 44%; scale: .7; animation-duration: 23s; animation-delay: -19s; }
+@keyframes sail { from { transform: translateX(-6%); } to { transform: translateX(6%); } }
+@keyframes glisten { 50% { opacity: .15; } }
+@keyframes nod { from { transform: skewX(-2.5deg); } to { transform: skewX(3deg); } }
+@keyframes bough { to { transform: rotate(1.8deg); } }
+@keyframes waft { 0% { opacity: 0; transform: rotate(0); } 12%, 70% { opacity: .85; } 100% { opacity: 0; transform: translate(170px, 210px) rotate(520deg) rotateX(300deg); } }
 .target:hover { transform: translateY(-4px); box-shadow: 0 30px 38px -14px #2c7f6c, 9px 9px 18px #cbced1, -9px -9px 18px #fff; }
 .target :is(h2, p) { text-shadow: 0 1px 5px rgba(4, 50, 44, .55); }
 .target .peek { background: #7d5a9c; }
@@ -244,9 +263,7 @@ main > .card { height: 100%; }
 .ring { --v: 0; width: 200px; height: 200px; margin: 12px auto; display: grid; place-items: center; transition: --v 1.4s cubic-bezier(.35, .05, .25, 1); }
 .ready .ring { --v: var(--value); }
 .ring > * { grid-area: 1 / 1; }
-.ring canvas { margin: -12px; transition: transform 1.2s cubic-bezier(.3, .1, .2, 1); }
-.target:hover .ring canvas { transform: rotate(6deg); }
-.ring b { font-size: 31px; font-weight: 600; text-shadow: 0 2px 10px rgba(6, 26, 28, .6); }
+.ring b { font-size: 31px; font-weight: 600; text-shadow: 0 0 12px rgba(40, 8, 70, .95), 0 0 5px rgba(40, 8, 70, .9), 0 2px 4px rgba(40, 8, 70, .9); }
 
 /* Lists */
 .facts { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 22px; }
@@ -781,5 +798,5 @@ dialog select, .fields select { appearance: none; padding-right: 48px; backgroun
 }
 @media (prefers-reduced-motion: reduce) {
     *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
-    :is(.sky, .garden) *, :is(.sky, .garden) ::after { animation: none; }
+    :is(.sky, .garden, .valley) *, :is(.sky, .garden) ::after { animation: none; }
 }
