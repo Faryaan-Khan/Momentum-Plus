@@ -562,6 +562,7 @@ addEventListener('click', (event) => {
         const habit = JSON.parse(button.dataset.habit);
         const form = dialog.querySelector('form');
         form.reset();
+        form.name.removeAttribute('aria-invalid');
         form.id.value = habit.id ?? '';
         form.name.value = habit.name ?? '';
         if (habit.category) form.category.value = habit.category;
@@ -571,7 +572,9 @@ addEventListener('click', (event) => {
     } else if (button.dataset.add) {
         const input = button.parentElement.querySelector('input');
         const old = Number(input.value.replace(',', '.'));
-        const next = Number(Math.min(Math.max(old + Number(button.dataset.add), 0), input.dataset.max).toFixed(input.dataset.decimals));
+        const least = Number(input.dataset.min ?? 0);
+        // From the least it counts as from 0: 1 minute goes to 5, not 6
+        const next = Number(Math.min(Math.max((old === least ? 0 : old) + Number(button.dataset.add), least), input.dataset.max).toFixed(input.dataset.decimals));
         if (next === old) return shake(input);
         input.value = next;
         input.dispatchEvent(new Event('change', { bubbles: true }));
@@ -582,8 +585,8 @@ addEventListener('click', (event) => {
     }
 });
 
-// Sleep, water and steps: a number that is too high turns red
-const wrong = (input) => !(Number(input.value.replace(',', '.')) <= input.dataset.max);
+// A number that is too high turns red, and in a form also a box that is empty or not right
+const wrong = (input) => Boolean((input.form && !input.validity.valid) || (input.dataset.max && !(Number(input.value.replace(',', '.')) <= input.dataset.max)));
 function shake(input) {
     input.setAttribute('aria-invalid', true);
     input.animate(calm ? [] : { transform: [0, -7, 7, -5, 5, -2, 0].map((x) => `translateX(${x}px)`) }, 450)
@@ -594,7 +597,7 @@ function shake(input) {
 for (const visit of ['focusin', 'click']) addEventListener(visit, ({ target }) => { if (target.dataset?.max) target.select(); });
 // Enter is the same as clicking somewhere else
 addEventListener('keydown', (event) => {
-    if (event.key !== 'Enter' || !event.target.dataset.max) return;
+    if (event.key !== 'Enter' || !event.target.dataset.max || event.target.form) return;
     event.preventDefault();
     event.target.blur();
 });
@@ -605,7 +608,10 @@ addEventListener('beforeinput', ({ target }) => {
     target.fresh = target.selectionEnd - target.selectionStart === target.value.length;
 });
 addEventListener('input', ({ target }) => {
-    if (!target.dataset.max) return;
+    if (!target.dataset.max) {
+        if (target.form?.noValidate && !target.closest('.even')) target.setAttribute('aria-invalid', target.getAttribute('aria-invalid') === 'true' && wrong(target));
+        return;
+    }
     const decimals = Number(target.dataset.decimals);
     const undo = !(decimals ? new RegExp(`^\\d{0,2}([.,]\\d{0,${decimals}})?$`) : /^\d{0,6}$/).test(target.value);
     if (undo) target.value = target.before;
@@ -616,7 +622,8 @@ addEventListener('input', ({ target }) => {
 
 addEventListener('change', (event) => {
     const input = event.target;
-    if (input.dataset.max) {
+    // In a form, Add says what is wrong. Going back to the old number there would save that one
+    if (input.dataset.max && !input.form) {
         // Left empty: back to the last saved number
         if (input.value === '') return void (input.value = input.defaultValue);
         if (wrong(input)) {
@@ -667,6 +674,7 @@ function choose(pick, li) {
 function take(pick, value) {
     const input = pick.querySelector('input');
     input.value = value;
+    input.removeAttribute('aria-invalid');
     input.focus();
     closePicks();
 }
@@ -814,6 +822,11 @@ addEventListener('submit', async (event) => {
     if (form.matches('.even')) {
         const wrong = [...form.querySelectorAll('input:not([type=hidden]), select')].filter((input) => !mark(input, problemWith(input)));
         if (wrong.length) return wrong[0].focus();
+    }
+    else {
+        const wrongs = [...form.querySelectorAll('input')].filter(wrong);
+        wrongs.forEach(shake);
+        if (wrongs.length) return wrongs[0].focus();
     }
     const values = new FormData(form);
     form.querySelectorAll('input').forEach((input) => { input.defaultValue = input.value; });

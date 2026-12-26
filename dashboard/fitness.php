@@ -25,17 +25,21 @@ foreach ($stats as [$label, $value, $color, $picture, $frame]): ?>
 
         <section class="card wide">
             <h2>Log an Activity</h2>
-            <form class="fields" data-form>
+            <form class="fields" data-form novalidate>
                 <input type="hidden" name="action" value="activity">
                 <div class="pick">
-                    <label>Activity<input name="name" required maxlength="50" placeholder="Pick one or type your own" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="names"></label>
+                    <label>Activity<input name="name" required pattern=".*\S.*" maxlength="50" placeholder="Pick one or type your own" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="names"></label>
                     <div class="pop"><ul id="names" role="listbox" aria-label="Activities">
                         <?php foreach (activity_names($userID) as $key => $type): [$color, $picture] = EXERCISE_ICONS[$key] ?? ['rose', 'heart'] ?>
                         <li class="<?= $color ?>" id="name-<?= md5($key) ?>" role="option"><?= icon($picture) ?><b><?= e($type) ?></b></li>
                         <?php endforeach ?>
                     </ul></div>
                 </div>
-                <label>Minutes<input type="number" name="minutes" required min="1" max="1440" value="30"></label>
+                <div class="count">
+                    <label>Minutes<input name="minutes" inputmode="numeric" autocomplete="off" required pattern="0*[1-9]\d*" data-min="1" data-max="1440" data-decimals="0" value="30"></label>
+                    <button type="button" data-add="5" aria-label="5 minutes more"></button>
+                    <button type="button" data-add="-5" aria-label="5 minutes less"></button>
+                </div>
                 <div class="pick">
                     <label>Day<input type="date" name="day" readonly aria-expanded="false" min="<?= $from ?>" max="<?= $today ?>" value="<?= $today ?>"></label>
                     <div class="pop calendar" role="group" aria-label="Choose a day"></div>

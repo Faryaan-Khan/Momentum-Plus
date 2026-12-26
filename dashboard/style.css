@@ -736,12 +736,19 @@ h2 + .bars { margin-top: 24px; }
 .week .done { background: linear-gradient(135deg, var(--deep), #9d00d4); color: #fff; }
 .week .skipped { box-shadow: var(--pressed); color: var(--muted); text-decoration: line-through; }
 .fields { display: flex; flex-wrap: wrap; align-items: end; gap: 18px; margin: 20px 0; }
-.fields label, .pick { flex: 1 1 130px; }
+.fields label, .pick, .count { flex: 1 1 130px; }
 .fields input, .fields select { height: 52px; }
 .fields > label:first-of-type:not(.pick ~ label), .pick:first-of-type, .fields .across { flex-basis: 100%; }
 .fields.even label:not(.across) { flex-basis: 200px; }
 .half .fields.even label:not(.across) { flex-basis: 40%; min-width: 200px; }
 .fields .btn { min-height: 52px; }
+/* A number with our own two arrows, like the one on a dropdown */
+.count { position: relative; }
+.count button { position: absolute; right: 8px; bottom: 2px; width: 36px; height: 24px; border: 0; border-radius: 8px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%233d4468' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E") no-repeat center / 12px 8px; cursor: pointer; opacity: .7; transition: opacity .2s ease, transform .2s ease; }
+.count label + button { bottom: 26px; transform: scaleY(-1); }
+.count button:hover { opacity: 1; background-color: rgba(255, 255, 255, .6); }
+.count button:active { transform: scale(.85); }
+.count label + button:active { transform: scale(.85, -.85); }
 /* The list of activities and the calendar, which looks like the one on the sign up page */
 .pick { position: relative; }
 .pick input[type=date] { cursor: pointer; }
@@ -772,7 +779,7 @@ h2 + .bars { margin-top: 24px; }
 .problem { display: none; margin-top: 8px; font-size: 13px; color: var(--red); }
 .bad .problem { display: block; }
 .fields.even .good input, .fields.even .good select { box-shadow: inset 4px 4px 10px #b8ffd1, inset -4px -4px 10px #fff, 0 0 0 2px #00c896; }
-.fields.even .bad input, .fields.even .bad select, .stepper input[aria-invalid=true][aria-invalid] { box-shadow: inset 4px 4px 10px #ffb8c4, inset -4px -4px 10px #fff, 0 0 0 2px #ff3b5c; }
+.fields.even .bad input, .fields.even .bad select, :is(.stepper, .fields, dialog) input[aria-invalid=true][aria-invalid] { box-shadow: inset 4px 4px 10px #ffb8c4, inset -4px -4px 10px #fff, 0 0 0 2px #ff3b5c; }
 .notes h2 { margin-bottom: 16px; }
 .plain li { padding: 16px 0; border-bottom: 1px solid #d5dae2; }
 .plain li:last-child { border: 0; }
