@@ -200,8 +200,8 @@ main > .card { height: 100%; }
 .ranges a { padding: 6px 14px; border-radius: 10px; font-size: 14px; transition: all .3s ease; }
 .ranges [aria-current] { font-weight: 600; }
 .spark { width: 100%; height: 0; min-height: 90px; overflow: visible; }
-/* Habits completed: a misty garden in the style of the Active habits vine. --v is how far a plant has grown */
-@property --v { syntax: '<number>'; inherits: true; initial-value: 0; }
+/* Habits completed: a misty garden. --v is how far a tree has grown */
+@property --v { syntax: '<number>'; inherits: false; initial-value: 0; }
 .garden { position: relative; isolation: isolate; color: #fff; background: #0f2b2e url(garden.svg) center bottom no-repeat; box-shadow: 9px 9px 18px #cbced1, -9px -9px 18px #fff; }
 .garden :is(h2, .headline, .headline b, .plot small, .level) { color: #fff; }
 .garden .up { border-bottom-color: #8fe0c2; }
@@ -212,24 +212,14 @@ main > .card { height: 100%; }
 .glade i:nth-of-type(1) { --n: 1; } .glade i:nth-of-type(2) { --n: 2; } .glade i:nth-of-type(3) { --n: 3; } .glade i:nth-of-type(4) { --n: 4; } .glade i:nth-of-type(5) { --n: 5; } .glade i:nth-of-type(6) { --n: 6; } .glade i:nth-of-type(7) { --n: 7; } .glade i:nth-of-type(8) { --n: 8; } .glade i:nth-of-type(9) { --n: 9; } .glade i:nth-of-type(10) { --n: 10; } .glade i:nth-of-type(11) { --n: 11; } .glade i:nth-of-type(12) { --n: 12; } .glade i:nth-of-type(13) { --n: 13; } .glade i:nth-of-type(14) { --n: 14; }
 @keyframes pollen { 0%, 100% { opacity: 0; transform: none; } 25% { opacity: .6; } 50% { opacity: .2; transform: translate(-26px, -34px); } 75% { opacity: .5; } 99% { transform: translate(-60px, -58px); } }
 .garden .graph { height: 262px; padding-top: 26px; container-type: inline-size; }
-.garden .plant { --leaf: clamp(11px, 2.9cqw, 30px); --bend: clamp(4px, 1.15cqw, 12px); --v: 0; position: absolute; left: 50%; bottom: 0; width: 40px; height: 206px; margin-left: -20px; transform-origin: 50% 100%; transition: --v 2s cubic-bezier(.3, .1, .2, 1) calc(var(--i) * 70ms); }
-.grown .plant { --v: var(--value); }
-@keyframes breeze { from { transform: rotate(-1.1deg); } to { transform: rotate(1.3deg); } }
-/* Every other plant is mirrored */
-.garden a:nth-child(even) .plant { scale: -1 1; }
-.plant::before { content: ''; position: absolute; inset: 0; background: url(stem.svg) center / calc(var(--bend) * 40 / 12) 100% no-repeat; clip-path: inset(calc((1 - var(--v)) * 100%) 0 0); }
-/* A leaf opens once the stem has passed it. The bend is the one of stem.svg */
-.plant i { position: absolute; left: calc(20px + sin(var(--at) * 5rad) * var(--bend)); bottom: calc(var(--at) * 100%); width: calc(var(--leaf) * (1.12 - var(--at) * .45)); aspect-ratio: 48 / 30; background: url(leaf.svg) center / 100% 100%; transform-origin: 0 67%; transform: translateY(33%) rotate(-14deg) scale(clamp(0, (var(--v) - var(--at)) * 7, 1)); }
-.plant i:nth-child(even) { transform: translateY(33%) scaleX(-1) rotate(-14deg) scale(clamp(0, (var(--v) - var(--at)) * 7, 1)); }
-/* The tip: two young leaves, and a flower when everything is done */
-.plant u { position: absolute; left: calc(20px + sin(var(--v) * 5rad) * var(--bend)); bottom: calc(var(--v) * 100%); }
-.plant u::before, .plant u::after { content: ''; position: absolute; }
-.plant u::before { --w: calc(var(--leaf) * .62); left: calc(var(--w) * -1); bottom: -1px; width: calc(var(--w) * 2); height: calc(var(--w) * .8); background: url(leaf.svg) 100% 0 / 50% 78% no-repeat, url(leaf-left.svg) 0 0 / 50% 78% no-repeat; }
-.plant u::after { --w: calc(var(--leaf) * 1.25); left: calc(var(--w) / -2); bottom: calc(var(--w) / -2); width: var(--w); height: var(--w); background: url(flower.svg) center / 100% 100%; transform: rotate(calc((1 - var(--v)) * -600deg)) scale(clamp(0, (var(--v) - .93) * 14.3, 1)); }
-.garden a .plant { filter: brightness(.86) saturate(.9); }
-.garden a:is(:hover, :focus-visible) .plant { filter: brightness(1.12); }
+.garden .tree { --v: 0; position: absolute; left: 50%; bottom: -4px; translate: -50%; transform-origin: 50% 100%; pointer-events: none; transition: --v 2.4s cubic-bezier(.35, .05, .25, 1) calc(var(--i) * 70ms); }
+.grown .garden .tree { --v: var(--value); }
+.tree canvas { display: block; }
+@keyframes breeze { from { transform: rotate(-.7deg); } to { transform: rotate(.8deg); } }
+.garden a .tree { filter: brightness(.88) saturate(.92); }
+.garden a:is(:hover, :focus-visible) .tree { filter: brightness(1.08); }
 /* The chosen day stands in the light and sways. All of them swaying is too much work for a slow computer */
-.garden a[aria-current] .plant { filter: brightness(1.12); animation: breeze 7s ease-in-out infinite alternate; }
+.garden a[aria-current] .tree { filter: brightness(1.08); animation: breeze 7s ease-in-out infinite alternate; }
 .garden a[aria-current]::after { content: ''; position: absolute; z-index: -1; left: 50%; bottom: -10px; width: min(190%, 150px); height: 262px; transform: translateX(-50%); background: radial-gradient(50% 9% at 50% 91%, rgba(255, 240, 196, .5), transparent), radial-gradient(50% 50% at center, rgba(255, 240, 196, .3), transparent); pointer-events: none; }
 .garden .plot span { bottom: 100%; margin-bottom: -34px; }
 .garden .plot span b { color: #1d5a50; }
@@ -380,6 +370,8 @@ a.award .bar::after { height: 2px; }
 @keyframes appear { to { opacity: 1; } }
 /* Everything else holds still while the book flies in or the sleep graph opens, and rests once it is hidden, so the flight stays smooth */
 .leaving main *, .leaving main ::before, .leaving main ::after { animation-play-state: paused !important; }
+/* The other boxes hold still while the trees grow for the first time, so it stays smooth */
+.growing main :not(.garden, .garden *, .sky, .sky *), .growing main :not(.garden, .garden *, .sky, .sky *)::before, .growing main :not(.garden, .garden *, .sky, .sky *)::after { animation-play-state: paused !important; }
 .gone main { visibility: hidden; }
 /* Covers the dashboard while the next page loads */
 .veil { position: fixed; inset: 0; z-index: 20; overflow: hidden; pointer-events: none; }

@@ -149,7 +149,7 @@ include 'top.php';
         <?php fire_box($streak) ?>
         <?php medal_box($habits) ?>
 
-        <?php // Every day is a plant: --value is the part of that day's habits that is done, and at 1 it blooms ?>
+        <?php // Every day is a tree: --value is the part of that day's habits that is done. blossom.js draws it ?>
         <section class="card full garden">
             <div class="glade" aria-hidden="true"><b></b><?= str_repeat('<i></i>', 14) ?></div>
             <h2>Habits Completed</h2>
@@ -163,7 +163,7 @@ include 'top.php';
                 <?php foreach ([4, 3, 2, 1, 0] as $line): ?><span class="level" style="--y:<?= $line / 4 ?>"><?= 25 * $line ?></span><?php endforeach ?>
                 <div class="plot">
                     <?php foreach ($recent as $i => $date): [$did, $had] = day_score($habits, $date); $text = $had ? percent($habits, [$date]) . '%' : 'Nothing to do' ?>
-                    <a href="?day=<?= $date ?>" id="plant<?= $date ?>" data-swap aria-label="<?= day_name($date, $today) . ": $text" . ($had ? ", $did of $had habits" : '') ?>" <?= $date === $day ? 'aria-current="date"' : '' ?>><?php if ($had): ?><div class="plant" style="--value:<?= round($did / $had, 3) ?>;--i:<?= $i ?>"><?php foreach (range(1, 12) as $leaf): ?><i style="--at:<?= $leaf * .075 ?>"></i><?php endforeach ?><u></u></div><?php endif ?><span><b><?= $text ?></b><?= $had ? "$did of $had, " : '' ?><?= date('D j M', strtotime($date)) ?></span><small><?= date('j', strtotime($date)) ?></small></a>
+                    <a href="?day=<?= $date ?>" id="tree<?= $date ?>" data-swap aria-label="<?= day_name($date, $today) . ": $text" . ($had ? ", $did of $had habits" : '') ?>" <?= $date === $day ? 'aria-current="date"' : '' ?>><?php if ($had): ?><div class="tree" style="--value:<?= round($did / $had, 3) ?>;--i:<?= $i ?>"><canvas></canvas></div><?php endif ?><span><b><?= $text ?></b><?= $had ? "$did of $had, " : '' ?><?= date('D j M', strtotime($date)) ?></span><small><?= date('j', strtotime($date)) ?></small></a>
                     <?php endforeach ?>
                 </div>
             </div>

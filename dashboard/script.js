@@ -203,13 +203,15 @@ addEventListener('click', (event) => {
 // Runs the sky and the garden on the page's own clock, so they do not jump back when a save swaps the page
 function sky() {
     document.querySelectorAll('.sky, .garden').forEach((scene) => scene.getAnimations({ subtree: true }).forEach((move) => { if (move.animationName) move.startTime = 0; }));
-    // The plants grow the first time you see them
-    const plants = document.querySelector('.garden .plot');
-    if (plants && !body.classList.contains('grown')) new IntersectionObserver(([seen], eye) => {
+    trees();
+    // The trees grow the first time you see them
+    const plot = document.querySelector('.garden .plot');
+    if (plot && !body.classList.contains('grown')) new IntersectionObserver(([seen], eye) => {
         if (!seen.isIntersecting) return;
-        body.classList.add('grown');
+        body.classList.add('grown', 'growing');
+        trees();
         eye.disconnect();
-    }, { threshold: .4 }).observe(plants);
+    }, { threshold: .4 }).observe(plot);
 }
 sky();
 
@@ -259,7 +261,7 @@ function show(page) {
     const focused = document.activeElement;
     // Someone is still typing: their own save refreshes the page next
     if (focused.matches('main input:not([type=checkbox])') && focused.value !== focused.defaultValue) return;
-    const rings = [...document.querySelectorAll('.ring, .plant')].map((ring) => ring.matches('.plant') ? getComputedStyle(ring).getPropertyValue('--v') : ring.style.getPropertyValue('--value'));
+    const rings = [...document.querySelectorAll('.ring, .tree')].map((ring) => ring.matches('.tree') ? getComputedStyle(ring).getPropertyValue('--v') : ring.style.getPropertyValue('--value'));
     for (const part of document.querySelectorAll('[data-live]')) {
         const next = page.getElementById(part.id);
         next.open = part.open;
@@ -267,8 +269,8 @@ function show(page) {
     }
     // Before anything looks at the new page, so the arrow does not turn again
     nights();
-    // Rings and plants move from the old value to the new one
-    const news = [...document.querySelectorAll('.ring, .plant')].map((ring, i) => {
+    // Rings and trees move from the old value to the new one
+    const news = [...document.querySelectorAll('.ring, .tree')].map((ring, i) => {
         const value = ring.style.getPropertyValue('--value');
         ring.style.setProperty('--value', rings[i] ?? 0);
         ring.style.transitionDelay = '0s';
