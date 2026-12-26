@@ -633,6 +633,124 @@ addEventListener('change', (event) => {
     save({ ...JSON.parse(input.dataset.save), value });
 });
 
+// Fitness: the list of activities and the calendar open below their box
+const iso = (date) => date.toISOString().slice(0, 10);
+const shiftDay = (day, days) => iso(new Date(Date.parse(day) + days * 864e5));
+function closePicks(keep) {
+    for (const pick of document.querySelectorAll('.pick.open')) {
+        if (pick === keep) continue;
+        pick.classList.remove('open');
+        pick.querySelector('input').setAttribute('aria-expanded', false);
+    }
+}
+function openPick(pick) {
+    closePicks(pick);
+    if (pick.classList.contains('open')) return;
+    const input = pick.querySelector('input');
+    if (input.type === 'date') month(pick, input.value);
+    else if (!narrow(pick, '')) return;
+    pick.classList.add('open');
+    input.setAttribute('aria-expanded', true);
+    pick.querySelector('.pop').scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+}
+// Shows the activities with these letters in them, and says how many
+function narrow(pick, text) {
+    choose(pick, null);
+    pick.querySelector('ul').scrollTop = 0;
+    return [...pick.querySelectorAll('li')].filter((li) => !(li.hidden = !li.textContent.toLowerCase().includes(text.trim().toLowerCase()))).length;
+}
+function choose(pick, li) {
+    pick.querySelectorAll('li').forEach((other) => other.setAttribute('aria-selected', other === li));
+    pick.querySelector('input').setAttribute('aria-activedescendant', li?.id ?? '');
+    li?.scrollIntoView({ block: 'nearest' });
+}
+function take(pick, value) {
+    const input = pick.querySelector('input');
+    input.value = value;
+    input.focus();
+    closePicks();
+}
+// Six weeks from Sunday, with the month around this day
+function month(pick, day) {
+    const { value, min, max } = pick.querySelector('input');
+    const first = `${day.slice(0, 7)}-01`;
+    const start = shiftDay(first, -new Date(first).getUTCDay());
+    const name = (date, options) => new Date(date).toLocaleDateString('en-GB', { timeZone: 'UTC', ...options });
+    const turnTo = (sign, date, label, off) => `<button type="button" data-month="${date}" aria-label="${label}" ${off ? 'disabled' : ''}>${sign}</button>`;
+    const before = shiftDay(first, -1);
+    const after = `${shiftDay(first, 31).slice(0, 7)}-01`;
+    const days = Array.from({ length: 42 }, (_, i) => shiftDay(start, i));
+    pick.querySelector('.pop').innerHTML = `<div>${turnTo('&laquo;', before, 'Month before', before < min)}<b class="title" aria-live="polite">${name(first, { month: 'long', year: 'numeric' })}</b>${turnTo('&raquo;', after, 'Next month', after > max)}`
+        + ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((week) => `<b aria-hidden="true">${week}</b>`).join('')
+        + days.map((date) => `<button type="button" data-date="${date}" class="${date.slice(0, 7) === first.slice(0, 7) ? '' : 'other'}" aria-pressed="${date === value}" aria-label="${name(date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}" ${date < min || date > max ? 'disabled' : ''}>${Number(date.slice(8))}</button>`).join('') + '</div>';
+}
+addEventListener('focusin', ({ target }) => {
+    if (target.matches('.pick input')) openPick(target.closest('.pick'));
+    else closePicks(target.closest('.pick'));
+});
+addEventListener('pointerdown', (event) => {
+    closePicks(event.target.closest('.pick'));
+    // Picking does not take the cursor out of the box
+    if (event.target.closest('.pick li')) event.preventDefault();
+});
+addEventListener('mousedown', (event) => { if (event.target.closest('.pick ul')) event.preventDefault(); });
+addEventListener('click', ({ target }) => {
+    const pick = target.closest('.pick');
+    if (!pick) return;
+    const li = target.closest('li');
+    const { date, month: to } = target.dataset;
+    if (target.matches('input')) openPick(pick);
+    else if (li) take(pick, li.textContent.trim());
+    else if (date) take(pick, date);
+    else if (to) {
+        const back = target.nextElementSibling?.matches('.title');
+        month(pick, to);
+        // The button was drawn again, or there is no further month
+        const buttons = [...pick.querySelectorAll('[data-month]')];
+        (buttons[back ? 0 : 1].disabled ? buttons[back ? 1 : 0] : buttons[back ? 0 : 1]).focus();
+    }
+});
+addEventListener('input', ({ target }) => {
+    const pick = target.closest('.pick');
+    if (!pick || target.type === 'date') return;
+    openPick(pick);
+    if (!narrow(pick, target.value)) closePicks();
+});
+addEventListener('keydown', (event) => {
+    const { key, target } = event;
+    const pick = target.closest('.pick');
+    if (!pick) return;
+    const open = pick.classList.contains('open');
+    if (key === 'Escape' && open) return take(pick, pick.querySelector('input').value);
+    if (target.type === 'date') {
+        if (!['Enter', ' ', 'ArrowDown'].includes(key)) return;
+        event.preventDefault();
+        openPick(pick);
+        return pick.querySelector('[aria-pressed=true]').focus();
+    }
+    if (target.dataset.date) {
+        const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[key];
+        if (!step) return;
+        event.preventDefault();
+        const { min, max } = pick.querySelector('input');
+        const day = shiftDay(target.dataset.date, step);
+        if (day < min || day > max) return;
+        month(pick, day);
+        return pick.querySelector(`[data-date="${day}"]`).focus();
+    }
+    if (!target.matches('input')) return;
+    const shown = [...pick.querySelectorAll('li:not([hidden])')];
+    const now = shown.findIndex((li) => li.getAttribute('aria-selected') === 'true');
+    if (key === 'ArrowDown' || key === 'ArrowUp') {
+        event.preventDefault();
+        openPick(pick);
+        if (shown.length) choose(pick, shown[(now + (key === 'ArrowDown' ? 1 : now < 0 ? 0 : -1) + shown.length) % shown.length]);
+    } else if (key === 'Enter' && open && now >= 0) {
+        event.preventDefault();
+        take(pick, shown[now].textContent.trim());
+    }
+});
+
 // Crops to a small square here, so a big photo never has to be uploaded or stored
 async function savePhoto(input) {
     const size = Number(input.dataset.photo);

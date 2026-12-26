@@ -219,6 +219,14 @@ function load_activities($userID, $from) {
     return query('SELECT * FROM Activities WHERE UserID = ? AND Day >= ? ORDER BY Day DESC, ActivityID DESC', $userID, $from)->fetch_all(MYSQLI_ASSOC);
 }
 
+// Every activity they ever logged, the latest first, then the usual ones. Gym and gym are the same
+function activity_names($userID) {
+    $own = query('SELECT Name FROM Activities WHERE UserID = ? GROUP BY Name ORDER BY MAX(ActivityID) DESC', $userID)->fetch_all();
+    $names = [];
+    foreach ([...array_column($own, 0), ...array_map('ucfirst', array_keys(EXERCISE_ICONS))] as $name) $names += [mb_strtolower($name) => $name];
+    return $names;
+}
+
 function minutes_per_day(array $activities) {
     $minutes = [];
     foreach ($activities as $activity) {

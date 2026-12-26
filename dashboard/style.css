@@ -596,7 +596,7 @@ main > .road { height: auto; width: 100%; max-width: 1350px; justify-self: cente
    Once scrolled they fade at the top too (a browser without scroll timelines leaves that out) */
 @property --up { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @keyframes fade-up { to { --up: 34px; } }
-:is(.todos, .goals, .timeline) { margin-bottom: -24px; padding-bottom: 40px; overflow-y: auto; scrollbar-width: none; -webkit-mask: linear-gradient(transparent, #000 var(--up), #000 calc(100% - var(--fade, 56px)), transparent); mask: linear-gradient(transparent, #000 var(--up), #000 calc(100% - var(--fade, 56px)), transparent); animation: fade-up linear both; animation-timeline: scroll(self); animation-range: 0 40px; }
+:is(.todos, .goals, .timeline, .pick ul) { margin-bottom: -24px; padding-bottom: 40px; overflow-y: auto; scrollbar-width: none; -webkit-mask: linear-gradient(transparent, #000 var(--up), #000 calc(100% - var(--fade, 56px)), transparent); mask: linear-gradient(transparent, #000 var(--up), #000 calc(100% - var(--fade, 56px)), transparent); animation: fade-up linear both; animation-timeline: scroll(self); animation-range: 0 40px; }
 .todos { animation: none; }
 /* Always this tall, however long the lists get. They scroll in the room that is left */
 .column.half { height: 552px; }
@@ -622,8 +622,8 @@ main > .road { height: auto; width: 100%; max-width: 1350px; justify-self: cente
 .timeline li { position: relative; display: flex; align-items: center; gap: 14px; padding: 10px 16px; }
 .timeline li + li::before { content: ''; position: absolute; left: 74px; right: 0; top: 0; height: 1px; background: rgba(60, 60, 90, .12); }
 /* Small blocks of the same crystal as mood, sleep, water and steps, with a frosted picture inside */
-.timeline .icon { width: 44px; height: 44px; padding: 8px; border-radius: 13px; color: #fff; stroke-width: 1.5; background: linear-gradient(122deg, rgba(255, 255, 255, .34), rgba(255, 255, 255, .08) 38%, transparent 38.5%), radial-gradient(circle at 78% 88%, color-mix(in srgb, var(--c) 50%, #d9b3bd), transparent 62%), linear-gradient(150deg, color-mix(in srgb, var(--c) 52%, #1d1950), color-mix(in srgb, var(--c) 62%, #5f5480)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5), inset 0 0 0 3px rgba(255, 255, 255, .16), inset 0 -6px 8px -4px rgba(255, 255, 255, .35), 0 6px 9px -4px color-mix(in srgb, var(--c) 60%, #1d1950); }
-.timeline use { filter: drop-shadow(0 1.5px 1px rgba(0, 0, 0, .35)); }
+:is(.timeline, .pick li) .icon { width: 44px; height: 44px; padding: 8px; border-radius: 13px; color: #fff; stroke-width: 1.5; background: linear-gradient(122deg, rgba(255, 255, 255, .34), rgba(255, 255, 255, .08) 38%, transparent 38.5%), radial-gradient(circle at 78% 88%, color-mix(in srgb, var(--c) 50%, #d9b3bd), transparent 62%), linear-gradient(150deg, color-mix(in srgb, var(--c) 52%, #1d1950), color-mix(in srgb, var(--c) 62%, #5f5480)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5), inset 0 0 0 3px rgba(255, 255, 255, .16), inset 0 -6px 8px -4px rgba(255, 255, 255, .35), 0 6px 9px -4px color-mix(in srgb, var(--c) 60%, #1d1950); }
+:is(.timeline, .pick li) use { filter: drop-shadow(0 1.5px 1px rgba(0, 0, 0, .35)); }
 .timeline p { flex: 1; min-width: 0; line-height: 1.35; overflow-wrap: anywhere; }
 .timeline b { display: block; font-weight: 500; color: #111; }
 .timeline small, .timeline span { font-size: 13px; color: var(--muted); }
@@ -731,12 +731,35 @@ h2 + .bars { margin-top: 24px; }
 .week .done { background: linear-gradient(135deg, var(--deep), #9d00d4); color: #fff; }
 .week .skipped { box-shadow: var(--pressed); color: var(--muted); text-decoration: line-through; }
 .fields { display: flex; flex-wrap: wrap; align-items: end; gap: 18px; margin: 20px 0; }
-.fields label { flex: 1 1 130px; }
+.fields label, .pick { flex: 1 1 130px; }
 .fields input, .fields select { height: 52px; }
-.fields label:first-of-type, .fields .across { flex-basis: 100%; }
+.fields > label:first-of-type:not(.pick ~ label), .pick:first-of-type, .fields .across { flex-basis: 100%; }
 .fields.even label:not(.across) { flex-basis: 200px; }
 .half .fields.even label:not(.across) { flex-basis: 40%; min-width: 200px; }
 .fields .btn { min-height: 52px; }
+/* The list of activities and the calendar, which looks like the one on the sign up page */
+.pick { position: relative; }
+.pick input[type=date] { cursor: pointer; }
+.pick input::-webkit-calendar-picker-indicator { opacity: .6; pointer-events: none; }
+.pick input::-webkit-datetime-edit-day-field, .pick input::-webkit-datetime-edit-month-field, .pick input::-webkit-datetime-edit-year-field { background: none; color: inherit; }
+.pop { display: none; scroll-margin: 24px; position: absolute; z-index: 4; top: calc(100% + 12px); left: 0; width: 100%; border-radius: 15px; background: var(--surface); box-shadow: inset 2px 2px 5px #b8b9be, inset -3px -3px 7px #fff, 0 16px 30px -8px rgba(60, 65, 90, .4); }
+.open > .pop { display: block; animation: drop .25s ease; }
+.pop::before { content: ''; position: absolute; left: 26px; top: -7px; width: 14px; height: 14px; background: var(--surface); box-shadow: inset 2px 2px 3px #c3c5cb; transform: rotate(45deg); clip-path: polygon(0 0, 100% 0, 0 100%); }
+.pick ul { --fade: 30px; max-height: 292px; margin: 0; padding: 10px 10px 26px; overscroll-behavior: contain; }
+.pick li { display: flex; align-items: center; gap: 14px; padding: 7px 10px; border-radius: 12px; cursor: pointer; transition: background .2s ease; }
+.pick li b { font-weight: 500; color: #111; min-width: 0; overflow-wrap: anywhere; }
+.pick li .icon { width: 36px; height: 36px; padding: 6px; border-radius: 11px; }
+.pick li:is(:hover, [aria-selected=true]) { background: rgba(255, 255, 255, .6); }
+.calendar { width: 316px; padding: 18px 16px; }
+.calendar div { display: grid; grid-template-columns: repeat(7, 1fr); place-items: center; }
+.calendar :is(b, button) { display: grid; place-items: center; width: 100%; height: 40px; border: 0; border-radius: 8px; background: none; color: #111; font-size: 14px; font-weight: 400; transition: background .2s ease; }
+.calendar b { font-weight: 700; }
+.calendar b.title { grid-column: span 5; font-size: 15px; }
+.calendar .other { color: #8b8f9f; }
+.calendar button:disabled { color: #b9bfcc; cursor: default; }
+.calendar button:hover:not(:disabled) { background: rgba(255, 255, 255, .7); }
+.calendar button[aria-pressed=true][aria-pressed] { background: linear-gradient(#0088cc, #0044cc); color: #fff; }
+@media (max-width: 480px) { .calendar { left: auto; right: 0; width: min(316px, calc(100vw - 72px)); padding: 14px 10px; } .calendar::before { left: auto; right: 26px; } }
 /* A message under one box must not push its neighbours down */
 .fields.even { align-items: start; }
 .fields.even .btn { margin-top: 32px; }
@@ -855,6 +878,7 @@ dialog select, .fields select { appearance: none; padding-right: 48px; backgroun
 @media (max-width: 1500px) {
     main { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     main > .wide { grid-column: 1 / -1; }
+    .add { grid-auto-flow: column; align-items: center; min-height: 0; padding: 18px; }
     main > .half { grid-column: span 2; }
     .long-title { font-size: 28px; letter-spacing: 2px; }
 }

@@ -16,7 +16,6 @@ $stats = [
     ['Steps this week', array_sum($weekSteps), 'red', 'shoe', 'steps'],
     ['Steps a day', $weekSteps ? (int) round(array_sum($weekSteps) / count($weekSteps)) : 0, 'sky', 'gauge', 'pulse'],
 ];
-$types = array_unique([...array_column($activities, 'Name'), 'Running', 'Walking', 'Cycling', 'Swimming', 'Yoga', 'Gym', 'Football']);
 $most = max(1, ...array_map(fn($day) => $minutes[$day] ?? 0, $week));
 include 'top.php';
 
@@ -28,10 +27,19 @@ foreach ($stats as [$label, $value, $color, $picture, $frame]): ?>
             <h2>Log an Activity</h2>
             <form class="fields" data-form>
                 <input type="hidden" name="action" value="activity">
-                <label>Activity<input name="name" list="types" required maxlength="50" placeholder="Pick one or type your own"></label>
-                <datalist id="types"><?php foreach ($types as $type): ?><option value="<?= e($type) ?>"><?php endforeach ?></datalist>
+                <div class="pick">
+                    <label>Activity<input name="name" required maxlength="50" placeholder="Pick one or type your own" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="names"></label>
+                    <div class="pop"><ul id="names" role="listbox" aria-label="Activities">
+                        <?php foreach (activity_names($userID) as $key => $type): [$color, $picture] = EXERCISE_ICONS[$key] ?? ['rose', 'heart'] ?>
+                        <li class="<?= $color ?>" id="name-<?= md5($key) ?>" role="option"><?= icon($picture) ?><b><?= e($type) ?></b></li>
+                        <?php endforeach ?>
+                    </ul></div>
+                </div>
                 <label>Minutes<input type="number" name="minutes" required min="1" max="1440" value="30"></label>
-                <label>Day<input type="date" name="day" required max="<?= $today ?>" value="<?= $today ?>"></label>
+                <div class="pick">
+                    <label>Day<input type="date" name="day" readonly aria-expanded="false" min="2000-01-01" max="<?= $today ?>" value="<?= $today ?>"></label>
+                    <div class="pop calendar" role="group" aria-label="Choose a day"></div>
+                </div>
                 <button class="btn" type="submit">Add</button>
             </form>
             <p>Log your steps on the <a href="./#Steps">dashboard</a>.</p>
