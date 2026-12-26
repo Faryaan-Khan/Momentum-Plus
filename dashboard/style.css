@@ -196,6 +196,8 @@ main > .card { height: 100%; }
 .plot a:is(:hover, :focus-visible) span { opacity: 1; transform: translate(-50%, 0); }
 .plot a:is(:first-child, :last-child, svg + a):is(:hover, :focus-visible) span { transform: none; }
 .plot a:is(:hover, :focus-visible)::before { opacity: .5; }
+/* The line and the box above show where you are, so no frame */
+.plot a:focus-visible, .reel:focus-visible { outline: none; }
 .point:is(:hover, :focus-visible)::after { transform: translate(-50%, 50%) scale(1.4); }
 .ranges { display: flex; gap: 4px; padding: 5px; border-radius: 14px; }
 .ranges a { padding: 6px 14px; border-radius: 10px; font-size: 14px; transition: all .3s ease; }

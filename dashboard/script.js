@@ -270,6 +270,10 @@ for (const release of ['pointerup', 'pointercancel']) addEventListener(release, 
     };
     rolling = requestAnimationFrame(step);
 });
+// The arrow keys slide the garden. The tree you clicked before lets go, or its box would stay open
+addEventListener('keydown', ({ key, target }) => {
+    if (key === 'ArrowLeft' || key === 'ArrowRight') target.closest('.reel')?.focus({ preventScroll: true });
+});
 // The box over a tree stays inside when the tree is at the edge
 for (const visit of ['pointerover', 'focusin']) addEventListener(visit, ({ target }) => {
     const tree = target.closest('.reel a');
