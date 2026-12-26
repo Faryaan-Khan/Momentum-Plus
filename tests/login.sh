@@ -49,6 +49,10 @@ expect 'five moods' "$(save 'action=day&field=Mood&value=0')"
 expect '7.5 h' "$(page log.php)"
 save 'action=activity&name=Yoga&minutes=45'
 expect 'Yoga' "$(page fitness.php)"
+# A typed activity joins the list, once
+save 'action=activity&name=Boxing&minutes=20'
+save 'action=activity&name=boxing&minutes=20'
+expect 'listed 1 time' "listed $(page fitness.php | grep -A99 'id="names"' | grep -ic '<b>boxing</b></li>') time"
 expect '1 of 7 days' "$(page rewards.php)"
 expect '6 more days' "$(page fires.php)"
 expect '4 more habits' "$(page medals.php)"
