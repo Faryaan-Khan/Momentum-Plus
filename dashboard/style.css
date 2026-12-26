@@ -144,6 +144,9 @@ main > .card { height: 100%; }
 /* It opens from the sleep box */
 .sky { display: none; z-index: 1; transform-origin: 0 0; }
 .nights .sky { display: block; }
+/* The average, then the chosen day. The line at the start of a row is cut off, so it only shows between them */
+.nights-sum { display: flex; flex-wrap: wrap; gap: 0 28px; margin: 8px 0 20px -29px; clip-path: inset(0 0 0 29px); }
+.nights-sum .headline { margin: 0; padding-left: 28px; border-left: 1px solid rgba(255, 255, 255, .28); }
 /* The sky behind it goes from morning at the bottom to night at the top. It is never stretched and stands on the
    bottom edge, so every hour line keeps its own light */
 .sky { position: relative; isolation: isolate; color: #fff; background: #141a38 url(dusk.svg) center bottom no-repeat; box-shadow: 9px 9px 18px #cbced1, -9px -9px 18px #fff; }

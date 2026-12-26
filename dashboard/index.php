@@ -118,7 +118,11 @@ include 'top.php';
                 </nav>
             </div>
             <?php if ($slept): ?>
-            <p class="headline"><b><?= round(array_sum($slept) / count($slept), 1) ?> h</b> a night on average</p>
+            <?php $when = $day < add_days($today, -1) ? 'on ' . day_name($day, $today) : strtolower(day_name($day, $today)) ?>
+            <div class="nights-sum">
+                <p class="headline"><b><?= round(array_sum($slept) / count($slept), 1) ?> h</b> a night on average</p>
+                <p class="headline"><?= isset($entry['SleepHours']) ? '<b>' . (float) $entry['SleepHours'] . ' h</b>' : 'Not logged' ?> <?= $when ?></p>
+            </div>
             <div class="graph <?= $range > 7 ? 'long' : '' ?>">
                 <?php foreach ([4, 3, 2, 1, 0] as $line): ?><span class="level" style="--y:<?= $line / 4 ?>"><?= $top * $line / 4 ?></span><?php endforeach ?>
                 <div class="plot">
