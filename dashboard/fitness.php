@@ -79,7 +79,7 @@ foreach ($stats as [$label, $value, $color, $picture, $frame]): ?>
             </div>
         </section>
 
-        <section class="card full">
+        <section class="card full" id="history">
             <h2>Last 30 Days</h2>
             <?php if ($activities): ?>
             <div class="timeline" id="activities" tabindex="0" role="region" aria-label="Activities of the last 30 days">

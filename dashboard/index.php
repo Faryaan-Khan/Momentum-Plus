@@ -318,7 +318,7 @@ include 'top.php';
                 <a class="btn <?= $metal ?>" href="rewards.php"><?= $badges ? 'See Badges' : 'Earn Badges' ?></a>
             </section>
             <section class="card">
-                <h2><a class="more" href="fitness.php">Recent Activity</a></h2>
+                <h2><a class="more" href="fitness.php#history">Recent Activity</a></h2>
                 <?php if ($feed): ?>
                 <div class="timeline" id="timeline" tabindex="0" role="region" aria-label="Recent activity">
                     <?php foreach ($feed as $date => $rows): ?>
