@@ -601,7 +601,7 @@ main > .road { height: auto; width: 100%; max-width: 1350px; justify-self: cente
    Once scrolled they fade at the top too (a browser without scroll timelines leaves that out) */
 @property --up { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @keyframes fade-up { to { --up: 34px; } }
-:is(.todos, .goals, .timeline, .pick ul) { margin-bottom: -24px; padding-bottom: 40px; overflow-y: auto; scrollbar-width: none; -webkit-mask: linear-gradient(transparent, #000 var(--up), #000 calc(100% - var(--fade, 56px)), transparent); mask: linear-gradient(transparent, #000 var(--up), #000 calc(100% - var(--fade, 56px)), transparent); animation: fade-up linear both; animation-timeline: scroll(self); animation-range: 0 40px; }
+:is(.todos, .goals, .timeline, .streaks, .pick ul) { margin-bottom: -24px; padding-bottom: 40px; overflow-y: auto; scrollbar-width: none; -webkit-mask: linear-gradient(transparent, #000 var(--up), #000 calc(100% - var(--fade, 56px)), transparent); mask: linear-gradient(transparent, #000 var(--up), #000 calc(100% - var(--fade, 56px)), transparent); animation: fade-up linear both; animation-timeline: scroll(self); animation-range: 0 40px; }
 .todos { animation: none; }
 /* Always this tall, however long the lists get. They scroll in the room that is left */
 .column.half { height: 552px; }
@@ -824,7 +824,7 @@ dialog .pick ul { --fade: 0px; display: grid; grid-template-columns: 1fr 1fr; ma
 .picked p { flex: 1; min-width: 0; padding-block: 16px; overflow-wrap: anywhere; }
 .picked .btn { flex: none; width: auto; margin: 0; padding: 8px 20px; border-radius: 12px; font-size: 14px; }
 /* Scrolls by itself, so a long list never pushes the badges out of reach */
-.streaks { max-height: 640px; margin: 14px -14px 0; padding: 4px 14px; overflow-y: auto; }
+.streaks { max-height: 464px; margin: 14px -14px 0; padding: 4px 14px; }
 .plain.streaks li { padding: 6px 0; content-visibility: auto; contain-intrinsic-height: 122px; }
 .streaks button { display: block; width: 100%; padding: 14px 16px; border: 0; border-radius: 15px; background: none; color: inherit; text-align: left; transition: box-shadow .3s ease; }
 .streaks button b { min-width: 0; overflow-wrap: anywhere; }
