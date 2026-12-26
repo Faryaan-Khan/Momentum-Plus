@@ -158,7 +158,7 @@ main > .card { height: 100%; }
 .heaven b { position: absolute; inset: auto -1600px 0 0; height: 188px; background: url(clouds.svg) repeat-x; animation: drift 400s linear infinite; }
 .sky:not(:has(.graph)) .heaven b { display: none; }
 @keyframes shimmer { 0%, 100% { opacity: .95; } 30% { opacity: .45; } 48% { opacity: .7; } 74% { opacity: .15; } }
-@keyframes starlight { 50% { opacity: .6; } }
+@keyframes starlight { 50% { opacity: var(--dim, .6); } }
 @keyframes drift { to { transform: translateX(-1600px); } }
 .sky :is(h2, .headline, .headline b, .empty) { color: #fff; }
 .sky .ranges { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); background: #2c3459; }
@@ -183,9 +183,10 @@ main > .card { height: 100%; }
 .plot a::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 1.5px solid #fff; opacity: 0; transition: opacity .2s; }
 /* A night is a star: a bright core, a soft glow and four thin rays */
 .point::after { --size: 26px; content: ''; position: absolute; left: 50%; bottom: calc(var(--y) * 100%); width: var(--size); height: var(--size); background: radial-gradient(circle, #fff 9%, rgba(255, 255, 255, .55) 15%, rgba(214, 224, 255, .28) 28%, transparent 62%), radial-gradient(50% 3.5% at center, #fff, transparent), radial-gradient(3.5% 50% at center, #fff, transparent); transform: translate(-50%, 50%); transition: transform .25s; animation: starlight var(--pace) -317s ease-in-out infinite; }
-.point[aria-current]::after { --size: 38px; }
+/* The chosen day is the brightest star: a wide glow, long rays, and it hardly dims */
+.point[aria-current]::after { --size: 72px; --dim: .86; background: radial-gradient(circle, #fff 6%, rgba(255, 255, 255, .8) 9%, rgba(214, 224, 255, .42) 17%, rgba(190, 205, 255, .16) 34%, transparent 64%), radial-gradient(50% 2% at center, #fff, transparent), radial-gradient(2% 50% at center, #fff, transparent); }
 .long .point::after { --size: 15px; }
-.long .point[aria-current]::after { --size: 26px; }
+.long .point[aria-current]::after { --size: 54px; }
 .plot span { position: absolute; left: 50%; bottom: calc(var(--y, 0) * 100% + 16px); z-index: 2; padding: 7px 14px; border-radius: 12px; background: #fff; color: var(--text); box-shadow: 0 8px 18px rgba(15, 15, 60, .35); font-size: 12px; line-height: 1.4; text-align: center; white-space: nowrap; opacity: 0; transform: translate(-50%, 6px); transition: opacity .2s, transform .2s; pointer-events: none; }
 .plot span b { display: block; font-size: 16px; color: #2a2a7c; }
 .plot svg + a span { left: 0; transform: translate(0, 6px); }
