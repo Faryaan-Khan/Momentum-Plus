@@ -260,31 +260,34 @@ main > .card { height: 100%; }
 .ring b { font-size: 31px; font-weight: 600; text-shadow: 0 0 12px rgba(40, 8, 70, .95), 0 0 5px rgba(40, 8, 70, .9), 0 2px 4px rgba(40, 8, 70, .9); }
 
 /* Activity minutes: an evening in the stadium. One lap is the weekly goal, and --v is how many laps are run */
-.run { --edge: 9px; position: relative; isolation: isolate; container-type: inline-size; border-radius: 24px; background: url(glass-run.svg) center bottom / cover; box-shadow: 0 22px 30px -14px #2b4a78, 9px 9px 18px #cbced1, -9px -9px 18px #fff; cursor: pointer; transition: transform .5s ease, box-shadow .5s ease; }
+.run { --edge: 9px; position: relative; isolation: isolate; container-type: inline-size; border-radius: 24px; display: flex; flex-direction: column; min-height: 400px; background: #0b1024 url(stadium.webp) center / cover; box-shadow: 0 22px 30px -14px #2b4a78, 9px 9px 18px #cbced1, -9px -9px 18px #fff; cursor: pointer; transition: transform .5s ease, box-shadow .5s ease; }
 .run:hover { transform: translateY(-4px); box-shadow: 0 30px 38px -14px #2b4a78, 9px 9px 18px #cbced1, -9px -9px 18px #fff; }
 .run :is(h2, p) { text-shadow: 0 1px 5px rgba(8, 14, 40, .8); }
 .run a { text-decoration: underline; }
+.run p { margin: auto 0 26px; }
 .run .peek { background: #b5563f; }
 .run:hover .peek { background: #d06a4f; }
 /* Cameras that flash in the stand */
 .arena { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; }
-.arena i { position: absolute; left: calc(4% + var(--n) * 10.6%); top: calc(23% + mod(var(--n) * 5, 9) * .8%); width: 3px; height: 3px; border-radius: 50%; background: #fff; box-shadow: 0 0 9px 3px rgba(226, 234, 255, .75); opacity: 0; animation: flash calc(5s + mod(var(--n) * 7, 11) * 1s) calc(var(--n) * -2.3s) linear infinite; }
+.arena i { position: absolute; left: calc(4% + var(--n) * 10.6%); top: calc(12% + mod(var(--n) * 5, 9) * 1.7%); width: 2px; height: 2px; border-radius: 50%; background: #fff; box-shadow: 0 0 7px 2px rgba(226, 234, 255, .6); opacity: 0; animation: flash calc(5s + mod(var(--n) * 7, 11) * 1s) calc(var(--n) * -2.3s) linear infinite; }
 .arena i:nth-child(2) { --n: 1; } .arena i:nth-child(3) { --n: 2; } .arena i:nth-child(4) { --n: 3; } .arena i:nth-child(5) { --n: 4; } .arena i:nth-child(6) { --n: 5; } .arena i:nth-child(7) { --n: 6; } .arena i:nth-child(8) { --n: 7; } .arena i:nth-child(9) { --n: 8; }
 .arena i:first-child { --n: 0; }
 @keyframes flash { 0%, 2.4%, 100% { opacity: 0; } .7% { opacity: .9; } 1.4% { opacity: .25; } 1.7% { opacity: .7; } }
-.lap { --v: 0; --size: 1.4; position: relative; width: 300px; height: 120px; margin: calc(26px + 60px * (var(--size) - 1)) calc(50% - 150px) calc(12px + 60px * (var(--size) - 1)); background: url(track.svg); display: grid; place-items: center; scale: var(--size); transition: --v 2.6s cubic-bezier(.35, .05, .25, 1); }
+/* A long exposure of one runner: the light stays on the part of the lap that is run. The svg lies exactly over the picture */
+.lap { --v: 0; position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; transition: --v 2.6s cubic-bezier(.35, .05, .25, 1); }
 .ready .lap { --v: var(--value); }
-.lap svg { --v: inherit; position: absolute; inset: 0; }
-/* The part that is run lights up */
-.lap path { --v: inherit; fill: none; stroke: #ffc46b; stroke-width: 9; stroke-opacity: .28; stroke-linejoin: round; stroke-dasharray: 1 2; stroke-dashoffset: calc(1 - min(var(--v), 1)); }
-.lap path + path { stroke: #ffe3ad; stroke-width: 2; stroke-opacity: 1; }
-.lap b { position: relative; margin-bottom: 14px; font-size: 25px; font-weight: 600; line-height: 1; text-shadow: 0 1px 5px rgba(6, 34, 28, .8); }
-.lap b small { display: block; margin-top: 2px; font-size: 10px; font-weight: 500; color: #fff; }
-/* He is smaller at the far side and turns round in the bends */
-.runner { --v: inherit; --at: mod(var(--v), 1); position: absolute; left: 0; top: 0; width: 40px; height: 44px; overflow: hidden; offset-path: path('M224.9 106.9L238.9 105.7L251.8 102.5L263.2 97.2L272.4 90.3L279.2 82.1L283.4 73.0L284.8 63.5L283.6 54.0L280.1 44.8L274.3 36.3L266.6 28.6L257.4 22.1L247.1 16.9L235.8 13.1L224.1 10.8L212.3 10.1L87.7 10.1L75.9 10.8L64.2 13.1L52.9 16.9L42.6 22.1L33.4 28.6L25.7 36.3L19.9 44.8L16.3 54.0L15.2 63.5L16.6 73.0L20.8 82.1L27.6 90.3L36.8 97.2L48.2 102.5L61.1 105.7L75.1 106.9L224.9 106.9'); offset-distance: calc(var(--at) * 100%); offset-rotate: 0deg; offset-anchor: 50% 40px; transform-origin: 50% 40px; --far: calc(.95 + .2 * cos((var(--at) - .882) * 1turn)); transform: scale(calc(var(--far) * clamp(-1, (var(--at) - .128) * (var(--at) - .636) * 9999, 1)), var(--far)); }
-.runner i { display: block; width: 640px; height: 44px; background: url(runner.svg); animation: stride .76s steps(16) infinite; }
-@keyframes stride { to { transform: translateX(-640px); } }
-@container (max-width: 470px) { .lap { --size: 1.05; } }
+.lap svg { --v: inherit; position: absolute; inset: 0; width: 100%; height: 100%; }
+.lap use { --v: inherit; --done: min(var(--v), 1); fill: none; stroke: #ffcf8a; stroke-width: 3; stroke-linecap: round; stroke-dasharray: var(--done) 2; }
+.lap .glow { stroke: #ff9a3d; stroke-width: 11; opacity: .75; filter: blur(5px); }
+.lap .core { stroke: #fff8ea; stroke-width: 1.2; }
+.lap .glint { stroke: #fff; stroke-width: 2.4; stroke-dasharray: .03 2; animation: lapse 7s ease-in-out infinite; }
+.lap .head { stroke: #fff; stroke-width: 7; stroke-dasharray: 0 2; stroke-dashoffset: calc(-1 * mod(var(--v), 1)); }
+.lap .head.glow { stroke: #ffd9a0; stroke-width: 26; opacity: .9; }
+@keyframes lapse { 0% { stroke-dashoffset: 0; opacity: 0; } 12% { opacity: .9; } 55% { opacity: .9; } 65%, 100% { stroke-dashoffset: calc(-1 * var(--done)); opacity: 0; } }
+.lap b { position: absolute; top: 48.5%; left: 0; right: 0; transform: translateY(-50%); font-size: 42px; font-weight: 600; line-height: 1; text-shadow: 0 2px 12px rgba(3, 16, 10, .9), 0 0 3px rgba(3, 16, 10, .6); }
+.lap b small { display: block; margin-top: 4px; font-size: 15px; font-weight: 500; color: #fff; }
+@container (max-width: 470px) { .lap b { font-size: 32px; } }
+@media (max-width: 480px) { .run { min-height: 340px; } }
 /* The graph: a mountain for every day, the higher the more active */
 .alps { position: relative; isolation: isolate; color: #fff; background: #1a2747 url(trail.svg) center bottom no-repeat; box-shadow: 9px 9px 18px #cbced1, -9px -9px 18px #fff; }
 .alps .ranges { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); background: #2b3a5c; }
