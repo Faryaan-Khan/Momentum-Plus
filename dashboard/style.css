@@ -295,7 +295,7 @@ main > .card { height: 100%; }
 @container (max-width: 470px) { .lap b { font-size: 32px; } }
 @media (max-width: 480px) { .run { min-height: 340px; } }
 /* Activity Minutes on Fitness: a watch lying in front of a big dial */
-.wrist { --edge: 9px; container-type: inline-size; position: relative; isolation: isolate; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 26px 20px; padding: 34px 30px; overflow: hidden; color: #cfcbe2; background: radial-gradient(60% 90% at 50% 108%, rgba(233, 124, 58, .34), transparent 70%), radial-gradient(75% 110% at 50% 40%, #3f3a63, #231f3f 55%, #15132a); box-shadow: 0 22px 30px -14px #3f3a63, 9px 9px 18px #cbced1, -9px -9px 18px #fff; }
+.wrist { container-type: inline-size; position: relative; isolation: isolate; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 26px 20px; padding: 34px 30px; overflow: hidden; color: #cfcbe2; background: radial-gradient(60% 90% at 50% 108%, rgba(233, 124, 58, .34), transparent 70%), radial-gradient(75% 110% at 50% 40%, #3f3a63, #231f3f 55%, #15132a); box-shadow: 9px 9px 18px #cbced1, -9px -9px 18px #fff; }
 .wrist h2 { position: absolute; left: 30px; top: 26px; color: #fff; }
 .orbit, .orbit::before, .orbit::after, .orbit i { position: absolute; left: 50%; top: 50%; width: 2400px; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; }
 .orbit { z-index: -2; }
@@ -717,10 +717,10 @@ main > .road { height: auto; width: 100%; max-width: 1350px; justify-self: cente
 .water-glass { --scene: url(glass-water.svg); --cast: #1c93bd; }
 .steps-glass { --scene: url(glass-steps.svg); --cast: #d9743c; }
 /* The cut edges: light from the top left, and the back edge showing through */
-:is(.metric, .target, .run, .wrist)::before { content: ''; position: absolute; inset: 0; z-index: -1; border: var(--edge) solid; border-color: rgba(255, 255, 255, .5) rgba(255, 255, 255, .16) rgba(255, 255, 255, .3) rgba(255, 255, 255, .34); border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .55), inset 0 0 26px rgba(255, 255, 255, .28), inset 0 -16px 22px -12px rgba(255, 255, 255, .4); pointer-events: none; }
+:is(.metric, .target, .run)::before { content: ''; position: absolute; inset: 0; z-index: -1; border: var(--edge) solid; border-color: rgba(255, 255, 255, .5) rgba(255, 255, 255, .16) rgba(255, 255, 255, .3) rgba(255, 255, 255, .34); border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .55), inset 0 0 26px rgba(255, 255, 255, .28), inset 0 -16px 22px -12px rgba(255, 255, 255, .4); pointer-events: none; }
 /* Light on the front face: it sweeps across on hover and back when you leave */
-:is(.metric, .target, .run, .wrist)::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .75); background: linear-gradient(115deg, transparent 42%, rgba(255, 255, 255, .34) 48%, rgba(255, 255, 255, .1) 53%, transparent 58%) 100% 0 / 320% 100% no-repeat, linear-gradient(122deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, .06) 30%, transparent 30.5%); transition: background-position 1.1s ease; pointer-events: none; }
-:is(.metric, .target, .run, .wrist):hover::after { background-position: 0 0, 0 0; }
+:is(.metric, .target, .run)::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .75); background: linear-gradient(115deg, transparent 42%, rgba(255, 255, 255, .34) 48%, rgba(255, 255, 255, .1) 53%, transparent 58%) 100% 0 / 320% 100% no-repeat, linear-gradient(122deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, .06) 30%, transparent 30.5%); transition: background-position 1.1s ease; pointer-events: none; }
+:is(.metric, .target, .run):hover::after { background-position: 0 0, 0 0; }
 .metric h2 { grid-column: span 2; display: flex; justify-content: center; align-items: center; gap: 12px; padding: 24px 16px 6px; color: #fff; font-size: 23px; font-weight: 600; letter-spacing: .5px; text-shadow: 0 0 14px rgba(255, 255, 255, .45), 0 6px 7px rgba(0, 0, 0, .38); animation: float 6s ease-in-out infinite; }
 .metric h2 img { width: 46px; height: 46px; filter: drop-shadow(0 6px 5px rgba(0, 0, 0, .35)); }
 @keyframes float { 50% { transform: translateY(-4px); } }
