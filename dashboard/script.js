@@ -1268,7 +1268,7 @@ function slips(typed, word) {
 function find() {
     const pick = search.closest('.pick');
     const list = pick.querySelector('ul');
-    list.querySelectorAll('.about').forEach((about) => about.remove());
+    list.querySelectorAll('.about, .forget').forEach((old) => old.remove());
     const all = [...list.children].sort((a, b) => a.id.slice(4) - b.id.slice(4));
     const typed = plain(search.value).split(/\s+/).filter(Boolean);
     const groups = [];
@@ -1297,7 +1297,16 @@ function find() {
     all.forEach((li) => { li.hidden = !shown.includes(li); });
     list.append(...groups.flatMap(([name, part]) => {
         const about = Object.assign(document.createElement('li'), { className: 'about', textContent: name, role: 'presentation' });
-        if (name === 'Recent') about.append(Object.assign(document.createElement('button'), { type: 'button', textContent: 'Clear', onclick: () => { localStorage.removeItem(recentKey); find(); } }));
+        const button = (textContent, className, label, keep) => {
+            const made = Object.assign(document.createElement('button'), { type: 'button', textContent, className, ariaLabel: label });
+            // Stops here, or the click would also open the search it sits on
+            made.onclick = (event) => { event.stopPropagation(); localStorage.setItem(recentKey, JSON.stringify(recent().filter(keep))); search.focus(); find(); };
+            return made;
+        };
+        if (name === 'Recent') {
+            about.append(button('Clear', '', 'Clear all recent searches', () => false));
+            part.forEach((li) => li.append(button('×', 'forget', `Remove ${li.querySelector('b').textContent} from recent`, (link) => link !== li.dataset.link)));
+        }
         return name && part.length ? [about, ...part] : part;
     }), ...all.filter((li) => li.hidden));
     if (lost) list.prepend(Object.assign(document.createElement('li'), { className: 'about', role: 'status', textContent: 'Nothing found. Try another word.' }));
@@ -1316,7 +1325,7 @@ function go(li) {
     else if (to.hash) reveal(to.hash.slice(1));
     else scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
 }
-// Scrolls to a part of the page and lights its edge up for a moment
+// Scrolls to a part of the page and draws a soft grey ring around it for a moment
 async function reveal(id) {
     if (id === 'habit-form') return document.querySelector('.sidebar [data-habit]').click();
     // A graph has to open first
@@ -1324,11 +1333,13 @@ async function reveal(id) {
     const part = document.getElementById(id) ?? document.querySelector(`#main [name="${CSS.escape(id)}"]`);
     const spot = part?.closest('.metric, .achievement, li, .fields label, .card');
     if (!spot) return;
+    const ring = spot.matches('label') && part.offsetHeight ? part : spot;
     // The pop-up of a fire or medal opens too
     spot.querySelector(':scope > [aria-expanded=false]:not(.peek)')?.setAttribute('aria-expanded', true);
     const tall = spot.offsetHeight > innerHeight * .8;
     (tall ? part : spot).scrollIntoView({ block: tall && part === spot ? 'start' : 'center', behavior: calm ? 'auto' : 'smooth' });
-    spot.animate({ outline: ['transparent', '#8a00b8', '#8a00b8', 'transparent'].map((color) => `3px solid ${color}`), outlineOffset: ['0px', spot.matches('li') ? '-3px' : '4px'], offset: [0, .15, .6, 1] }, 2600);
+    const borderRadius = parseFloat(getComputedStyle(ring).borderTopLeftRadius) ? getComputedStyle(ring).borderRadius : '18px';
+    ring.animate({ outline: ['transparent', '#a9b2c6', '#a9b2c6', 'transparent'].map((color) => `3px solid ${color}`), outlineOffset: ring.matches('li') ? '-3px' : '3px', borderRadius, offset: [0, .2, .6, 1], easing: 'ease-in-out' }, 2200);
 }
 // Links from another page end in # and the part. It is taken off, so a refresh does not jump there again
 if (location.hash.length > 1) addEventListener('load', () => {
