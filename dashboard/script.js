@@ -1463,3 +1463,75 @@ addEventListener('submit', async (event) => {
     dialog.close();
     if (form.dataset.done) say(form.dataset.done, true);
 });
+
+// The claw of the logo has torn the New Habit button open. The light inside drifts, and the tears widen under the cursor.
+// A browser without WebGL shows the plain button
+const CLAWS = `#version 300 es
+precision highp float;
+uniform vec2 size;
+uniform float t, open;
+out vec4 color;
+// Everything repeats every 64 steps, so the light can start again after 160 seconds without a jump
+float hash(vec2 p) { p = fract(mod(p, 64.) * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float noise(vec2 p) {
+    vec2 i = floor(p), f = fract(p);
+    f = f * f * (3. - 2. * f);
+    return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y);
+}
+float clouds(vec2 p) { float sum = 0., part = .5; for (int i = 0; i < 5; i++) { sum += part * noise(p); p *= 2.; part *= .5; } return sum; }
+void main() {
+    vec2 p = (gl_FragCoord.xy / size.y - vec2(size.x / size.y, 1) / 2.) * 64.;
+    color = vec4(0);
+    for (int i = 0; i < 3; i++) {
+        float n = float(i), reach = (i == 1 ? 24. : 18.5) + open * 2.;
+        vec2 a = p - vec2(n * 15. - 15., i == 1 ? 0. : 1.);
+        a.x -= a.y * .42 + a.y * a.y * .004;
+        float s = a.y / reach, inside = step(abs(s), 1.);
+        float taper = pow(max(1. - s * s, 0.), .75) * (1. + .45 * s);
+        float wide = taper * (1.9 + open * 2.5 + (noise(vec2(a.y * .45, n * 9.)) - .5) * (.7 + open * .8) + (noise(vec2(a.y * 1.6, n * 5.)) - .5) * (.5 + open * .3) + .2 * sin(t * 1.9635 + n));
+        float d = abs(a.x + (noise(vec2(a.y * .22, n * 3.)) - .5) * 1.8) - wide;
+        float light = clouds(vec2(p.x * .09 + n, p.y * .07 - t * .4));
+        vec3 glow = mix(vec3(.1, .01, .24), vec3(.62, .1, .98), smoothstep(.25, .7, light));
+        glow = mix(glow, vec3(1, .72, 1), smoothstep(.58, .85, light + open * .1)) * (1. + open * .2) * mix(.35, 1., smoothstep(0., 2.2, (a.x > 0. ? 1.6 : 0.) - d));
+        // The torn edge: a shadow on the left, light on the right
+        float edge = smoothstep(2., .3, d) * inside * .8 * smoothstep(0., .3, taper);
+        vec4 rim = vec4(a.x > 0. ? vec3(1) : vec3(.66, .66, .76), 1) * edge;
+        color = rim + color * (1. - edge);
+        float tear = smoothstep(.5, -.5, d) * inside;
+        color = vec4(glow, 1) * tear + color * (1. - tear);
+    }
+}`;
+function claw(button) {
+    const canvas = document.createElement('canvas');
+    const gl = canvas.getContext('webgl2');
+    if (!gl) return;
+    const program = gl.createProgram();
+    for (const [type, code] of [[gl.VERTEX_SHADER, '#version 300 es\nvoid main() { gl_Position = vec4(gl_VertexID % 2 * 4 - 1, gl_VertexID / 2 * 4 - 1, 0, 1); }'], [gl.FRAGMENT_SHADER, CLAWS]]) {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, code);
+        gl.compileShader(shader);
+        gl.attachShader(program, shader);
+    }
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+    gl.useProgram(program);
+    const at = (name) => gl.getUniformLocation(program, name);
+    const [size, time, opening] = [at('size'), at('t'), at('open')];
+    canvas.ariaHidden = 'true';
+    button.append(canvas);
+    canvas.width = canvas.clientWidth * 2;
+    canvas.height = canvas.clientHeight * 2;
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform2f(size, canvas.width, canvas.height);
+    let open = 0, last = 0;
+    const draw = (now) => {
+        open += (button.matches(':hover, :focus-visible') - open) * (1 - Math.exp((last - now) / 180));
+        last = now;
+        gl.uniform1f(time, now / 1000 % 160);
+        gl.uniform1f(opening, calm ? 0 : open);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        if (!calm) requestAnimationFrame(draw);
+    };
+    requestAnimationFrame(draw);
+}
+claw(document.querySelector('.sidebar .btn'));
