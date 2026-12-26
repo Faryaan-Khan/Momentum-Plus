@@ -238,6 +238,8 @@ main > .card { height: 100%; }
 .award small { display: block; }
 .card.award { display: grid; grid-template-columns: 100%; align-content: center; justify-items: center; padding: 24px 20px; text-align: center; }
 /* The fire and medal boxes open their road */
+/* The book glows in the brown of its leather, so it is not mistaken for the first fire */
+.card.award.amber { --mid: #934d1a; }
 a.award { color: inherit; }
 /* The shine of the glass cards, tinted so it shows on a light box */
 .card.award { --tint: var(--mid, var(--c)); container-type: inline-size; position: relative; isolation: isolate; transition: transform .3s ease, box-shadow .3s ease; }
