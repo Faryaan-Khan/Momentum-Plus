@@ -1,7 +1,7 @@
 <?php
 include 'start.php';
 include 'awards.php';
-$title = 'Fires';
+$title = 'Streak Journey';
 $habits = load_habits($userID, $today);
 $streak = $habits ? max(array_column($habits, 'streak')) : 0;
 $best = $habits ? max(array_column($habits, 'best')) : 0;

@@ -66,7 +66,7 @@ header { display: grid; grid-template-columns: 1fr minmax(0, 380px) 1fr; align-i
 .menu i { height: 3px; border-radius: 3px; background: #6a1bc2; transition: width .3s ease; width: 100%; }
 .menu i:nth-child(2) { width: 65%; }
 .menu:hover i, .toggled .menu i { width: 100%; }
-.display { font-size: 40px; letter-spacing: 4px; text-shadow: 4px 4px 1px rgba(0, 0, 0, .1); -webkit-text-stroke-width: 1px; }
+.display { font-size: 40px; white-space: nowrap; letter-spacing: 4px; text-shadow: 4px 4px 1px rgba(0, 0, 0, .1); -webkit-text-stroke-width: 1px; }
 .search { display: flex; align-items: center; gap: 16px; height: 52px; padding: 0 24px; border-radius: 26px; box-shadow: var(--raised); transition: box-shadow .3s ease; }
 .search:focus-within { box-shadow: var(--glow); }
 .search input { border: 0; background: none; outline: 0; width: 100%; }
