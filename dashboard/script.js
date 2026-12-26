@@ -23,7 +23,7 @@ requestAnimationFrame(() => {
     });
 });
 
-// Sidebar: open by default on desktop, closed on phones
+// Sidebar: top.php decides if it starts open
 const menuState = () => menuButton.setAttribute('aria-expanded', phone.matches === body.classList.contains('toggled'));
 menuButton.addEventListener('click', () => { body.classList.toggle('toggled'); menuState(); });
 phone.addEventListener('change', () => { body.classList.remove('toggled'); menuState(); });
