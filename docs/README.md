@@ -1,6 +1,6 @@
 # Gallery
 
-Every page and component of Momentum+ v0.6. The data comes from a demo account.
+Every page and component of Momentum+ v0.7. The data comes from a demo account.
 
 **[Try the components yourself](https://faryaan-khan.github.io/Momentum-Plus/demo/)**: hover, press and type in your browser. Nothing to install.
 
@@ -21,6 +21,34 @@ Every page and component of Momentum+ v0.6. The data comes from a demo account.
 ### Habits Completed
 
 ![A garden where every day is a blossom tree, taller when more habits were done](gallery/garden.png)
+
+### Activity Minutes
+
+![A stadium at night, where a light runs round the track as the week fills up](gallery/activity.png)
+
+### Active Minutes
+
+![Every day is a mountain, higher with more minutes, with a flag on today](gallery/mountains.png)
+
+### Today's Habits
+
+![Habits two in a row, each with its own tick](gallery/todays-habits.png)
+
+### Upcoming Badges and Recent Activity
+
+![Grey medals still to earn, and a list with a crystal picture for each activity](gallery/recent.png)
+
+### Fitness boxes
+
+![A stopwatch, a kettlebell, a running shoe and a gauge, each with its own edge](gallery/fitness-boxes.png)
+
+### List of activities
+
+![The list of activities with their pictures, open below its box](gallery/activity-list.png)
+
+### Calendar
+
+![The calendar, open below its box](gallery/calendar.png)
 
 ### Boxes that open their page
 

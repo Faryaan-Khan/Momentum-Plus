@@ -201,18 +201,21 @@ addEventListener('click', (event) => {
     refresh(++latest).catch(() => location.reload());
 });
 
-// The garden shows a month: about 13 days, and the rest by dragging, swiping or scrolling sideways
-let placed;
+// The garden and the mountains show a month: some days at once, and the rest by dragging, swiping or scrolling sideways
+const placed = new WeakSet();
 let rolling;
 let pull;
-// Opens on the chosen day, or on today at the end
-function place(left) {
-    const reel = document.querySelector('.reel');
-    if (!reel?.clientWidth || reel === placed) return;
-    placed = reel;
-    const day = reel.querySelector('[aria-current]');
-    reel.scrollLeft = left ?? (day ? day.offsetLeft - (reel.clientWidth - day.offsetWidth) / 2 : reel.scrollWidth);
-    fade(reel);
+// Opens on the chosen day, or on today at the end. After a save they stay where they were: lefts, by id
+function place(lefts = {}) {
+    for (const reel of document.querySelectorAll('.reel')) {
+        // Closed: the next time it opens on the chosen day again
+        if (!reel.clientWidth) placed.delete(reel);
+        if (!reel.clientWidth || placed.has(reel)) continue;
+        placed.add(reel);
+        const day = reel.querySelector('[aria-current]');
+        reel.scrollLeft = lefts[reel.id] ?? (day ? day.offsetLeft - (reel.clientWidth - day.offsetWidth) / 2 : reel.scrollWidth);
+        fade(reel);
+    }
 }
 // Where today rests at the right edge. The crowns reach a little further, so scrollWidth is too much
 const end = (reel) => Math.max(reel.firstElementChild.offsetLeft + reel.firstElementChild.offsetWidth + parseFloat(getComputedStyle(reel).paddingRight) - reel.clientWidth, 0);
@@ -222,9 +225,9 @@ function fade(reel) {
     reel.style.setProperty('--right', `${Math.min(Math.max(end(reel) - reel.scrollLeft - 1, 0), 40)}px`);
 }
 addEventListener('scroll', ({ target }) => {
-    if (target !== placed) return;
+    if (!placed.has(target)) return;
     fade(target);
-    trees();
+    if (target.closest('.garden')) trees();
 }, true);
 // Fingers and trackpads scroll by themselves. A mouse drags, and a flick keeps rolling and stops on a day
 addEventListener('pointerdown', (event) => {
@@ -270,29 +273,31 @@ for (const release of ['pointerup', 'pointercancel']) addEventListener(release, 
     };
     rolling = requestAnimationFrame(step);
 });
-// The arrow keys slide the garden. The tree you clicked before lets go, or its box would stay open
+// The arrow keys slide it too. The day you clicked before lets go, or its box would stay open
 addEventListener('keydown', ({ key, target }) => {
     if (key === 'ArrowLeft' || key === 'ArrowRight') target.closest('.reel')?.focus({ preventScroll: true });
 });
-// The box over a tree stays inside when the tree is at the edge
+// The box over a day stays inside when the day is at the edge
 for (const visit of ['pointerover', 'focusin']) addEventListener(visit, ({ target }) => {
-    const tree = target.closest('.reel a');
-    if (!tree) return;
-    const tip = tree.querySelector('span');
-    const middle = tree.offsetLeft + tree.offsetWidth / 2 - placed.scrollLeft;
+    const day = target.closest('.reel a');
+    if (!day) return;
+    const reel = day.closest('.reel');
+    const tip = day.querySelector('span');
+    const middle = day.offsetLeft + day.offsetWidth / 2 - reel.scrollLeft;
     const half = tip.offsetWidth / 2;
-    tip.style.left = `calc(50% + ${Math.max(half + 14 - middle, 0) - Math.max(middle + half - placed.clientWidth + 8, 0)}px)`;
+    tip.style.left = `calc(50% + ${Math.max(half + 14 - middle, 0) - Math.max(middle + half - reel.clientWidth + 8, 0)}px)`;
 });
 
 // Runs the sky and the garden on the page's own clock, so they do not jump back when a save swaps the page
 let typing = false;
 let moving = false;
 function sky() {
-    document.querySelectorAll('.sky, .garden').forEach((scene) => scene.getAnimations({ subtree: true }).forEach((move) => { if (move.animationName) move.startTime = 0; }));
+    document.querySelectorAll('.night, .garden, .alps').forEach((scene) => scene.getAnimations({ subtree: true }).forEach((move) => { if (move.animationName) move.startTime = 0; }));
     place();
     trees();
+    document.querySelectorAll('.garden, .alps').forEach((panel) => { panel.onwheel = wheeling; });
     // The trees grow once the garden is open and you see them
-    const plot = document.querySelector('.reel');
+    const plot = document.querySelector('.garden .reel');
     if (plot && !moving && !body.classList.contains('grown')) new IntersectionObserver(([seen], eye) => {
         if (!seen.isIntersecting) return;
         eye.disconnect();
@@ -304,7 +309,7 @@ function sky() {
 }
 sky();
 
-// The hours slept graph grows out of the sleep box and the garden out of Today's Target.
+// The hours slept graph grows out of the sleep box, the garden out of Today's Target and the mountains out of Activity Minutes.
 // They shrink back into it too, while everything below makes room
 const arrows = () => document.querySelectorAll('.peek').forEach((peek) => peek.setAttribute('aria-expanded', body.classList.contains(peek.getAttribute('aria-controls'))));
 async function toggleGraph(box) {
@@ -331,6 +336,9 @@ async function toggleGraph(box) {
         moves.push(play(panel, { transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})`, opacity: 0 }, { transform: 'none', opacity: 1 }));
         // The line draws itself, like the bars grow
         if (open) panel.querySelector('.plot > svg')?.animate({ clipPath: ['inset(-10px 100% -10px -10px)', 'inset(-10px)'] }, { duration: 1000, delay: 300, easing: 'ease', fill: 'backwards' });
+        // And the mountains rise one after the other
+        const hills = open ? [...panel.querySelectorAll('.hill')] : [];
+        hills.forEach((hill, i) => hill.animate({ transform: ['scaleY(0)', 'none'] }, { duration: 1100, delay: 350 + 500 * i / hills.length, easing: 'cubic-bezier(.2, .7, .2, 1)', fill: 'backwards' }));
         // A save in between swaps the page and ends this early
         await Promise.allSettled(moves.map((move) => move.finished));
         body.classList.toggle(name, open);
@@ -341,26 +349,108 @@ async function toggleGraph(box) {
     body.classList.toggle(name, open);
     arrows();
     // The next time the garden opens, it grows again
-    if (!body.classList.contains('blooms')) {
-        body.classList.remove('grown', 'growing');
-        placed = null;
-    }
+    if (!body.classList.contains('blooms')) body.classList.remove('grown', 'growing');
     sky();
     if (open) document.getElementById(name).scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+}
+// The garden and the mountains change places: one leaves to the side while the other comes in from the other side
+async function swapGraph(panel) {
+    if (moving) return;
+    const name = panel.id === 'blooms' ? 'trail' : 'blooms';
+    const next = document.getElementById(name);
+    const way = name === 'trail' ? 1 : -1;
+    const inside = panel.contains(document.activeElement);
+    sessionStorage.setItem(panel.id, '');
+    sessionStorage.setItem(name, 'open');
+    const others = [];
+    for (let part = next; !part.matches('main'); part = part.parentElement) others.push(...[...part.parentElement.children].filter((other) => other !== part && other !== panel));
+    const tops = others.map((part) => part.getBoundingClientRect().top);
+    const from = panel.getBoundingClientRect();
+    // Out of the way, but still where it was on the screen
+    if (!calm) panel.style.cssText = `display: block; position: absolute; left: 0; top: 0; margin: 0; width: ${from.width}px; height: ${from.height}px`;
+    body.classList.remove(panel.id, ...(name === 'blooms' ? ['grown', 'growing'] : []));
+    body.classList.add(name);
+    // On a phone the boxes are below each other. The new graph still comes in where the old one was
+    scrollBy({ top: next.getBoundingClientRect().top - from.top, behavior: 'instant' });
+    arrows();
+    if (inside) next.querySelector('.sideways').focus({ preventScroll: true });
+    moving = !calm;
+    sky();
+    if (!calm) {
+        body.classList.add('leaving', 'swapping');
+        const off = panel.getBoundingClientRect();
+        panel.style.left = `${from.left - off.left}px`;
+        panel.style.top = `${from.top - off.top}px`;
+        const far = way * (from.width + 40);
+        const play = (part, frames) => part.animate(frames, { duration: 600, easing: 'cubic-bezier(.35, .05, .2, 1)', fill: 'both' });
+        const moves = others.flatMap((part, i) => {
+            const gone = tops[i] - part.getBoundingClientRect().top;
+            return Math.abs(gone) < 1 ? [] : play(part, { transform: [`translateY(${gone}px)`, 'translateY(0)'] });
+        });
+        moves.push(play(panel, { transform: ['none', `translateX(${-far}px)`], opacity: [1, 0] }), play(next, { transform: [`translateX(${far}px)`, 'none'], opacity: [0, 1] }));
+        await Promise.allSettled(moves.map((move) => move.finished));
+        panel.style.cssText = '';
+        moves.forEach((move) => move.cancel());
+        body.classList.remove('leaving', 'swapping');
+        moving = false;
+    }
+    if (name === 'trail') body.classList.remove('grown', 'growing');
+    sky();
+    document.getElementById(name).scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+}
+// Swiping forward goes from the garden to the mountains, and back again. Over the days it scrolls them first: only a swipe that starts at the last one goes on
+function swipe(target, forward) {
+    const panel = target.closest?.('.garden, .alps');
+    if (!panel || panel.matches('.garden') !== forward || body.matches('.blooms.trail')) return null;
+    const reel = target.closest('.reel');
+    if (reel && (forward ? reel.scrollLeft < end(reel) - 2 : reel.scrollLeft > 2)) return null;
+    return panel;
+}
+let touch = null;
+addEventListener('touchstart', ({ touches, target, timeStamp }) => {
+    touch = touches.length > 1 ? null : { time: timeStamp, x: touches[0].clientX, y: touches[0].clientY, on: swipe(target, true), back: swipe(target, false) };
+}, { passive: true });
+addEventListener('touchmove', ({ touches, timeStamp }) => {
+    // Chrome sometimes sends the end of the swipe before this one late
+    if (!touch || timeStamp < touch.time) return;
+    const x = touches[0].clientX - touch.x;
+    if (Math.abs(touches[0].clientY - touch.y) > Math.max(Math.abs(x), 12)) touch = null;
+    else if (Math.abs(x) > 50) {
+        const panel = x < 0 ? touch.on : touch.back;
+        touch = null;
+        if (panel) swapGraph(panel);
+    }
+}, { passive: true });
+// Two fingers on a trackpad. One swipe is many small steps, and it keeps rolling for a while
+let roll = { time: 0 };
+function wheeling(event) {
+    if (Math.abs(event.deltaX) <= Math.abs(event.deltaY) || event.shiftKey) return;
+    if (event.timeStamp - roll.time > 180) roll = { far: 0, panel: swipe(event.target, event.deltaX > 0) };
+    roll.time = event.timeStamp;
+    // Over the days they scroll by themselves. Elsewhere the browser would go back a page
+    if (roll.panel || !event.target.closest('.reel')) event.preventDefault();
+    roll.far += Math.abs(event.deltaX);
+    if (!roll.panel || roll.far < 60) return;
+    swapGraph(roll.panel);
+    roll.panel = null;
 }
 // A click that only leaves a number box does not open it
 addEventListener('pointerdown', () => { typing = Boolean(document.activeElement.dataset.max); });
 addEventListener('click', (event) => {
-    const box = event.target.closest('.sleep-glass, .target');
-    if (box && !event.target.closest('.stepper :is(button, input)') && !typing) toggleGraph(box);
+    if (event.target.matches('.sideways')) return swapGraph(event.target.parentElement);
+    const box = event.target.closest('.sleep-glass, .target, .run');
+    if (box && !event.target.closest('.stepper :is(button, input), .run a') && !typing) toggleGraph(box);
 });
 
 function show(page) {
     const focused = document.activeElement;
     // Someone is still typing: their own save refreshes the page next
     if (focused.matches('main input:not([type=checkbox])') && focused.value !== focused.defaultValue) return;
-    const rings = [...document.querySelectorAll('.ring, .tree')].map((ring) => getComputedStyle(ring).getPropertyValue('--v'));
-    const left = placed?.scrollLeft;
+    const rings = [...document.querySelectorAll('.ring, .tree, .lap')].map((ring) => getComputedStyle(ring).getPropertyValue('--v'));
+    const lefts = {};
+    document.querySelectorAll('.reel').forEach((reel) => { if (placed.has(reel)) lefts[reel.id] = reel.scrollLeft; });
+    // Ticking a habit further down does not throw its list back to the top
+    const tops = [...document.querySelectorAll('.todos, .goals, .timeline')].map((list) => [list.id, list.scrollTop]);
     for (const part of document.querySelectorAll('[data-live]')) {
         const next = page.getElementById(part.id);
         next.open = part.open;
@@ -369,7 +459,7 @@ function show(page) {
     // Before anything looks at the new page, so the arrow does not turn again
     arrows();
     // Rings and trees move from the old value to the new one
-    const news = [...document.querySelectorAll('.ring, .tree')].map((ring, i) => {
+    const news = [...document.querySelectorAll('.ring, .tree, .lap')].map((ring, i) => {
         const value = ring.style.getPropertyValue('--value');
         ring.style.setProperty('--value', rings[i] ?? 0);
         ring.style.transitionDelay = '0s';
@@ -378,7 +468,8 @@ function show(page) {
     body.getBoundingClientRect();
     news.forEach(([ring, value]) => ring.style.setProperty('--value', value));
     // Only now: measuring earlier would make them jump
-    place(left);
+    place(lefts);
+    for (const [id, top] of tops) if (document.getElementById(id)) document.getElementById(id).scrollTop = top;
     sky();
     filter();
     if (wheel !== null) turn(wheel);
@@ -540,6 +631,124 @@ addEventListener('change', (event) => {
     // The typed value is on its way, so the refresh may replace this field
     input.defaultValue = input.value;
     save({ ...JSON.parse(input.dataset.save), value });
+});
+
+// Fitness: the list of activities and the calendar open below their box
+const iso = (date) => date.toISOString().slice(0, 10);
+const shiftDay = (day, days) => iso(new Date(Date.parse(day) + days * 864e5));
+function closePicks(keep) {
+    for (const pick of document.querySelectorAll('.pick.open')) {
+        if (pick === keep) continue;
+        pick.classList.remove('open');
+        pick.querySelector('input').setAttribute('aria-expanded', false);
+    }
+}
+function openPick(pick) {
+    closePicks(pick);
+    if (pick.classList.contains('open')) return;
+    const input = pick.querySelector('input');
+    if (input.type === 'date') month(pick, input.value);
+    else if (!narrow(pick, '')) return;
+    pick.classList.add('open');
+    input.setAttribute('aria-expanded', true);
+    pick.querySelector('.pop').scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+}
+// Shows the activities with these letters in them, and says how many
+function narrow(pick, text) {
+    choose(pick, null);
+    pick.querySelector('ul').scrollTop = 0;
+    return [...pick.querySelectorAll('li')].filter((li) => !(li.hidden = !li.textContent.toLowerCase().includes(text.trim().toLowerCase()))).length;
+}
+function choose(pick, li) {
+    pick.querySelectorAll('li').forEach((other) => other.setAttribute('aria-selected', other === li));
+    pick.querySelector('input').setAttribute('aria-activedescendant', li?.id ?? '');
+    li?.scrollIntoView({ block: 'nearest' });
+}
+function take(pick, value) {
+    const input = pick.querySelector('input');
+    input.value = value;
+    input.focus();
+    closePicks();
+}
+// Six weeks from Sunday, with the month around this day
+function month(pick, day) {
+    const { value, min, max } = pick.querySelector('input');
+    const first = `${day.slice(0, 7)}-01`;
+    const start = shiftDay(first, -new Date(first).getUTCDay());
+    const name = (date, options) => new Date(date).toLocaleDateString('en-GB', { timeZone: 'UTC', ...options });
+    const turnTo = (sign, date, label, off) => `<button type="button" data-month="${date}" aria-label="${label}" ${off ? 'disabled' : ''}>${sign}</button>`;
+    const before = shiftDay(first, -1);
+    const after = `${shiftDay(first, 31).slice(0, 7)}-01`;
+    const days = Array.from({ length: 42 }, (_, i) => shiftDay(start, i));
+    pick.querySelector('.pop').innerHTML = `<div>${turnTo('&laquo;', before, 'Month before', before < min)}<b class="title" aria-live="polite">${name(first, { month: 'long', year: 'numeric' })}</b>${turnTo('&raquo;', after, 'Next month', after > max)}`
+        + ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((week) => `<b aria-hidden="true">${week}</b>`).join('')
+        + days.map((date) => `<button type="button" data-date="${date}" class="${date.slice(0, 7) === first.slice(0, 7) ? '' : 'other'}" aria-pressed="${date === value}" aria-label="${name(date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}" ${date < min || date > max ? 'disabled' : ''}>${Number(date.slice(8))}</button>`).join('') + '</div>';
+}
+addEventListener('focusin', ({ target }) => {
+    if (target.matches('.pick input')) openPick(target.closest('.pick'));
+    else closePicks(target.closest('.pick'));
+});
+addEventListener('pointerdown', (event) => {
+    closePicks(event.target.closest('.pick'));
+    // Picking does not take the cursor out of the box
+    if (event.target.closest('.pick li')) event.preventDefault();
+});
+addEventListener('mousedown', (event) => { if (event.target.closest('.pick ul')) event.preventDefault(); });
+addEventListener('click', ({ target }) => {
+    const pick = target.closest('.pick');
+    if (!pick) return;
+    const li = target.closest('li');
+    const { date, month: to } = target.dataset;
+    if (target.matches('input')) openPick(pick);
+    else if (li) take(pick, li.textContent.trim());
+    else if (date) take(pick, date);
+    else if (to) {
+        const back = target.nextElementSibling?.matches('.title');
+        month(pick, to);
+        // The button was drawn again, or there is no further month
+        const buttons = [...pick.querySelectorAll('[data-month]')];
+        (buttons[back ? 0 : 1].disabled ? buttons[back ? 1 : 0] : buttons[back ? 0 : 1]).focus();
+    }
+});
+addEventListener('input', ({ target }) => {
+    const pick = target.closest('.pick');
+    if (!pick || target.type === 'date') return;
+    openPick(pick);
+    if (!narrow(pick, target.value)) closePicks();
+});
+addEventListener('keydown', (event) => {
+    const { key, target } = event;
+    const pick = target.closest('.pick');
+    if (!pick) return;
+    const open = pick.classList.contains('open');
+    if (key === 'Escape' && open) return take(pick, pick.querySelector('input').value);
+    if (target.type === 'date') {
+        if (!['Enter', ' ', 'ArrowDown'].includes(key)) return;
+        event.preventDefault();
+        openPick(pick);
+        return pick.querySelector('[aria-pressed=true]').focus();
+    }
+    if (target.dataset.date) {
+        const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[key];
+        if (!step) return;
+        event.preventDefault();
+        const { min, max } = pick.querySelector('input');
+        const day = shiftDay(target.dataset.date, step);
+        if (day < min || day > max) return;
+        month(pick, day);
+        return pick.querySelector(`[data-date="${day}"]`).focus();
+    }
+    if (!target.matches('input')) return;
+    const shown = [...pick.querySelectorAll('li:not([hidden])')];
+    const now = shown.findIndex((li) => li.getAttribute('aria-selected') === 'true');
+    if (key === 'ArrowDown' || key === 'ArrowUp') {
+        event.preventDefault();
+        openPick(pick);
+        if (shown.length) choose(pick, shown[(now + (key === 'ArrowDown' ? 1 : now < 0 ? 0 : -1) + shown.length) % shown.length]);
+    } else if (key === 'Enter' && open && now >= 0) {
+        event.preventDefault();
+        take(pick, shown[now].textContent.trim());
+    }
 });
 
 // Crops to a small square here, so a big photo never has to be uploaded or stored

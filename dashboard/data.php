@@ -10,11 +10,16 @@ const GOLD_MAX = 20;
 const STREAK_MAX = 1000;
 // Fire next to the streak => days in a row it needs. The gaps grow, so every new fire is an event
 // The stops on the fire road. Every fire is one of them
+// Active minutes a week that health experts advise for adults
+const WEEK_MINUTES = 150;
 const FIRE_STOPS = [1, 2, 3, 4, 5, 6, 7, 10, 14, 21, 30, 45, 60, 80, 100, 150, 200, 250, 300, 350, 400, 450, 500];
 const FIRES = ['Spark' => 1, 'Flame' => 7, 'Blaze' => 30, 'Inferno' => 100, 'Nova' => 250, 'Eternal' => 500];
 // Habits can be ticked today and this many days back. Below 7, or Bronze could be earned in one go
 const LATE_DAYS = 3;
 const CATEGORIES = ['Fitness' => 'amber', 'Study' => 'purple', 'Sleep' => 'red', 'Nutrition' => 'blue', 'Mindfulness' => 'pink', 'Productivity' => 'green'];
+// The small pictures in Recent Activity. An exercise that is not here gets a heart
+const CATEGORY_ICONS = ['Fitness' => 'weights', 'Study' => 'book', 'Sleep' => 'moon', 'Nutrition' => 'food', 'Mindfulness' => 'lotus', 'Productivity' => 'tasks'];
+const EXERCISE_ICONS = ['running' => ['coral', 'run'], 'walking' => ['clay', 'walk'], 'cycling' => ['teal', 'cycle'], 'swimming' => ['sky', 'swim'], 'yoga' => ['iris', 'yoga'], 'gym' => ['slate', 'kettlebell'], 'football' => ['lime', 'ball']];
 const MOODS = [1 => 'Awful', 'Bad', 'Okay', 'Good', 'Great'];
 // The most a day can hold, and how many decimals the database keeps
 const DAY_LIMITS = ['SleepHours' => [24, 1, 'hours of sleep'], 'WaterLitres' => [10, 2, 'litres of water'], 'Steps' => [100000, 0, 'steps']];
@@ -23,14 +28,6 @@ const GENDERS = ['Female', 'Male', 'Other'];
 const AVATARS = ['default' => 'Simple', 'boy' => 'Leo', 'girl' => 'Mia', 'omar' => 'Omar', 'amara' => 'Amara', 'kenji' => 'Kenji', 'sofia' => 'Sofia', 'walter' => 'Walter', 'rose' => 'Rose', 'bruno' => 'Bruno', 'priya' => 'Priya', 'finn' => 'Finn', 'layla' => 'Layla', 'diego' => 'Diego', 'grace' => 'Grace', 'zoe' => 'Zoe', 'nora' => 'Nora'];
 const PHOTO_SIZE = 256;
 const STARTERS = ['Drink 2 litres of water' => 'Nutrition', 'Read 10 pages' => 'Study', 'Walk for 30 minutes' => 'Fitness', 'In bed by 11 pm' => 'Sleep', 'Meditate for 10 minutes' => 'Mindfulness', 'Plan tomorrow' => 'Productivity'];
-const TIPS = [
-    'Fitness' => ['Lay out your shoes the night before, so starting is easier.', 'On a low day, do five minutes. It still counts.'],
-    'Study' => ['Study at the same time every day. The time becomes your reminder.', 'Put your phone in another room while you study.'],
-    'Sleep' => ['Put your phone away 30 minutes before bed.', 'Get up at the same time every day, even on weekends.'],
-    'Nutrition' => ['Keep a full water bottle where you can see it.', 'Prepare tomorrow\'s food tonight.'],
-    'Mindfulness' => ['Start with two minutes. A short session still counts.', 'Do it right after something you already do, like brushing your teeth.'],
-    'Productivity' => ['Pick one thing that must get done today, and do it first.', 'Work for 25 minutes, then take a 5 minute break.'],
-];
 
 function e($text) {
     return htmlspecialchars($text, ENT_QUOTES);
@@ -220,6 +217,14 @@ function load_days($userID, $from) {
 
 function load_activities($userID, $from) {
     return query('SELECT * FROM Activities WHERE UserID = ? AND Day >= ? ORDER BY Day DESC, ActivityID DESC', $userID, $from)->fetch_all(MYSQLI_ASSOC);
+}
+
+// Every activity they ever logged, the latest first, then the usual ones. Gym and gym are the same
+function activity_names($userID) {
+    $own = query('SELECT Name FROM Activities WHERE UserID = ? GROUP BY Name ORDER BY MAX(ActivityID) DESC', $userID)->fetch_all();
+    $names = [];
+    foreach ([...array_column($own, 0), ...array_map('ucfirst', array_keys(EXERCISE_ICONS))] as $name) $names += [mb_strtolower($name) => $name];
+    return $names;
 }
 
 function minutes_per_day(array $activities) {

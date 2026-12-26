@@ -8,7 +8,7 @@ if (!valid_day($day, $today)) {
 }
 $habits = load_habits($userID, $today);
 $log = load_days($userID, min($day, add_days($today, -29)));
-$activities = load_activities($userID, add_days($today, -6));
+$activities = load_activities($userID, add_days($today, -29));
 $minutes = minutes_per_day($activities);
 $entry = $log[$day] ?? [];
 
@@ -44,8 +44,10 @@ foreach ($nights as $i => $date) {
         $sleep[] = [($i + 0.5) / $range * 100, 100 - 100 * $slept[$date] / $top];
     }
 }
-$moves = array_map(fn($date) => $minutes[$date] ?? 0, $week);
-$spark = array_map(fn($i, $value) => [$i * 50, 55 - 50 * $value / max(1, ...$moves)], array_keys($moves), $moves);
+$active = array_sum(array_intersect_key($minutes, array_flip($week)));
+$span = $_SESSION['active'] = ($_GET['active'] ?? $_SESSION['active'] ?? 7) == 30 ? 30 : 7;
+$climb = array_intersect_key($minutes, array_flip(last_days($today, $span)));
+$summit = 60 * max(1, (int) ceil(max([0, ...$climb]) / 60));
 
 // Closest badge first
 $goals = [];
@@ -58,18 +60,17 @@ foreach ($habits as $habit) {
 }
 usort($goals, fn($a, $b) => $a['left'] <=> $b['left']);
 
-// Tips for the categories that need them most
-$weak = $habits;
-usort($weak, fn($a, $b) => percent([$a], $week) <=> percent([$b], $week));
-$tips = array_slice(array_unique(array_column($weak, 'Category')), 0, 5);
-
-$events = array_map(fn($activity) => [$activity['Day'], $activity['Name'], $activity['Minutes'] . ' minutes', 'sky'], $activities);
+$events = array_map(fn($activity) => [$activity['Day'], $activity['Name'], 'Exercise', $activity['Minutes'] . ' min', ...EXERCISE_ICONS[strtolower($activity['Name'])] ?? ['rose', 'heart']], $activities);
 foreach ($habits as $habit) {
     foreach (array_slice(array_keys($habit['log'], 'done'), -5) as $date) {
-        $events[] = [$date, 'Completed', $habit['Name'], CATEGORIES[$habit['Category']]];
+        $events[] = [$date, $habit['Name'], $habit['Category'], 'Done', CATEGORIES[$habit['Category']], CATEGORY_ICONS[$habit['Category']]];
     }
 }
 usort($events, fn($a, $b) => $b[0] <=> $a[0]);
+$feed = [];
+foreach (array_slice($events, 0, 20) as $event) {
+    $feed[$event[0]][] = $event;
+}
 
 // A graph that opens with a click on its box. Left open, it is there again when you come back, before the page is drawn
 function peek(string $graph, string $label): void { ?>
@@ -118,7 +119,7 @@ include 'top.php';
 
         <?php $when = $day < add_days($today, -1) ? 'on ' . day_name($day, $today) : strtolower(day_name($day, $today)) ?>
         <?php opened('nights') ?>
-        <section class="card full sky" id="nights">
+        <section class="card full night" id="nights">
             <div class="heaven" aria-hidden="true"><div><?php readfile('shimmer.html') ?></div><b></b></div>
             <div class="row"><h2>Hours Slept</h2>
                 <nav class="ranges" aria-label="Days to show">
@@ -150,6 +151,24 @@ include 'top.php';
 
         <?php if (!$habits) include 'starters.php' ?>
 
+        <?php $late = $day < add_days($today, -LATE_DAYS) ? 'disabled' : '' ?>
+        <section class="card full">
+            <div class="todo-head"><h2><?= $day === $today ? "Today's Habits" : 'Habits' ?></h2><p><?= $due ? "$done of $due done" : '' ?><?= $late ? ', locked after ' . LATE_DAYS . ' days' : '' ?></p><button type="button" class="round" aria-label="Add a habit" data-habit="{}"></button></div>
+            <?php if ($habits): ?>
+            <ul class="todos" id="todos">
+                <?php foreach ($habits as $id => $habit): $status = $habit['log'][$day] ?? ''; $save = ['action' => 'log', 'id' => $id, 'day' => $day]; ?>
+                <li class="habit <?= CATEGORIES[$habit['Category']] . ' ' . $status ?>" data-search>
+                    <label for="habit<?= $id ?>"><small><?= $habit['Category'] ?></small><span><?= e($habit['Name']) ?></span></label>
+                    <button type="button" id="skip<?= $id ?>" title="Skipping keeps your streak" aria-pressed="<?= $status === 'skipped' ? 'true' : 'false' ?>" aria-label="Skip <?= e($habit['Name']) ?>" <?= saves($save + ['value' => $status === 'skipped' ? '' : 'skipped']) ?> <?= $late ?>>Skip</button>
+                    <input type="checkbox" id="habit<?= $id ?>" <?= $status === 'done' ? 'checked' : '' ?> <?= saves($save) ?> <?= $late ?>>
+                </li>
+                <?php endforeach ?>
+            </ul>
+            <?php else: ?>
+            <p class="empty">No habits yet.</p>
+            <?php endif ?>
+        </section>
+
         <?php foreach ($stats as [$label, $value, $color, $link, $wait, $picture, $frame]): ?>
         <a class="card award <?= $color ?>" href="<?= $link ?>" data-wait="<?= $wait ?>"><?php readfile("frame-$frame.svg") ?><?= $picture ?><strong data-count><?= $value ?></strong><p><?= $label ?></p></a>
         <?php endforeach ?>
@@ -168,6 +187,7 @@ include 'top.php';
                 <?php opened('blooms') ?>
                 <?php // Every day is a tree: --value is the part of that day's habits that is done. blossom.js draws it ?>
                 <section class="card full garden" id="blooms">
+                    <button type="button" class="sideways" aria-label="Show active minutes instead"></button>
                     <div class="glade" aria-hidden="true"><b></b><?= str_repeat('<i></i>', 14) ?></div>
                     <h2>Habits Completed</h2>
                     <div class="sums">
@@ -185,13 +205,36 @@ include 'top.php';
                         </div></div>
                     </div>
                 </section>
-                <section class="card column">
-                    <div class="row"><h2>Activity Minutes</h2><b class="big"><?= array_sum($moves) ?></b></div>
-                    <?php if (array_sum($moves)): ?>
-                    <svg class="spark" viewBox="0 0 300 60" preserveAspectRatio="none" role="img" aria-label="Activity minutes in the last 7 days"><path class="trace" d="<?= curve($spark) ?>"/></svg>
-                    <?php else: ?>
-                    <p><a href="fitness.php">Log an activity</a></p>
-                    <?php endif ?>
+                <?php // One lap of the track is the weekly goal, and --value is how many laps the last 7 days make ?>
+                <section class="card center run">
+                    <div class="arena" aria-hidden="true"><?= str_repeat('<i></i>', 9) ?></div>
+                    <h2>Activity Minutes</h2>
+                    <?php peek('trail', 'Active minutes graph') ?>
+                    <div class="lap" style="--value:<?= round($active / WEEK_MINUTES, 3) ?>"><svg viewBox="0 0 800 510" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><path id="lane" pathLength="1" d="M508.9 317.4L527.1 317.4L540.8 316.9L554.1 315.3L566.8 312.7L578.7 309.2L589.5 304.8L599.2 299.6L607.5 293.7L614.5 287.2L620.0 280.2L623.9 272.9L626.4 265.3L627.4 257.6L626.9 249.9L625.0 242.2L621.7 234.8L617.2 227.5L611.6 220.7L604.9 214.2L597.2 208.2L588.7 202.7L579.4 197.7L569.6 193.4L559.2 189.7L548.4 186.6L537.4 184.2L526.1 182.4L514.7 181.4L503.4 181.0L296.6 181.0L285.3 181.4L273.9 182.4L262.6 184.2L251.6 186.6L240.8 189.7L230.4 193.4L220.6 197.7L211.3 202.7L202.8 208.2L195.1 214.2L188.4 220.7L182.8 227.5L178.3 234.8L175.0 242.2L173.1 249.9L172.6 257.6L173.6 265.3L176.1 272.9L180.0 280.2L185.5 287.2L192.5 293.7L200.8 299.6L210.5 304.8L221.3 309.2L233.2 312.7L245.9 315.3L259.2 316.9L272.9 317.4L508.9 317.4"/></defs><use href="#lane" class="glow"/><use href="#lane"/><use href="#lane" class="core"/><use href="#lane" class="glint"/><use href="#lane" class="head glow"/><use href="#lane" class="head"/></svg><b><?= $active ?><small>min</small></b></div>
+                    <p><?php if (!$active): ?><a href="fitness.php">Log an activity</a><?php else: ?><?= $active < WEEK_MINUTES ? WEEK_MINUTES - $active . ' more for your weekly ' . WEEK_MINUTES : 'Weekly ' . WEEK_MINUTES . ' reached, well done!' ?><?php endif ?></p>
+                </section>
+                <?php opened('trail') ?>
+                <?php // Every day is a mountain: --y is how high it is, from 0 to 1 ?>
+                <section class="card full alps" id="trail">
+                    <button type="button" class="sideways back" aria-label="Show habits completed instead"></button>
+                    <div class="dawn" aria-hidden="true"><b></b><i></i><i></i><i></i></div>
+                    <div class="row"><h2>Active Minutes</h2>
+                        <nav class="ranges" aria-label="Days to show">
+                            <?php foreach ([7, 30] as $days): ?><a href="?day=<?= $day ?>&amp;active=<?= $days ?>" id="active<?= $days ?>" data-swap <?= $days === $span ? 'aria-current="true"' : '' ?>><?= $days ?> days</a><?php endforeach ?>
+                        </nav>
+                    </div>
+                    <div class="sums">
+                        <p class="headline"><b><?= array_sum($climb) ?> min</b> in the last <?= $span ?> days</p>
+                        <p class="headline"><b><?= $minutes[$day] ?? 0 ?> min</b> <?= $when ?></p>
+                    </div>
+                    <div class="graph">
+                        <?php foreach ([4, 3, 2, 1, 0] as $line): ?><span class="level" style="--y:<?= $line / 4 ?>"><?= $summit * $line / 4 ?></span><?php endforeach ?>
+                        <?= $span > 7 ? '<div class="reel" id="ridge" tabindex="-1">' : '' ?><div class="plot">
+                            <?php foreach (last_days($today, $span) as $date): $value = $minutes[$date] ?? 0; $text = $value ? "$value min" : 'Rest day' ?>
+                            <a href="?day=<?= $date ?>&amp;active=<?= $span ?>" id="peak<?= $date ?>" data-swap draggable="false" style="--y:<?= round($value / $summit, 3) ?>" aria-label="<?= day_name($date, $today) . ": $text" ?>" <?= $date === $day ? 'aria-current="date"' : '' ?>><?= $value ? '<i class="hill"></i>' : '' ?><span><b><?= $text ?></b><?= date('D j M', strtotime($date)) ?></span><small><?= date($span <= 7 ? 'D' : (substr($date, -2) === '01' ? 'j M' : 'j'), strtotime($date)) ?></small></a>
+                            <?php endforeach ?>
+                        </div><?= $span > 7 ? '</div>' : '' ?>
+                    </div>
                 </section>
             </div>
             <section class="card center">
@@ -203,63 +246,52 @@ include 'top.php';
                 <?php medal_card($habits) ?>
                 </div>
             </section>
-            <section class="card">
-                <h2>Recommendations</h2>
-                <?php foreach ($tips as $category): ?>
-                <article class="tip"><span class="round"><?= icon('star') ?></span><div><h3><?= $category ?></h3><p><?= e(TIPS[$category][date('z') % 2]) ?></p></div></article>
-                <?php endforeach ?>
-                <?php if (!$tips): ?><p class="empty">Tips that match your habits will show here.</p><?php endif ?>
-            </section>
         </div>
 
         <div class="column half">
             <section class="card">
                 <h2>Upcoming Badges</h2>
-                <?php foreach (array_slice($goals, 0, 3) as $goal): ?>
+                <?php if ($goals): ?>
+                <div class="goals" id="goals" tabindex="0" role="region" aria-label="Upcoming badges">
+                <?php foreach ($goals as $goal): $metal = strtolower($goal['badge']) ?>
                 <article class="goal">
-                    <span class="tag"><?= $goal['badge'] ?></span>
+                    <span class="tag <?= $metal ?>"><?= $goal['badge'] ?></span>
                     <h3><?= e($goal['habit']['Name']) ?></h3>
                     <p><?= icon('calendar') . $goal['left'] . ($goal['left'] === 1 ? ' day' : ' days') ?> to go</p>
-                    <div><span class="bolt"><?= icon('bolt') ?></span><p>Yours by<b><?= date('j F', strtotime($goal['date'])) ?></b></p></div>
+                    <div><img src="medal-<?= $metal ?>.svg" alt=""><p>Yours by<b><?= date('j F', strtotime($goal['date'])) ?></b></p></div>
                 </article>
                 <?php endforeach ?>
-                <?php if (!$goals): ?><p class="empty">Your next badges will show here.</p><?php endif ?>
-            </section>
-            <section class="card">
-                <h2>Recent Activity</h2>
-                <?php if ($events): ?>
-                <ol class="timeline" tabindex="0" aria-label="Recent activity">
-                    <?php foreach (array_slice($events, 0, 6) as [$date, $text, $detail, $color]): ?>
-                    <li class="<?= $color ?>"><small><?= day_name($date, $today) ?></small><?= e($text) ?> <b><?= e($detail) ?></b></li>
-                    <?php endforeach ?>
-                </ol>
+                </div>
                 <?php else: ?>
-                <p class="empty">What you complete will show here.</p>
+                <p class="empty">Your next badges will show here.</p>
                 <?php endif ?>
             </section>
         </div>
 
-        <div class="column half first">
-            <section>
-                <?php $late = $day < add_days($today, -LATE_DAYS) ? 'disabled' : '' ?>
-                <div class="todo-head"><div><h2><?= $day === $today ? "Today's Habits" : 'Habits' ?></h2><p><?= $day === $today ? 'Tick them off as you go' : day_name($day, $today) . ($late ? ', locked after ' . LATE_DAYS . ' days' : '') ?></p></div><button type="button" aria-label="Add a habit" data-habit="{}">+</button></div>
-                <ul>
-                    <?php foreach ($habits as $id => $habit): $status = $habit['log'][$day] ?? ''; $save = ['action' => 'log', 'id' => $id, 'day' => $day]; ?>
-                    <li class="habit <?= CATEGORIES[$habit['Category']] . ' ' . $status ?>" data-search>
-                        <label for="habit<?= $id ?>"><small><?= $habit['Category'] ?></small><span><?= e($habit['Name']) ?></span></label>
-                        <button type="button" id="skip<?= $id ?>" title="Skipping keeps your streak" aria-pressed="<?= $status === 'skipped' ? 'true' : 'false' ?>" aria-label="Skip <?= e($habit['Name']) ?>" <?= saves($save + ['value' => $status === 'skipped' ? '' : 'skipped']) ?> <?= $late ?>>Skip</button>
-                        <input type="checkbox" id="habit<?= $id ?>" <?= $status === 'done' ? 'checked' : '' ?> <?= saves($save) ?> <?= $late ?>>
-                    </li>
-                    <?php endforeach ?>
-                </ul>
-                <?php if (!$habits): ?><p class="empty">No habits yet.</p><?php endif ?>
-            </section>
+        <div class="column half">
             <?php [$medal, $next, $left] = medal($habits); $metal = strtolower($medal ?? 'none') ?>
             <section class="card center badge">
                 <img class="medal" src="medal-<?= $metal ?>.svg" alt="">
                 <h2><?= $badges ? "$badges active " . ($badges === 1 ? 'badge' : 'badges') : ($medal ? "$medal unlocked" : "No active badges yet") ?></h2>
                 <p><?= $next ? $left : 'Diamond, the highest' ?></p>
                 <a class="btn <?= $metal ?>" href="rewards.php"><?= $badges ? 'See Badges' : 'Earn Badges' ?></a>
+            </section>
+            <section class="card">
+                <h2>Recent Activity</h2>
+                <?php if ($feed): ?>
+                <div class="timeline" id="timeline" tabindex="0" role="region" aria-label="Recent activity">
+                    <?php foreach ($feed as $date => $rows): ?>
+                    <h3><?= day_name($date, $today) ?></h3>
+                    <ul>
+                        <?php foreach ($rows as [, $name, $kind, $detail, $color, $picture]): ?>
+                        <li class="<?= $color ?>"><?= icon($picture) ?><p><b><?= e($name) ?></b><small><?= $kind ?></small></p><span><?= $detail ?></span></li>
+                        <?php endforeach ?>
+                    </ul>
+                    <?php endforeach ?>
+                </div>
+                <?php else: ?>
+                <p class="empty">What you complete will show here.</p>
+                <?php endif ?>
             </section>
         </div>
 <?php include 'bottom.php' ?>
