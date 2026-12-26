@@ -21,6 +21,8 @@ $habit = fn($log) => ['CreatedOn' => '2026-03-02', 'log' => $log];
 same([1, 2], day_score([$habit($log('2026-03-02')), $habit([])], '2026-03-02'), 'one of two done');
 same([0, 0], day_score([$habit([])], '2026-03-01'), 'not due before it was created');
 same(null, percent([$habit(['2026-03-02' => 'skipped'])], ['2026-03-02']), 'skipped is not due');
+$some = fn($done, $all) => percent(array_map(fn($i) => $habit($i < $done ? $log('2026-03-02') : []), range(0, $all - 1)), ['2026-03-02']);
+same([0, 1, 28, 29, 99, 100], [$some(4, 1000), $some(5, 1000), $some(282, 1000), $some(287, 1000), $some(999, 1000), $some(1000, 1000)], 'rounds to a whole %, but 100% only when all are done');
 
 same(['Bronze', 7, 1], next_badge(['streak' => 6, 'best' => 6]), 'one day to Bronze');
 same(['Silver', 30, 23], next_badge(['streak' => 7, 'best' => 7]), 'Bronze earned at 7');

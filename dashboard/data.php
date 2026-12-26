@@ -123,7 +123,9 @@ function day_score(array $habits, $day) {
 function percent(array $habits, array $days) {
     $scores = array_map(fn($day) => day_score($habits, $day), $days);
     $due = array_sum(array_column($scores, 1));
-    return $due ? (int) round(100 * array_sum(array_column($scores, 0)) / $due) : null;
+    $done = array_sum(array_column($scores, 0));
+    // 100% only when everything is done, so 99.9% stays 99%
+    return $due ? ($done < $due ? min(99, (int) round(100 * $done / $due)) : 100) : null;
 }
 
 // The first badge this habit has not earned: [name, days needed, days to go]
