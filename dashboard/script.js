@@ -297,11 +297,20 @@ for (const visit of ['pointerover', 'focusin']) addEventListener(visit, ({ targe
 // The steps graph: one person walking from day to day over the dune, seen from low at the side. The step on a day is a bigger one.
 // prints.webp has a left and a right foot from above, then the same two lit up for the chosen day
 const prints = Object.assign(new Image(), { src: 'prints.webp', onload: () => walk() });
+// relief.png tells for every 8 pixels of the sand: red its slope to the side, green how flat it looks from here, blue how high it lies
+let relief;
+const land = Object.assign(new Image(), { src: 'relief.png', onload: () => {
+    const canvas = Object.assign(document.createElement('canvas'), { width: land.width, height: land.height });
+    const pen = canvas.getContext('2d');
+    pen.drawImage(land, 0, 0);
+    relief = pen.getImageData(0, 0, land.width, land.height).data;
+    walk();
+} });
 let walked = 0;
 // from: when a new walk starts, so the prints appear one after the other
 function walk(from) {
     const canvas = document.querySelector('.steps-vista canvas');
-    if (!canvas?.parentElement.clientWidth || !prints.complete || !prints.naturalWidth) return;
+    if (!canvas?.parentElement.clientWidth || !prints.complete || !prints.naturalWidth || !relief) return;
     if (from) walked = from;
     const plot = canvas.parentElement;
     const edge = 30;
@@ -309,30 +318,45 @@ function walk(from) {
     const size = Math.min(Math.max(wide / plot.querySelectorAll('a').length / 110, .5), 1);
     const days = [...plot.querySelectorAll('a.logged')].map((day) => ({ x: day.offsetLeft + day.offsetWidth / 2, y: Number(day.style.getPropertyValue('--y')) * high, lit: day.matches('[aria-current]') }));
     const steps = [];
+    // Where the graph lies on the sand
+    const panel = plot.closest('section');
+    let [left, low] = [0, panel.offsetHeight - high];
+    for (let part = plot; part !== panel; part = part.offsetParent) { left += part.offsetLeft; low -= part.offsetTop; }
+    const ground = (x, y) => {
+        const [across, up] = [(left + x) / 8, Math.min(Math.max(land.height - (low + y) / 8, 0), land.height - 1.01)];
+        const [i, j] = [Math.floor(across), Math.floor(up)];
+        const at = (column, row, part) => relief[(row * land.width + (column % land.width + land.width) % land.width) * 4 + part] / 255;
+        const mix = (part) => [0, 1].reduce((sum, a) => sum + [0, 1].reduce((some, b) => some + at(i + a, j + b, part) * (a ? across - i : 1 - across + i) * (b ? up - j : 1 - up + j), 0), 0);
+        return { tilt: (mix(0) - .5) * 1.5, flat: Math.min(Math.max(mix(1) * 1.5, .5), .85), rise: (mix(2) - .5) * 80 };
+    };
     // Looks random, but is the same every time the page is drawn
     const chance = (i) => { const n = Math.sin(i * 127.1 + 311.7) * 43758.5453; return (n - Math.floor(n)) * 2 - 1; };
-    const print = (x, y, angle, big, lit) => {
+    // to: where the walk goes on the screen, across and up. The foot lies on the slope it stands on
+    const print = (x, y, to, big, lit, worn) => {
         const n = steps.length;
-        // Further up is further away: smaller and flatter
+        const { tilt, flat } = ground(x, y);
+        const angle = Math.atan2((tilt * to[0] - to[1]) / flat, to[0]);
+        // Further up is further away, so smaller
         const far = Math.min(Math.max(y / high, 0), 1);
         // Nobody steps exactly the same twice, and toes point out a little
         const side = n % 2 ? -1 : 1;
-        steps.push({ x, y, side, lit, angle: angle + side * .09 + chance(n) * .09, apart: big ? 5 : 8.5 + chance(n + 50), scale: size * (big ? 1.5 : 1) * (1 - .3 * far), flat: .72 - .12 * far });
+        steps.push({ x, y, side, lit, worn, tilt, flat, angle: angle + side * .09 + chance(n) * .09, apart: big ? 5 : 8.5 + chance(n + 50) + (chance(n + 90) > .8 ? 5 : 0), scale: size * (big ? 1.5 : 1) * (1 - .3 * far) });
     };
     // How steep the walk is when it passes a day: on the way from the day before to the day after
     const slope = (i) => { const [a, b] = [days[Math.max(i - 1, 0)], days[Math.min(i + 1, days.length - 1)]]; return a === b ? 0 : .8 * (b.y - a.y) / (b.x - a.x); };
     days.forEach((day, i) => {
         const next = days[i + 1];
         const [here, there] = [slope(i), slope(i + 1)];
-        if (!next) return print(day.x, day.y, -Math.atan2(here / .66, 1), true, day.lit);
-        // The way to the next day: a soft curve that wanders a little, but never off the sand
+        if (!next) return print(day.x, day.y, [1, here], true, day.lit);
+        // The way to the next day: a soft curve that goes over the hills and wanders a little, but never off the sand
         const gap = next.x - day.x;
         const stray = Math.min(gap * .1, 14) * (chance(i + 9) < 0 ? -1 : 1);
         const way = Array.from({ length: 201 }, (_, k) => {
             const t = k / 200;
             const y = day.y * (1 + 2 * t) * (1 - t) ** 2 + next.y * t * t * (3 - 2 * t) + gap * (here * t * (1 - t) ** 2 - there * t * t * (1 - t));
             const bend = Math.sin(Math.PI * t) ** 2 * Math.sin(Math.PI * (2 + .5 * chance(i + 20)) * t + chance(i));
-            const up = Math.max(y + stray * bend, -4);
+            const hill = Math.sin(Math.PI * t) ** 2 * ground(day.x + gap * t, y).rise * Math.min(gap / 110, 1) * .8;
+            const up = Math.max(y + stray * bend + hill, -4);
             // At the top of the graph it wanders down instead
             return [day.x + gap * t + stray * .5 * bend, up > high + 4 ? Math.max(2 * high + 8 - up, 0) : up];
         });
@@ -344,9 +368,23 @@ function walk(from) {
             const goal = (n + (n ? chance(i * 40 + n) * .1 : 0)) / strides * long[200];
             const k = Math.max(long.findIndex((far) => far >= goal), 0);
             const [a, b] = [way[Math.max(k - 6, 0)], way[Math.min(k + 6, 200)]];
-            print(...way[k], -Math.atan2((b[1] - a[1]) / .66, b[0] - a[0]), !n, !n && day.lit);
+            print(...way[k], [b[0] - a[0], b[1] - a[1]], !n, !n && day.lit);
         }
     });
+    // Someone else was here before: short tracks across the dune, half blown away by the wind. Never on top of the walk
+    const main = [...steps];
+    const old = [];
+    for (let track = 0; track < Math.max(wide / 260, 2); track++) {
+        let [x, y, way] = [(track + .5 + chance(track + 300) * .4) / Math.max(wide / 260, 2) * wide, high * (.5 + chance(track + 340) * .45), chance(track + 380) * 3];
+        for (let n = 0; n < 9; n++) {
+            way += chance(track * 20 + n + 400) * .3;
+            const to = [Math.cos(way), Math.sin(way) * .66];
+            x += to[0] * 27 * size;
+            y += to[1] * 27 * size;
+            if (x > 0 && x < wide && y > 4 && y < high && main.every((step) => Math.hypot(step.x - x, (step.y - y) / .66) > 38 * size)) old.push([x, y, to, .5 - .035 * n]);
+        }
+    }
+    old.forEach(([x, y, to, worn]) => print(x, y, to, false, false, worn));
     const dots = Math.min(devicePixelRatio, 2);
     Object.assign(canvas, { width: (wide + 2 * edge) * dots, height: (high + 2 * edge) * dots });
     Object.assign(canvas.style, { width: `${wide + 2 * edge}px`, height: `${high + 2 * edge}px` });
@@ -357,13 +395,13 @@ function walk(from) {
         pen.setTransform(dots, 0, 0, dots, 0, 0);
         pen.clearRect(0, 0, wide + 2 * edge, high + 2 * edge);
         const time = calm ? 1 : (now - walked) / 1500;
-        steps.forEach(({ x, y, angle, side, apart, lit, scale, flat }, i) => {
-            const seen = Math.min(Math.max(time * (steps.length + 6) - i, 0) / 6, 1);
+        steps.forEach(({ x, y, angle, side, apart, lit, worn, tilt, scale, flat }, i) => {
+            const seen = worn ?? Math.min(Math.max(time * (main.length + 6) - i, 0) / 6, 1);
             if (!seen) return;
             pen.save();
             pen.globalAlpha = seen;
             pen.translate(x + edge, high - y + edge);
-            pen.scale(scale, scale * flat);
+            pen.transform(scale, -tilt * scale, 0, scale * flat, 0, 0);
             if (lit) {
                 const glow = pen.createRadialGradient(0, 0, 0, 0, 0, 56);
                 glow.addColorStop(0, 'rgba(255, 196, 96, .6)');
