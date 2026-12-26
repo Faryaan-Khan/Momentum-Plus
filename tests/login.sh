@@ -36,6 +36,10 @@ expect 'last 3 days' "$(save "action=log&id=1&value=done&day=$(ago 5)")"
 expect 'disabled' "$(page "?day=$(ago 5)")"
 expect 'earlier day' "$(save 'action=log&id=1&value=done&day=2999-01-01')"
 save 'action=day&field=Mood&value=5'
+expect 'lanterns.svg#m5' "$(page '')"
+expect 'Log your water' "$(page '')"
+save 'action=day&field=WaterLitres&value=2'
+expect 'id="water-reel"' "$(page '?water=30')"
 save 'action=day&field=SleepHours&value=7.5'
 expect '7.5 h' "$(page log.php)"
 expect '0 to 24 hours' "$(save 'action=day&field=SleepHours&value=25')"

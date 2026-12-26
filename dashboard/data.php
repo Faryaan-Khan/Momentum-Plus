@@ -186,9 +186,9 @@ function curve(array $points) {
     return $path;
 }
 
-// The top of a chart's scale: the first multiple of 4 that fits every value, so its five lines are whole numbers
-function chart_top(array $values) {
-    return 4 * max(1, (int) ceil(max([0, ...$values]) / 4));
+// The top of a chart's scale: the first multiple of 4 steps that fits every value, so its five lines are whole steps
+function chart_top(array $values, $step = 1) {
+    return 4 * $step * max(1, (int) ceil(max([0, ...$values]) / 4 / $step));
 }
 
 function query($sql, ...$values) {

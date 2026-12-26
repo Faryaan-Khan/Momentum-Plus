@@ -130,10 +130,10 @@ main > .card { height: 100%; }
 .headline b { font-size: 36px; font-weight: 600; color: #111; }
 .up { border: 13px solid transparent; border-top: 0; border-bottom-color: var(--purple); }
 /* Hours slept: --y is how high a night or a line stands, from 0 to 1 */
-/* It opens from the sleep box, the garden from Today's Target and the mountains from Activity Minutes */
-.night, .garden, .alps { display: none; z-index: 1; transform-origin: 0 0; }
-.nights .night, .blooms .garden, .trail .alps { display: block; }
-/* With one of the garden and the mountains open, a swipe or this faint arrow at the edge changes to the other */
+/* It opens from the sleep box, the garden from Today's Target, the mountains from Activity Minutes and the vistas from mood, water and steps */
+.night, .garden, .alps, .vista { display: none; z-index: 1; transform-origin: 0 0; }
+.nights .night, .blooms .garden, .trail .alps, .feels #feels, .sips #sips, .strides #strides { display: block; }
+/* A swipe or this faint arrow at the edge changes to the graph of the next box. With the garden and the mountains both open there is nothing to change */
 .sideways { position: absolute; top: 50%; right: 0; z-index: 3; width: 30px; height: 84px; margin-top: -42px; border: 0; background: none; opacity: .5; transition: opacity .3s ease; }
 .sideways::before { content: ''; position: absolute; left: 7px; top: 36px; width: 11px; height: 11px; border: solid #fff; border-width: 2px 2px 0 0; border-radius: 2px; transform: rotate(45deg); transition: translate .3s ease; }
 .sideways:is(:hover, :focus-visible) { opacity: 1; }
@@ -141,7 +141,7 @@ main > .card { height: 100%; }
 .sideways.back { right: auto; left: 0; }
 .sideways.back::before { left: 12px; transform: rotate(-135deg); }
 .sideways.back:hover::before { translate: -3px; }
-.blooms.trail .sideways { display: none; }
+.blooms.trail :is(.garden, .alps) .sideways { display: none; }
 .swapping main { overflow-x: clip; }
 @media (max-width: 480px) { .sideways::before { left: 13px; width: 9px; height: 9px; } .sideways.back::before { left: 6px; } }
 /* The average, then the chosen day. Also in the garden. The line at the start of a row is cut off, so it only shows between them */
@@ -260,8 +260,8 @@ main > .card { height: 100%; }
 .target:hover { transform: translateY(-4px); box-shadow: 0 30px 38px -14px #2c7f6c, 9px 9px 18px #cbced1, -9px -9px 18px #fff; }
 .target :is(h2, p) { text-shadow: 0 1px 5px rgba(4, 50, 44, .55); }
 /* Clear glass, so the arrow belongs to the scene */
-:is(.target, .run) .peek { background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3); }
-:is(.target, .run):hover .peek { background: rgba(255, 255, 255, .22); }
+:is(.mood-glass, .water-glass, .steps-glass, .target, .run) .peek { background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3); }
+:is(.mood-glass, .water-glass, .steps-glass, .target, .run):hover .peek { background: rgba(255, 255, 255, .22); }
 .ring { --v: 0; width: 200px; height: 200px; margin: 12px auto; display: grid; place-items: center; transition: --v 1.4s cubic-bezier(.35, .05, .25, 1); }
 .ready .ring { --v: var(--value); }
 .ring > * { grid-area: 1 / 1; }
@@ -392,6 +392,44 @@ main > .wrist, main > :has(+ .wrist) { grid-column: 1 / -1; }
 /* A flag on the top of the chosen day */
 .alps .plot [aria-current]::after { content: ''; position: absolute; left: calc(50% - 1.5px); bottom: calc(var(--y) * 100% - 3px); width: 24px; height: 34px; background: url(flag.svg) 0 0 / 100% 100%; pointer-events: none; }
 .alps .plot [aria-current] span { bottom: calc(var(--y) * 100% + 40px); }
+/* Mood, water and steps: the same graph three times, with their own scene and their own marks.
+   On a phone the box is taller than the scene, which fades into its own top colour */
+.vista { position: relative; isolation: isolate; color: #fff; background: linear-gradient(var(--ground) calc(100% - 455px), transparent calc(100% - 330px)), var(--scene) center bottom / max(100%, 1600px) 460px no-repeat var(--ground); box-shadow: 9px 9px 18px #cbced1, -9px -9px 18px #fff; }
+.mood-vista { --scene: url(lantern-sky.svg); --ground: #2c1a4c; --tabs: #452a63; --ink: #8a3a7c; }
+.water-vista { --scene: url(water-room.svg); --ground: #0c4866; --tabs: #0d4a6a; --ink: #0b5f86; }
+.steps-vista { --scene: url(dunes.svg); --ground: #3d1a38; --tabs: #64283f; --ink: #a1402f; }
+.vista :is(h2, .headline, .headline b, .plot small, .level, .empty) { color: #fff; }
+.vista .ranges { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); background: var(--tabs); }
+.vista .ranges a { color: #f1e9f6; }
+.vista .ranges a:not([aria-current]):hover { color: #fff; }
+.vista .ranges [aria-current] { background: rgba(255, 255, 255, .92); box-shadow: 0 3px 8px rgba(10, 18, 40, .3); color: var(--ink); }
+.vista .graph { height: 262px; padding-top: 26px; container-type: inline-size; }
+.vista .reel { --day: max(52px, 100cqw / 12.6); margin-top: -100px; padding-top: 100px; }
+.vista .plot span b { color: var(--ink); }
+.vista .level { text-shadow: 0 1px 4px rgba(20, 5, 30, .5); }
+.vista .level .icon { position: absolute; left: -34px; top: -11px; width: 22px; height: 22px; filter: drop-shadow(0 1px 3px rgba(20, 5, 30, .6)); }
+.mark { position: absolute; left: 50%; bottom: 0; translate: -50%; pointer-events: none; transition: filter .25s; }
+.vista a:is(:hover, :focus-visible, [aria-current]) .mark { filter: brightness(1.12); }
+/* The lantern hangs with its face on the line, over a faint trail of its own light */
+.mood-vista .mark { bottom: calc(var(--y) * 100% - 45px); width: 75px; height: 90px; background: center / 100% 100%; animation: hover var(--pace) -300s ease-in-out infinite alternate; }
+.mood-vista .reel .mark { bottom: calc(var(--y) * 100% - 35px); width: 58px; height: 70px; }
+.mood-vista .plot a:has(.mark)::after { content: ''; position: absolute; z-index: -1; left: calc(50% - 1px); bottom: 0; width: 2px; height: calc(var(--y) * 100% - 26px); background: linear-gradient(rgba(255, 226, 180, .55), rgba(255, 226, 180, 0)); }
+.mood-vista .plot [aria-current] .mark { scale: 1.16; }
+.mood-vista .plot span { bottom: calc(var(--y) * 100% + 40px); }
+@keyframes hover { from { transform: translateY(2px) rotate(-1.5deg); } to { transform: translateY(-4px) rotate(1.5deg); } }
+/* The water starts at the bottom line, on the thick base of the glass */
+.water-vista .mark { bottom: -11px; width: min(52px, 84%); height: 222px; background: linear-gradient(90deg, rgba(190, 240, 255, .16), rgba(190, 240, 255, .05) 30%, rgba(190, 240, 255, .05) 70%, rgba(190, 240, 255, .14)); border-radius: 24px / 5px; }
+.water-vista .reel .mark { width: 40px; }
+.water-vista .plot small { top: calc(100% + 15px); }
+.water-vista a:nth-child(3n + 2) b { background-position: center 37px, 0 0, 0 0; }
+.water-vista a:nth-child(3n) b { background-position: center 94px, 0 0, 0 0; }
+.water-vista .mark::after { content: ''; position: absolute; inset: 0; background: url(tumbler.svg) center / 100% 100%; }
+.water-vista .mark b { position: absolute; inset: auto 3px 9px; height: calc(var(--y) * 206px); border-radius: 50% / 4px; overflow: hidden; background: url(bubbles.svg) center bottom / 100% auto repeat-y, linear-gradient(90deg, rgba(4, 60, 110, .55), transparent 28%, rgba(255, 255, 255, .16) 45%, transparent 66%, rgba(4, 60, 110, .5)), linear-gradient(#5cd3ee, #27a3d3 45%, #1273ad); transform-origin: 50% 100%; }
+.water-vista .mark b::before { content: ''; position: absolute; inset: 0 0 auto; height: 8px; border-radius: 50%; background: linear-gradient(90deg, #7fdff2, #c8f6ff 45%, #74d6ec); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5); }
+.water-vista .plot [aria-current]::after { content: ''; position: absolute; z-index: -1; left: 50%; bottom: -22px; width: 150px; height: 250px; translate: -50%; background: radial-gradient(closest-side, rgba(150, 236, 255, .42), transparent); pointer-events: none; }
+/* One print is about a twelfth of the height. The trail stops where the day stopped */
+.steps-vista .mark { width: min(52px, 100%); height: calc(var(--y) * 100%); border-radius: 22px 22px 0 0; background: url(prints.svg#sand) center bottom / 36px 40px repeat-y, linear-gradient(90deg, transparent, rgba(255, 206, 150, .22) 30%, rgba(255, 206, 150, .22) 70%, transparent); }
+.steps-vista .plot [aria-current] .mark { background-image: url(prints.svg#lit), linear-gradient(90deg, transparent, rgba(255, 214, 150, .34) 30%, rgba(255, 214, 150, .34) 70%, transparent); filter: drop-shadow(0 0 7px rgba(255, 200, 110, .55)); }
 /* Mist and birds */
 .dawn { position: absolute; inset: 0; z-index: -1; border-radius: 28px; overflow: hidden; }
 .dawn b { position: absolute; inset: auto -1600px 60px 0; height: 170px; background: url(mist.svg) repeat-x; opacity: .5; animation: drift 300s linear infinite; }
@@ -546,7 +584,7 @@ a.award .bar::after { height: 2px; }
 /* Everything else holds still while the book flies in or the sleep graph opens, and rests once it is hidden, so the flight stays smooth */
 .leaving main *, .leaving main ::before, .leaving main ::after { animation-play-state: paused !important; }
 /* The other boxes hold still while the trees grow for the first time, so it stays smooth */
-.growing main :not(.garden, .garden *, .night, .night *, .alps, .alps *), .growing main :not(.garden, .garden *, .night, .night *)::before, .growing main :not(.garden, .garden *, .night, .night *)::after { animation-play-state: paused !important; }
+.growing main :not(.garden, .garden *, .night, .night *, .alps, .alps *, .vista, .vista *), .growing main :not(.garden, .garden *, .night, .night *)::before, .growing main :not(.garden, .garden *, .night, .night *)::after { animation-play-state: paused !important; }
 .gone main { visibility: hidden; }
 /* Covers the dashboard while the next page loads */
 .veil { position: fixed; inset: 0; z-index: 20; overflow: hidden; pointer-events: none; }
@@ -741,7 +779,9 @@ main > .road { height: auto; width: 100%; max-width: 1350px; justify-self: cente
 /* Mood, sleep, water and steps: blocks of coloured crystal, like a trophy, with the writing floating inside */
 .metric { --edge: 9px; container-type: inline-size; position: relative; isolation: isolate; padding: 0; display: grid; grid-template-columns: 1fr 1fr; align-content: center; text-align: center; color: #fff; border-radius: 24px; background: var(--scene) 50% 35% / cover; box-shadow: 0 22px 30px -14px var(--cast), 9px 9px 18px #cbced1, -9px -9px 18px #fff; transition: transform .5s ease, box-shadow .5s ease; }
 .metric:hover { transform: translateY(-4px); box-shadow: 0 30px 38px -14px var(--cast), 9px 9px 18px #cbced1, -9px -9px 18px #fff; }
-.sleep-glass { --scene: url(glass-sleep.svg); --cast: #4a45ac; cursor: pointer; }
+.metric { cursor: pointer; }
+.moods { cursor: default; }
+.sleep-glass { --scene: url(glass-sleep.svg); --cast: #4a45ac; }
 .peek { position: absolute; top: 18px; right: 18px; z-index: 1; width: 28px; height: 28px; border: 0; border-radius: 50%; background: #5a4db4; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5); cursor: pointer; transition: background .3s ease; }
 .peek::before { content: ''; position: absolute; left: 10px; top: 8px; width: 7px; height: 7px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .5s ease, top .5s ease; }
 .peek[aria-expanded=true]::before { top: 12px; transform: rotate(225deg); }
@@ -1029,5 +1069,5 @@ dialog :is(input, select):focus, .fields :is(input, select):focus, .stepper inpu
 }
 @media (prefers-reduced-motion: reduce) {
     *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
-    :is(.night, .garden, .valley, .arena, .alps, .lap, .dial, .steps) *, :is(.night, .garden) ::after, .dawn i::before { animation: none !important; }
+    :is(.night, .garden, .valley, .arena, .alps, .vista, .lap, .dial, .steps) *, :is(.night, .garden) ::after, .dawn i::before { animation: none !important; }
 }

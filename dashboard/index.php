@@ -44,6 +44,12 @@ foreach ($nights as $i => $date) {
         $sleep[] = [($i + 0.5) / $range * 100, 100 - 100 * $slept[$date] / $top];
     }
 }
+// The graphs of mood, water and steps. Each has its own days to show, like sleep
+$scenes = [
+    'feels' => ['Mood', 'How You Felt', 'mood', fn($value) => MOODS[(int) round($value)]],
+    'sips' => ['WaterLitres', 'Water Drunk', 'water', fn($value) => round($value, 2) . ' L'],
+    'strides' => ['Steps', 'Daily Steps', 'steps', fn($value) => number_format($value)],
+];
 $active = array_sum(array_intersect_key($minutes, array_flip($week)));
 $span = $_SESSION['active'] = ($_GET['active'] ?? $_SESSION['active'] ?? 7) == 30 ? 30 : 7;
 $climb = array_intersect_key($minutes, array_flip(last_days($today, $span)));
@@ -97,8 +103,9 @@ include 'top.php';
         </nav>
 
         <?php $sky = $entry['Mood'] ?? 0 ?: 4 ?>
-        <section class="card metric" style="--scene: url(glass-mood-<?= $sky ?>.svg); --cast: <?= ['#4d3d80', '#77539f', '#8f559c', '#a54a92', '#b04a86'][$sky - 1] ?>">
+        <section class="card metric mood-glass" style="--scene: url(glass-mood-<?= $sky ?>.svg); --cast: <?= ['#4d3d80', '#77539f', '#8f559c', '#a54a92', '#b04a86'][$sky - 1] ?>">
             <h2><img src="glass-mood-<?= $sky ?>-icon.svg" alt="">Mood</h2>
+            <?php peek('feels', 'Mood graph') ?>
             <div class="moods">
                 <?php foreach (MOODS as $level => $label): $on = ($entry['Mood'] ?? 0) == $level; ?>
                 <button type="button" id="mood<?= $level ?>" title="<?= $label ?>" aria-label="<?= $label ?>" aria-pressed="<?= $on ? 'true' : 'false' ?>" <?= saves(['action' => 'day', 'field' => 'Mood', 'value' => $on ? '' : $level, 'day' => $day]) ?>><?= icon("mood-$level") ?></button>
@@ -108,7 +115,7 @@ include 'top.php';
         <?php foreach ([['Sleep', 'SleepHours', 'hours', 0.5], ['Water', 'WaterLitres', 'litres', 0.25], ['Steps', 'Steps', 'steps', 500]] as [$label, $field, $unit, $step]): $kind = strtolower($label); [$max, $decimals] = DAY_LIMITS[$field]; ?>
         <section class="card metric <?= $kind ?>-glass">
             <h2><img src="glass-<?= $kind ?>-icon.svg" alt=""><?= $label ?></h2>
-            <?php if ($kind === 'sleep') peek('nights', 'Hours slept graph') ?>
+            <?php peek(...['sleep' => ['nights', 'Hours slept graph'], 'water' => ['sips', 'Water graph'], 'steps' => ['strides', 'Steps graph']][$kind]) ?>
             <div class="stepper">
                 <button type="button" id="<?= $field ?>-less" aria-label="Less <?= $kind ?>" data-add="-<?= $step ?>">&minus;</button>
                 <label><input id="<?= $field ?>" inputmode="<?= $decimals ? 'decimal' : 'numeric' ?>" autocomplete="off" aria-description="0 to <?= $max ?>" data-max="<?= $max ?>" data-decimals="<?= $decimals ?>" placeholder="0" value="<?= isset($entry[$field]) ? (float) $entry[$field] : '' ?>" <?= saves(['action' => 'day', 'field' => $field, 'day' => $day]) ?>><?= $unit ?></label>
@@ -120,6 +127,8 @@ include 'top.php';
         <?php $when = $day < add_days($today, -1) ? 'on ' . day_name($day, $today) : strtolower(day_name($day, $today)) ?>
         <?php opened('nights') ?>
         <section class="card full night" id="nights">
+            <button type="button" class="sideways back" aria-label="Show mood instead"></button>
+            <button type="button" class="sideways" aria-label="Show water instead"></button>
             <div class="heaven" aria-hidden="true"><div><?php readfile('shimmer.html') ?></div><b></b></div>
             <div class="row"><h2>Hours Slept</h2>
                 <nav class="ranges" aria-label="Days to show">
@@ -148,6 +157,38 @@ include 'top.php';
             <p class="empty">Log your sleep to see your graph.</p>
             <?php endif ?>
         </section>
+        <?php // --y is how high a day stands, from 0 to 1. Mood: a lantern that floats. Water: a glass that fills. Steps: footprints up a dune ?>
+        <?php foreach ($scenes as $id => [$field, $title, $kind, $format]): opened($id);
+            $range = $_SESSION[$kind] = ($_GET[$kind] ?? $_SESSION[$kind] ?? 7) == 30 ? 30 : 7;
+            $dates = last_days($today, $range);
+            $values = array_filter(array_map(fn($date) => $log[$date][$field] ?? null, array_combine($dates, $dates)), fn($value) => $value !== null);
+            $top = chart_top($values, $kind === 'steps' ? 500 : 1) ?>
+        <section class="card full vista <?= $kind ?>-vista" id="<?= $id ?>">
+            <?php if ($kind !== 'mood'): ?><button type="button" class="sideways back" aria-label="Show <?= $kind === 'water' ? 'sleep' : 'water' ?> instead"></button><?php endif ?>
+            <?php if ($kind !== 'steps'): ?><button type="button" class="sideways" aria-label="Show <?= $kind === 'mood' ? 'sleep' : 'steps' ?> instead"></button><?php endif ?>
+            <div class="row"><h2><?= $title ?></h2>
+                <nav class="ranges" aria-label="Days to show">
+                    <?php foreach ([7, 30] as $days): ?><a href="?day=<?= $day ?>&amp;<?= $kind ?>=<?= $days ?>" id="<?= $kind . $days ?>" data-swap <?= $days === $range ? 'aria-current="true"' : '' ?>><?= $days ?> days</a><?php endforeach ?>
+                </nav>
+            </div>
+            <?php if ($values): ?>
+            <div class="sums">
+                <p class="headline"><b><?= $format(array_sum($values) / count($values)) ?></b> <?= $kind === 'mood' ? 'on average' : 'a day on average' ?></p>
+                <p class="headline"><?= isset($entry[$field]) ? '<b>' . $format($entry[$field]) . '</b>' : 'Not logged' ?> <?= $when ?></p>
+            </div>
+            <div class="graph">
+                <?php foreach ([4, 3, 2, 1, 0] as $line): ?><span class="level" style="--y:<?= $kind === 'mood' ? $line / 5 + .1 : $line / 4 ?>"><?= $kind === 'mood' ? icon('mood-' . $line + 1) : ($kind === 'steps' && $line ? $top * $line / 4000 . 'k' : $top * $line / 4) ?></span><?php endforeach ?>
+                <?= $range > 7 ? "<div class=\"reel\" id=\"$kind-reel\" tabindex=\"-1\">" : '' ?><div class="plot">
+                    <?php foreach ($dates as $i => $date): $value = $values[$date] ?? null; $text = $value === null ? 'Not logged' : $format($value) . ($kind === 'steps' ? ' steps' : '') ?>
+                    <a href="?day=<?= $date ?>" id="<?= $kind . $date ?>" data-swap draggable="false" style="--y:<?= $value === null ? 0 : ($kind === 'mood' ? $value / 5 - .1 : round($value / $top, 3)) ?>" aria-label="<?= day_name($date, $today) . ": $text" ?>" <?= $date === $day ? 'aria-current="date"' : '' ?>><?php if ($kind === 'water' || $value): ?><i class="mark" style="--pace:<?= 5 + $i * 23 % 40 / 10 ?>s<?= $kind === 'mood' ? ";background-image:url(lanterns.svg#m$value)" : '' ?>"><?= $kind === 'water' && $value ? '<b></b>' : '' ?></i><?php endif ?><span><b><?= $text ?></b><?= date('D j M', strtotime($date)) ?></span><small><?= date($range <= 7 ? 'D' : (substr($date, -2) === '01' ? 'j M' : 'j'), strtotime($date)) ?></small></a>
+                    <?php endforeach ?>
+                </div><?= $range > 7 ? '</div>' : '' ?>
+            </div>
+            <?php else: ?>
+            <p class="empty">Log your <?= $kind ?> to see your graph.</p>
+            <?php endif ?>
+        </section>
+        <?php endforeach ?>
 
         <?php if (!$habits) include 'starters.php' ?>
 
