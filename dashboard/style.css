@@ -136,11 +136,13 @@ main > .card { height: 100%; }
 .bars i { width: 100%; border-radius: 6px; background: linear-gradient(var(--purple), #7a18d6); transform: scaleY(0); transform-origin: bottom; transition: transform 1s ease, filter .3s; }
 .ready .bars i { transform: none; }
 .bars a:hover i { filter: brightness(1.2); }
-/* As tall as the sleep graph next to it */
-.column.fill { gap: 0; }
+.column.fill { gap: 0; grid-column: 1 / -1; }
 .fill .bars { flex: none; margin-top: auto; }
 .fill .bars span { height: 206px; }
 /* Hours slept: --y is how high a night or a line stands, from 0 to 1 */
+/* It opens from the sleep box */
+.sky { display: none; z-index: 1; transform-origin: 0 0; }
+.nights .sky { display: block; }
 /* The sky behind it goes from morning at the bottom to night at the top. It is never stretched and stands on the
    bottom edge, so every hour line keeps its own light */
 .sky { position: relative; isolation: isolate; color: #fff; background: #141a38 url(dusk.svg) center bottom no-repeat; box-shadow: 9px 9px 18px #cbced1, -9px -9px 18px #fff; }
@@ -341,7 +343,7 @@ a.award .bar::after { height: 2px; }
 @keyframes open { to { transform: rotateY(-176deg); } }
 @keyframes vanish { to { opacity: 0; } }
 @keyframes appear { to { opacity: 1; } }
-/* Everything else holds still while the book flies in, and rests once it is hidden, so the flight stays smooth */
+/* Everything else holds still while the book flies in or the sleep graph opens, and rests once it is hidden, so the flight stays smooth */
 .leaving main *, .leaving main ::before, .leaving main ::after { animation-play-state: paused !important; }
 .gone main { visibility: hidden; }
 /* Covers the dashboard while the next page loads */
@@ -486,7 +488,11 @@ main > .road { height: auto; }
 /* Mood, sleep, water and steps: blocks of coloured crystal, like a trophy, with the writing floating inside */
 .metric { --edge: 9px; container-type: inline-size; position: relative; isolation: isolate; padding: 0; display: grid; grid-template-columns: 1fr 1fr; align-content: center; overflow: hidden; text-align: center; color: #fff; border-radius: 24px; background: var(--scene) 50% 35% / cover; box-shadow: 0 22px 30px -14px var(--cast), 9px 9px 18px #cbced1, -9px -9px 18px #fff; transition: transform .5s ease, box-shadow .5s ease; }
 .metric:hover { transform: translateY(-4px); box-shadow: 0 30px 38px -14px var(--cast), 9px 9px 18px #cbced1, -9px -9px 18px #fff; }
-.sleep-glass { --scene: url(glass-sleep.svg); --cast: #4a45ac; }
+.sleep-glass { --scene: url(glass-sleep.svg); --cast: #4a45ac; cursor: pointer; }
+.peek { position: absolute; top: 18px; right: 18px; z-index: 1; width: 28px; height: 28px; border: 0; border-radius: 50%; background: #5a4db4; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5); cursor: pointer; transition: background .3s ease; }
+.peek::before { content: ''; position: absolute; left: 10px; top: 8px; width: 7px; height: 7px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .5s ease, top .5s ease; }
+.nights .peek::before { top: 12px; transform: rotate(225deg); }
+.sleep-glass:hover .peek { background: #7a6cd6; }
 .water-glass { --scene: url(glass-water.svg); --cast: #1c93bd; }
 .steps-glass { --scene: url(glass-steps.svg); --cast: #d9743c; }
 /* The cut edges: light from the top left, and the back edge showing through */
@@ -674,7 +680,7 @@ dialog select, .fields select { appearance: none; padding-right: 48px; backgroun
     .avatar:not(.large) { width: 46px; height: 46px; }
     main { padding: 16px; gap: 22px; }
     .column { gap: 22px; }
-    .day, .metric, .award { order: -2; }
+    .day, .metric, .sky, .award { order: -2; }
     main > .first { order: -1; grid-column: 1 / -1; }
 }
 @media (max-width: 600px) {
@@ -686,7 +692,7 @@ dialog select, .fields select { appearance: none; padding-right: 48px; backgroun
     .stat strong, .stat strong.long { font-size: 38px; line-height: 1.2; }
     .stat .icon { width: 28px; }
     main > .metric { grid-column: 1 / -1; }
-    .metric, .award { order: 0; }
+    .metric, .sky, .award { order: 0; }
     .pair, .trio { grid-template-columns: 1fr; gap: 22px; }
     .plot span { font-size: 11px; }
     .week { gap: 6px; }

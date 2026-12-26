@@ -93,6 +93,7 @@ include 'top.php';
         <?php foreach ([['Sleep', 'SleepHours', 'hours', 0.5], ['Water', 'WaterLitres', 'litres', 0.25], ['Steps', 'Steps', 'steps', 500]] as [$label, $field, $unit, $step]): $kind = strtolower($label); [$max, $decimals] = DAY_LIMITS[$field]; ?>
         <section class="card metric <?= $kind ?>-glass">
             <h2><img src="glass-<?= $kind ?>-icon.svg" alt=""><?= $label ?></h2>
+            <?php if ($kind === 'sleep'): ?><button type="button" class="peek" id="peek" aria-label="Hours slept graph" aria-expanded="false" aria-controls="nights"></button><?php endif ?>
             <div class="stepper">
                 <button type="button" id="<?= $field ?>-less" aria-label="Less <?= $kind ?>" data-add="-<?= $step ?>">&minus;</button>
                 <label><input id="<?= $field ?>" inputmode="<?= $decimals ? 'decimal' : 'numeric' ?>" autocomplete="off" aria-description="0 to <?= $max ?>" data-max="<?= $max ?>" data-decimals="<?= $decimals ?>" placeholder="0" value="<?= isset($entry[$field]) ? (float) $entry[$field] : '' ?>" <?= saves(['action' => 'day', 'field' => $field, 'day' => $day]) ?>><?= $unit ?></label>
@@ -101,27 +102,8 @@ include 'top.php';
         </section>
         <?php endforeach ?>
 
-        <?php if (!$habits) include 'starters.php' ?>
-
-        <?php foreach ($stats as [$label, $value, $color, $link, $wait, $picture, $frame]): ?>
-        <a class="card award <?= $color ?>" href="<?= $link ?>" data-wait="<?= $wait ?>"><?php readfile("frame-$frame.svg") ?><?= $picture ?><strong data-count><?= $value ?></strong><p><?= $label ?></p></a>
-        <?php endforeach ?>
-        <?php fire_box($streak) ?>
-        <?php medal_box($habits) ?>
-
-        <section class="card wide column fill">
-            <h2>Habits Completed</h2>
-            <p class="headline"><b><?= $score ?? 0 ?>%</b>
-                <?php if ($before !== null): ?><?php if ($score > $before): ?><i class="up"></i><?php endif ?> <?= $score > $before ? 'up from' : ($score < $before ? 'down from' : 'same as') ?> <?= $before ?>% in the 13 days before
-                <?php else: ?> in the last 13 days<?php endif ?></p>
-            <div class="bars">
-                <?php foreach ($recent as $date): $value = percent($habits, [$date]) ?? 0; ?>
-                <a href="?day=<?= $date ?>" title="<?= day_name($date, $today) . ": $value%" ?>" aria-label="<?= day_name($date, $today) . ": $value%" ?>" <?= $date === $day ? 'aria-current="date"' : '' ?>><span><i style="height:<?= $value ?>%"></i></span><?= substr($date, 8) ?></a>
-                <?php endforeach ?>
-            </div>
-        </section>
-
-        <section class="card wide sky">
+        <?php // Opens with a click on the sleep box ?>
+        <section class="card full sky" id="nights">
             <div class="heaven" aria-hidden="true"><div><?php readfile('shimmer.html') ?></div><b></b></div>
             <div class="row"><h2>Hours Slept</h2>
                 <nav class="ranges" aria-label="Days to show">
@@ -146,6 +128,26 @@ include 'top.php';
             <?php else: ?>
             <p class="empty">Log your sleep to see your graph.</p>
             <?php endif ?>
+        </section>
+
+        <?php if (!$habits) include 'starters.php' ?>
+
+        <?php foreach ($stats as [$label, $value, $color, $link, $wait, $picture, $frame]): ?>
+        <a class="card award <?= $color ?>" href="<?= $link ?>" data-wait="<?= $wait ?>"><?php readfile("frame-$frame.svg") ?><?= $picture ?><strong data-count><?= $value ?></strong><p><?= $label ?></p></a>
+        <?php endforeach ?>
+        <?php fire_box($streak) ?>
+        <?php medal_box($habits) ?>
+
+        <section class="card wide column fill">
+            <h2>Habits Completed</h2>
+            <p class="headline"><b><?= $score ?? 0 ?>%</b>
+                <?php if ($before !== null): ?><?php if ($score > $before): ?><i class="up"></i><?php endif ?> <?= $score > $before ? 'up from' : ($score < $before ? 'down from' : 'same as') ?> <?= $before ?>% in the 13 days before
+                <?php else: ?> in the last 13 days<?php endif ?></p>
+            <div class="bars">
+                <?php foreach ($recent as $date): $value = percent($habits, [$date]) ?? 0; ?>
+                <a href="?day=<?= $date ?>" title="<?= day_name($date, $today) . ": $value%" ?>" aria-label="<?= day_name($date, $today) . ": $value%" ?>" <?= $date === $day ? 'aria-current="date"' : '' ?>><span><i style="height:<?= $value ?>%"></i></span><?= substr($date, 8) ?></a>
+                <?php endforeach ?>
+            </div>
         </section>
 
         <div class="column wide">

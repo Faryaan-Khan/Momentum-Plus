@@ -206,6 +206,47 @@ function sky() {
 }
 sky();
 
+// The hours slept graph grows out of the sleep box and shrinks back into it, while everything below makes room
+let typing = false;
+let moving = false;
+const nights = () => document.getElementById('peek')?.setAttribute('aria-expanded', body.classList.contains('nights'));
+async function toggleNights() {
+    const panel = document.getElementById('nights');
+    if (moving) return;
+    const open = !body.classList.contains('nights');
+    const below = [...panel.parentElement.children].filter((part) => part !== panel && !part.matches('.day, .metric'));
+    const tops = (shown) => { body.classList.toggle('nights', shown); return below.map((part) => part.getBoundingClientRect().top); };
+    const [shut, wide] = [tops(false), tops(true)];
+    document.getElementById('peek').setAttribute('aria-expanded', open);
+    sky();
+    if (!calm) {
+        moving = true;
+        // Everything else holds still for a moment, so this stays smooth
+        body.classList.add('leaving');
+        const from = document.querySelector('.sleep-glass').getBoundingClientRect();
+        const to = panel.getBoundingClientRect();
+        const play = (part, small, big) => part.animate(open ? [small, big] : [big, small], { duration: open ? 750 : 550, easing: 'cubic-bezier(.45, .05, .2, 1)', fill: 'both' });
+        const moves = below.map((part, i) => play(part, { transform: `translateY(${shut[i] - wide[i]}px)` }, { transform: 'translateY(0)' }));
+        moves.push(play(panel, { transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})`, opacity: 0 }, { transform: 'none', opacity: 1 }));
+        // The line draws itself, like the bars grow
+        if (open) panel.querySelector('.plot svg')?.animate({ clipPath: ['inset(-10px 100% -10px -10px)', 'inset(-10px)'] }, { duration: 1000, delay: 300, easing: 'ease', fill: 'backwards' });
+        // A save in between swaps the page and ends this early
+        await Promise.allSettled(moves.map((move) => move.finished));
+        body.classList.toggle('nights', open);
+        moves.forEach((move) => move.cancel());
+        body.classList.remove('leaving');
+        moving = false;
+    }
+    body.classList.toggle('nights', open);
+    nights();
+    if (open) document.getElementById('nights').scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+}
+// A click that only leaves a number box does not open it
+addEventListener('pointerdown', () => { typing = Boolean(document.activeElement.dataset.max); });
+addEventListener('click', (event) => {
+    if (event.target.closest('.sleep-glass') && !event.target.closest('.stepper button, label') && !typing) toggleNights();
+});
+
 function show(page) {
     const focused = document.activeElement;
     // Someone is still typing: their own save refreshes the page next
@@ -217,6 +258,7 @@ function show(page) {
         part.replaceWith(next);
     }
     sky();
+    nights();
     // Rings move from the old value to the new one
     document.querySelectorAll('.ring').forEach((ring, i) => {
         const value = ring.style.getPropertyValue('--value');
