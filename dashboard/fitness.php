@@ -8,7 +8,8 @@ $minutes = minutes_per_day($activities);
 $usual = usual_minutes($activities);
 $steps = array_column(load_days($userID, $from), 'Steps', 'Day');
 $week = last_days($today, 7);
-$weekMinutes = array_sum(array_intersect_key($minutes, array_flip($week)));
+$daily = array_intersect_key($minutes, array_flip($week));
+$weekMinutes = array_sum($daily);
 $weekSteps = array_filter(array_intersect_key($steps, array_flip($week)));
 // label, number, colour, picture, edge
 $stats = [
@@ -17,7 +18,7 @@ $stats = [
     ['Steps this week', array_sum($weekSteps), 'red', 'shoe', 'steps'],
     ['Steps a day', $weekSteps ? (int) round(array_sum($weekSteps) / count($weekSteps)) : 0, 'sky', 'gauge', 'pulse'],
 ];
-$most = max(1, ...array_map(fn($day) => $minutes[$day] ?? 0, $week));
+$most = $weekMinutes ? array_keys($daily, max($daily))[0] : null;
 include 'top.php';
 
 foreach ($stats as [$label, $value, $color, $picture, $frame]): ?>
@@ -50,12 +51,31 @@ foreach ($stats as [$label, $value, $color, $picture, $frame]): ?>
             <p>Log your steps on the <a href="./#Steps">dashboard</a>.</p>
         </section>
 
-        <section class="card wide">
+        <?php // Every day is a small clock: a full circle is 60 minutes, and the next hour goes around again in the next colour ?>
+        <section class="card wide wrist">
+            <div class="orbit" aria-hidden="true"><i></i></div>
             <h2>Activity Minutes</h2>
-            <div class="bars">
-                <?php foreach ($week as $day): $value = $minutes[$day] ?? 0; ?>
-                <div title="<?= $value ?> minutes"><span><i style="height:<?= 100 * $value / $most ?>%"></i></span><?= date('D', strtotime($day)) ?><br><small><?= $value ?></small></div>
-                <?php endforeach ?>
+            <div class="tally">
+                <p>This week</p>
+                <div class="digits" role="img" aria-label="<?= $weekMinutes ?>"><?php foreach (str_split($weekMinutes) as $i => $digit): ?><span><i style="--d:<?= $digit ?>;--i:<?= $i ?>">0 1 2 3 4 5 6 7 8 9</i></span><?php endforeach ?></div>
+                <p><b>minutes</b></p>
+            </div>
+            <div class="watch">
+                <p><b>Last 7 days</b><span>1 circle = 60 min</span></p>
+                <ul>
+                    <?php foreach ($week as $i => $day): $value = $minutes[$day] ?? 0; $lap = max(1, (int) ceil($value / 60)) ?>
+                    <li <?= $day === $today ? 'aria-current="date"' : '' ?>><i class="heat<?= ($lap - 1) % 3 . ($lap > 1 ? ' over' : '') ?>" style="--value:<?= round($value / 60 - $lap + 1, 3) ?>;--i:<?= $i ?>"></i><b><?= $value ?></b><small><?= date('D j', strtotime($day)) ?></small></li>
+                    <?php endforeach ?>
+                </ul>
+            </div>
+            <div class="tally">
+                <?php if ($most): ?>
+                <p>Most active</p>
+                <div class="digits when"><span><?= date('D', strtotime($most)) ?></span><span><?= date('j', strtotime($most)) ?></span></div>
+                <p><b><?= $minutes[$most] ?> min</b></p>
+                <?php else: ?>
+                <p>Log an activity to start your first circle.</p>
+                <?php endif ?>
             </div>
         </section>
 
