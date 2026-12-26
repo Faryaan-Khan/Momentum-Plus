@@ -150,7 +150,7 @@ main > .card { height: 100%; }
 .sky :is(h2, .headline, .headline b, .empty) { color: #fff; }
 .sky .ranges { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); background: #2c3459; }
 .sky .ranges a { color: #e4e5ff; }
-.sky .ranges a:hover { color: #fff; }
+.sky .ranges a:not([aria-current]):hover { color: #fff; }
 .sky .ranges [aria-current] { background: rgba(255, 255, 255, .92); box-shadow: 0 3px 8px rgba(15, 15, 60, .3); color: #3b36a0; }
 .graph { position: relative; height: 252px; padding: 16px 0 30px 34px; }
 .level { position: absolute; right: 0; bottom: calc(30px + var(--y) * 206px); height: 0; border-top: 1px dashed rgba(255, 255, 255, .18); font-size: 14px; line-height: 0; color: #fff; }
@@ -167,10 +167,12 @@ main > .card { height: 100%; }
 /* Every fifth day has a number, counted back from today */
 .long a:not(:nth-last-child(5n + 1)) small { visibility: hidden; }
 .plot [aria-current] small { font-weight: 700; }
-.point[aria-current]::after { box-shadow: 0 0 0 4px rgba(255, 255, 255, .35); }
 .plot a::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 1.5px solid #fff; opacity: 0; transition: opacity .2s; }
-.point::after { content: ''; position: absolute; left: 50%; bottom: calc(var(--y) * 100%); width: 9px; height: 9px; border: 2px solid #4a5180; border-radius: 50%; background: #fff; transform: translate(-50%, 50%); transition: transform .2s, box-shadow .2s; }
-.long .point::after { width: 6px; height: 6px; border-width: 1.5px; }
+/* A night is a star: a bright core, a soft glow and four thin rays */
+.point::after { --size: 26px; content: ''; position: absolute; left: 50%; bottom: calc(var(--y) * 100%); width: var(--size); height: var(--size); background: radial-gradient(circle, #fff 9%, rgba(255, 255, 255, .55) 15%, rgba(214, 224, 255, .28) 28%, transparent 62%), radial-gradient(50% 3.5% at center, #fff, transparent), radial-gradient(3.5% 50% at center, #fff, transparent); transform: translate(-50%, 50%); transition: transform .25s; }
+.point[aria-current]::after { --size: 38px; }
+.long .point::after { --size: 15px; }
+.long .point[aria-current]::after { --size: 26px; }
 .plot span { position: absolute; left: 50%; bottom: calc(var(--y, 0) * 100% + 16px); z-index: 2; padding: 7px 14px; border-radius: 12px; background: #fff; color: var(--text); box-shadow: 0 8px 18px rgba(15, 15, 60, .35); font-size: 12px; line-height: 1.4; text-align: center; white-space: nowrap; opacity: 0; transform: translate(-50%, 6px); transition: opacity .2s, transform .2s; pointer-events: none; }
 .plot span b { display: block; font-size: 16px; color: #2a2a7c; }
 .plot svg + a span { left: 0; transform: translate(0, 6px); }
@@ -178,7 +180,7 @@ main > .card { height: 100%; }
 .plot a:is(:hover, :focus-visible) span { opacity: 1; transform: translate(-50%, 0); }
 .plot a:is(:last-child, svg + a):is(:hover, :focus-visible) span { transform: none; }
 .plot a:is(:hover, :focus-visible)::before { opacity: .5; }
-.point:is(:hover, :focus-visible)::after { transform: translate(-50%, 50%) scale(1.35); box-shadow: 0 0 0 5px rgba(255, 255, 255, .4); }
+.point:is(:hover, :focus-visible)::after { transform: translate(-50%, 50%) scale(1.4); }
 .ranges { display: flex; gap: 4px; padding: 5px; border-radius: 14px; }
 .ranges a { padding: 6px 14px; border-radius: 10px; font-size: 14px; transition: all .3s ease; }
 .ranges [aria-current] { font-weight: 600; }
