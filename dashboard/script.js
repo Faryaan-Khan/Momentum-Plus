@@ -41,6 +41,14 @@ addEventListener('click', (event) => {
 });
 addEventListener('keydown', (event) => { if (event.key === 'Escape') { closeDropdowns(); closePopups(); document.activeElement.closest('.achievement button')?.blur(); } });
 
+// A clicked day stays pressed in until another one, or itself, is clicked
+addEventListener('click', (event) => {
+    const row = event.target.closest('tbody tr');
+    if (!row || event.target.closest('a')) return;
+    document.querySelector('tr.picked:not(:hover)')?.classList.remove('picked');
+    row.classList.toggle('picked');
+});
+
 // The four boxes play their animation first, then open their page
 addEventListener('click', (event) => {
     const box = event.target.closest('a.award');

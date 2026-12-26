@@ -618,9 +618,13 @@ h2 + .bars { margin-top: 24px; }
 .picks input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .picks label:focus-within { outline: 2px solid #8a00b8; outline-offset: 6px; border-radius: 12px; }
 .scroll { overflow-x: auto; margin-top: 20px; }
-table { width: 100%; border-collapse: collapse; white-space: nowrap; }
+table { width: 100%; border-spacing: 0; white-space: nowrap; }
 th, td { padding: 14px 16px; border-bottom: 1px solid #d5dae2; text-align: left; }
 tbody th { font-weight: 500; }
+/* The day under the cursor is pressed in like the open page in the menu, and a clicked one stays that way */
+tbody tr { border-radius: 14px; cursor: pointer; transition: box-shadow .25s ease, color .25s ease; }
+tbody tr:is(:hover, :focus-within, .picked) { box-shadow: var(--pressed); color: var(--deep); }
+tbody tr:is(:hover, :focus-within, .picked, :has(+ tr:is(:hover, :focus-within, .picked))) > * { border-color: transparent; }
 #toast { position: fixed; left: 50%; bottom: 30px; z-index: 9; transform: translate(-50%, 100px); visibility: hidden; padding: 14px 26px; border-radius: 15px; background: var(--red); color: #fff; transition: transform .3s ease, visibility .3s; }
 #toast.show { transform: translate(-50%, 0); visibility: visible; }
 #toast.good { background: #157a3a; }
