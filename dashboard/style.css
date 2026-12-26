@@ -300,20 +300,25 @@ main > .card { height: 100%; }
 .alps .plot small { z-index: 1; }
 .alps .level:nth-child(5) { z-index: 1; border: 0; }
 .alps .plot span b { color: #a34a33; }
-.hill { position: absolute; bottom: 0; left: 50%; width: 170%; height: calc(var(--y) * 100%); margin-left: -85%; background: url(peaks.svg#p1) center / 100% 100% no-repeat; transform-origin: 50% 100%; pointer-events: none; transition: filter .25s; }
-.alps a:nth-child(3n + 2) .hill { background-image: url(peaks.svg#p2); }
-.alps a:nth-child(3n) .hill { background-image: url(peaks.svg#p3); }
-.long .hill { width: 420%; margin-left: -210%; }
+/* --top is where the top lies in the drawing: it stands exactly on its day */
+.hill { --wide: 170%; --top: .5; position: absolute; bottom: 0; left: 50%; width: var(--wide); height: calc(var(--y) * 100%); margin-left: calc(var(--wide) * var(--top) * -1); background: url(peaks.svg#p1) center / 100% 100% no-repeat; transform-origin: 50% 100%; pointer-events: none; transition: filter .25s; }
+.alps a:nth-child(3n + 2) .hill { --top: .46; background-image: url(peaks.svg#p2); }
+.alps a:nth-child(3n) .hill { --top: .54; background-image: url(peaks.svg#p3); }
+.alps .long .hill { --wide: 420%; }
 .alps a:is(:hover, :focus-visible, [aria-current]) .hill { filter: brightness(1.14); }
 /* A flag on the top of the chosen day */
-.alps .plot [aria-current]::after { content: ''; position: absolute; left: calc(50% - 1px); bottom: calc(var(--y) * 100% - 3px); width: 24px; height: 34px; background: url(flag.svg) 0 0 / 100% 100%; pointer-events: none; }
+.alps .plot [aria-current]::after { content: ''; position: absolute; left: calc(50% - 1.5px); bottom: calc(var(--y) * 100% - 3px); width: 24px; height: 34px; background: url(flag.svg) 0 0 / 100% 100%; pointer-events: none; }
 .alps .plot [aria-current] span { bottom: calc(var(--y) * 100% + 40px); }
 /* Mist and birds */
 .dawn { position: absolute; inset: 0; z-index: -1; border-radius: 28px; overflow: hidden; }
 .dawn b { position: absolute; inset: auto -1600px 60px 0; height: 170px; background: url(mist.svg) repeat-x; opacity: .5; animation: drift 300s linear infinite; }
-.dawn i { position: absolute; top: 162px; left: -40px; width: 22px; height: 9px; background: url(bird.svg) center / contain no-repeat; opacity: .55; animation: glideby 70s -22s linear infinite; }
-.dawn i:nth-of-type(2) { top: 170px; scale: .75; animation-delay: -21.2s; }
+.dawn i { position: absolute; top: 162px; left: -40px; width: 32px; height: 24px; overflow: hidden; opacity: .7; animation: glideby 70s -22s linear infinite; }
+.dawn i::before { content: ''; position: absolute; left: 0; width: 1536px; height: 24px; background: url(bird.svg); animation: flap 2.5s steps(48) infinite; }
+.dawn i:nth-of-type(2) { top: 174px; scale: .75; animation-delay: -21.2s; }
+.dawn i:nth-of-type(2)::before { animation: flap 2.2s -.9s steps(48) infinite; }
 .dawn i:nth-of-type(3) { top: 157px; scale: .65; animation-delay: -20.3s; }
+.dawn i:nth-of-type(3)::before { animation: flap 2.8s -1.7s steps(48) infinite; }
+@keyframes flap { to { transform: translateX(-1536px); } }
 @keyframes glideby { 50% { translate: 0 -22px; } to { transform: translateX(1700px); } }
 
 /* Lists */
@@ -854,5 +859,5 @@ dialog select, .fields select { appearance: none; padding-right: 48px; backgroun
 }
 @media (prefers-reduced-motion: reduce) {
     *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
-    :is(.night, .garden, .valley, .arena, .alps, .lap) *, :is(.night, .garden) ::after { animation: none; }
+    :is(.night, .garden, .valley, .arena, .alps, .lap) *, :is(.night, .garden) ::after, .dawn i::before { animation: none !important; }
 }
