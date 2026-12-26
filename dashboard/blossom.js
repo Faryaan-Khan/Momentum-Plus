@@ -112,7 +112,7 @@ const trees = (() => {
     }
 
     // A ring of thin twigs. Leaves come out clockwise from the top, and blossoms open behind them
-    const WREATH = 200;
+    const WREATH = 224;
     const RADIUS = 74;
     let sprigs;
     function wreath(canvas, v) {

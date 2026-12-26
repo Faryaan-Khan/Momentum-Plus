@@ -203,7 +203,7 @@ main > .card { height: 100%; }
 .spark { width: 100%; height: 0; min-height: 90px; overflow: visible; }
 /* Habits completed: a misty garden. --v is how far a tree has grown */
 @property --v { syntax: '<number>'; inherits: false; initial-value: 0; }
-.garden, .target { position: relative; isolation: isolate; color: #fff; background: #0f2b2e url(garden.svg) center bottom no-repeat; box-shadow: 9px 9px 18px #cbced1, -9px -9px 18px #fff; }
+.garden { position: relative; isolation: isolate; color: #fff; background: #0f2b2e url(garden.svg) center bottom no-repeat; box-shadow: 9px 9px 18px #cbced1, -9px -9px 18px #fff; }
 .garden :is(h2, .headline, .headline b, .plot small, .level), .target :is(h2, p, .ring b) { color: #fff; }
 .garden .up { border-bottom-color: #8fe0c2; }
 .glade { position: absolute; inset: 0; z-index: -1; border-radius: 28px; overflow: hidden; }
@@ -233,14 +233,16 @@ main > .card { height: 100%; }
 .garden .plot span b { color: #1d5a50; }
 .garden .plot a span { right: auto; transform: translate(-50%, 6px); }
 .garden .plot a:is(:hover, :focus-visible) span { transform: translate(-50%, 0); }
-/* Today's target: a wreath of blossom. --v is how much of it has grown */
-.target { cursor: pointer; }
+/* Today's target: glass like the boxes at the top, with a spring day in it and a wreath of blossom. --v is how much of it has grown */
+.target { --edge: 9px; position: relative; isolation: isolate; border-radius: 24px; background: url(glass-target.svg) center / cover; box-shadow: 0 22px 30px -14px #2c7f6c, 9px 9px 18px #cbced1, -9px -9px 18px #fff; cursor: pointer; transition: transform .5s ease, box-shadow .5s ease; }
+.target:hover { transform: translateY(-4px); box-shadow: 0 30px 38px -14px #2c7f6c, 9px 9px 18px #cbced1, -9px -9px 18px #fff; }
+.target :is(h2, p) { text-shadow: 0 1px 5px rgba(4, 50, 44, .55); }
 .target .peek { background: #7d5a9c; }
 .target:hover .peek { background: #9a72bd; }
 .ring { --v: 0; width: 200px; height: 200px; margin: 12px auto; display: grid; place-items: center; transition: --v 1.4s cubic-bezier(.35, .05, .25, 1); }
 .ready .ring { --v: var(--value); }
 .ring > * { grid-area: 1 / 1; }
-.ring canvas { transition: transform 1.2s cubic-bezier(.3, .1, .2, 1); }
+.ring canvas { margin: -12px; transition: transform 1.2s cubic-bezier(.3, .1, .2, 1); }
 .target:hover .ring canvas { transform: rotate(6deg); }
 .ring b { font-size: 31px; font-weight: 600; text-shadow: 0 2px 10px rgba(6, 26, 28, .6); }
 
@@ -539,10 +541,10 @@ main > .road { height: auto; width: 100%; max-width: 1350px; justify-self: cente
 .water-glass { --scene: url(glass-water.svg); --cast: #1c93bd; }
 .steps-glass { --scene: url(glass-steps.svg); --cast: #d9743c; }
 /* The cut edges: light from the top left, and the back edge showing through */
-.metric::before { content: ''; position: absolute; inset: 0; z-index: -1; border: var(--edge) solid; border-color: rgba(255, 255, 255, .5) rgba(255, 255, 255, .16) rgba(255, 255, 255, .3) rgba(255, 255, 255, .34); border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .55), inset 0 0 26px rgba(255, 255, 255, .28), inset 0 -16px 22px -12px rgba(255, 255, 255, .4); pointer-events: none; }
+:is(.metric, .target)::before { content: ''; position: absolute; inset: 0; z-index: -1; border: var(--edge) solid; border-color: rgba(255, 255, 255, .5) rgba(255, 255, 255, .16) rgba(255, 255, 255, .3) rgba(255, 255, 255, .34); border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .55), inset 0 0 26px rgba(255, 255, 255, .28), inset 0 -16px 22px -12px rgba(255, 255, 255, .4); pointer-events: none; }
 /* Light on the front face: it sweeps across on hover and back when you leave */
-.metric::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .75); background: linear-gradient(115deg, transparent 42%, rgba(255, 255, 255, .34) 48%, rgba(255, 255, 255, .1) 53%, transparent 58%) 100% 0 / 320% 100% no-repeat, linear-gradient(122deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, .06) 30%, transparent 30.5%); transition: background-position 1.1s ease; pointer-events: none; }
-.metric:hover::after { background-position: 0 0, 0 0; }
+:is(.metric, .target)::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .75); background: linear-gradient(115deg, transparent 42%, rgba(255, 255, 255, .34) 48%, rgba(255, 255, 255, .1) 53%, transparent 58%) 100% 0 / 320% 100% no-repeat, linear-gradient(122deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, .06) 30%, transparent 30.5%); transition: background-position 1.1s ease; pointer-events: none; }
+:is(.metric, .target):hover::after { background-position: 0 0, 0 0; }
 .metric h2 { grid-column: span 2; display: flex; justify-content: center; align-items: center; gap: 12px; padding: 24px 16px 6px; color: #fff; font-size: 23px; font-weight: 600; letter-spacing: .5px; text-shadow: 0 0 14px rgba(255, 255, 255, .45), 0 6px 7px rgba(0, 0, 0, .38); animation: float 6s ease-in-out infinite; }
 .metric h2 img { width: 46px; height: 46px; filter: drop-shadow(0 6px 5px rgba(0, 0, 0, .35)); }
 @keyframes float { 50% { transform: translateY(-4px); } }
@@ -701,8 +703,8 @@ dialog :is(input, select):focus, .fields :is(input, select):focus, .stepper inpu
 dialog select, .fields select { appearance: none; padding-right: 48px; background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%233d4468' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 20px center / 12px 8px; cursor: pointer; }
 
 /* What moves on hover would slip off the cursor at its edge and jump back, over and over. This invisible edge, in the same shape, keeps hold of it */
-.metric:hover > :last-child::after, .card.award:hover > p::after, .habit:hover::after, :is(.moods, .stepper, .week, .stop, .todo-head) button:hover::after { content: ''; position: absolute; inset: 0 0 -3px; border-radius: inherit; }
-.metric:hover > :last-child::after, .card.award:hover > p::after { inset: 0 0 -6px; z-index: -1; border-radius: 24px; }
+.metric:hover > :last-child::after, .target:hover > p::after, .card.award:hover > p::after, .habit:hover::after, :is(.moods, .stepper, .week, .stop, .todo-head) button:hover::after { content: ''; position: absolute; inset: 0 0 -3px; border-radius: inherit; }
+.metric:hover > :last-child::after, .target:hover > p::after, .card.award:hover > p::after { inset: 0 0 -6px; z-index: -1; border-radius: 24px; }
 .habit:hover::after { z-index: -1; }
 .habit { position: relative; isolation: isolate; }
 :is(.moods, .stepper, .week, .todo-head) button { position: relative; }
