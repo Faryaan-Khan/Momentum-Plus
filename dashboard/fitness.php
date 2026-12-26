@@ -65,7 +65,7 @@ foreach ($stats as [$label, $value, $color, $picture, $frame]): ?>
                 <p><b>Last 7 days</b><time></time></p>
                 <ul>
                     <?php foreach (last_days($today, 30) as $day): $value = $minutes[$day] ?? 0; $lap = max(1, (int) ceil($value / 60)) ?>
-                    <li class="heat<?= min($lap - 1, 4) ?>" <?= $day === $today ? 'aria-current="date"' : '' ?>><i style="--value:<?= round($value / 60 - $lap + 1, 3) ?>"></i><b><?= $value ?></b><small><?= date('D j', strtotime($day)) ?></small></li>
+                    <li class="heat<?= min($lap - 1, 8) ?>" <?= $day === $today ? 'aria-current="date"' : '' ?>><i style="--value:<?= round($value / 60 - $lap + 1, 3) ?>"></i><b <?= $value > 999 ? 'class="long"' : '' ?>><?= $value ?></b><small><?= date('D j', strtotime($day)) ?></small></li>
                     <?php endforeach ?>
                 </ul>
             </div>

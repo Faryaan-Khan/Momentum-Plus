@@ -53,6 +53,9 @@ expect 'Yoga' "$(page fitness.php)"
 expect 'last 30 days' "$(save 'action=activity&name=Yoga&minutes=45&day=2005-05-01')"
 expect 'last 30 days' "$(save "action=activity&name=Yoga&minutes=45&day=$(date -u -d '-31 days' +%F)")"
 expect 'saved' "saved$(save "action=activity&name=Yoga&minutes=45&day=$(date -u -d '-28 days' +%F)")"
+# All activities of a day together fit in its 24 hours
+expect 'minutes left' "$(save 'action=activity&name=Yoga&minutes=1440')"
+expect 'between 1 and 1440' "$(save 'action=activity&name=Yoga&minutes=10000')"
 # A typed activity joins the list, once
 save 'action=activity&name=Boxing&minutes=20'
 save 'action=activity&name=boxing&minutes=20'

@@ -176,7 +176,10 @@ async function save(values, form) {
         if (answer.redirected) return location.reload();
         saved = answer.ok;
         const field = form?.elements[answer.headers.get('X-Field')];
-        if (field) mark(field, await answer.text());
+        if (field) {
+            mark(field, await answer.text());
+            if (!form.matches('.even')) shake(field);
+        }
         else if (!saved) say(answer.status === 400 ? await answer.text() : 'That did not save. Please try again.');
         // A refused form keeps what was typed
         if (!saved && values instanceof FormData) return false;
@@ -494,9 +497,9 @@ function wind(to = shown) {
     sessionStorage.setItem('shown', shown);
     // Sizes in em. On a phone there is no room to the side, so the watch gets taller instead
     const more = (shown - 7) / 23;
-    const small = box.clientWidth < 560;
+    const small = box.clientWidth < 620;
     const wide = 33.6 + more * (small ? -7.6 : 7);
-    const tall = 23.3 + more * (small ? 19.4 : 0);
+    const tall = 23.3 + more * (small ? 19.4 : 4.8);
     const [width, height] = [wide - 3.4, tall - 5.2];
     const size = (columns) => Math.min(6.1, width / columns * .86, height / Math.ceil(shown / columns) / 1.5);
     const columns = [3, 4, 5, 6, 7, 8, 9, 10].reduce((best, count) => size(count) > size(best) ? count : best);
@@ -594,11 +597,12 @@ addEventListener('keydown', (event) => {
 addEventListener('resize', () => wind());
 function tell() {
     const time = document.querySelector('.watch time');
+    // The clock of the device, written the way its browser writes times
     if (time) time.textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 }
 wind();
 tell();
-setInterval(tell, 5000);
+setInterval(tell, 1000);
 
 // Profile pictures: an endless wheel that shows three people
 let wheel = null;
@@ -959,7 +963,7 @@ addEventListener('focusout', async (event) => {
     if (answer && input.value === email) mark(input, answer.exists ? 'Another account already uses that email' : '');
 });
 addEventListener('input', (event) => {
-    if (!event.target.matches('.even input, .even select')) return;
+    if (!event.target.matches('.even input, .even select, .bad input')) return;
     event.target.closest('label').classList.remove('good', 'bad');
     event.target.removeAttribute('aria-invalid');
 });
