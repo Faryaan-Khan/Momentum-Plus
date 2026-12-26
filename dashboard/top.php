@@ -21,6 +21,7 @@ $pages = ['./' => ['grid', 'Dashboard'], 'habits.php' => ['list', 'My Habits'], 
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Poppins:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="style.css">
     <script src="script.js" defer></script>
+    <script src="fire.js" defer></script>
     <noscript><style>#preloader { display: none !important; }</style></noscript>
 </head>
 <body>
