@@ -941,7 +941,7 @@ main > .new { height: auto; }
 .pick li b { font-weight: 500; color: #111; min-width: 0; overflow-wrap: anywhere; }
 .pick li .icon { width: 36px; height: 36px; padding: 6px; border-radius: 11px; }
 .pick li:is(:hover, [aria-selected=true]) { background: rgba(255, 255, 255, .6); }
-.finder ul { max-height: min(430px, 60vh); }
+.finder ul { max-height: min(300px, 60vh); }
 .finder p { min-width: 0; line-height: 1.35; }
 .finder li b, .finder li small { display: block; }
 .finder .about.about { justify-content: space-between; padding: 8px 10px 4px; background: none; font-size: 13px; color: var(--muted); cursor: default; }
