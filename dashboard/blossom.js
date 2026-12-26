@@ -1,4 +1,4 @@
-// The trees in Habits completed. --v (0 to 1) says how far a tree has grown, CSS moves it, and this draws it.
+// The trees in Habits completed and the wreath in Today's Target. --v (0 to 1) says how far they have grown, CSS moves it, and this draws them.
 // Every leaf slowly turns into a blossom, so a better day is taller and more purple
 const trees = (() => {
     const TALL = 206;
@@ -31,9 +31,11 @@ const trees = (() => {
     let sharp;
     function prepare() {
         sharp = devicePixelRatio;
-        sprites = Object.assign(document.createElement('canvas'), { width: SHADES * SPRITE * sharp, height: 2 * SPRITE * sharp });
+        // Finer than the screen, as the wreath shows them larger
+        const fine = sharp * 1.5;
+        sprites = Object.assign(document.createElement('canvas'), { width: Math.ceil(SHADES * SPRITE * fine), height: Math.ceil(2 * SPRITE * fine) });
         const c = sprites.getContext('2d');
-        c.scale(sharp, sharp);
+        c.scale(fine, fine);
         for (let i = 0; i < SHADES; i++) {
             const light = i / (SHADES - 1);
             c.save();
@@ -96,13 +98,62 @@ const trees = (() => {
         c.fill();
     }
 
+    // Copies a leaf (row 0) or a blossom (row 1)
+    function stamp(c, row, shade, size, turn, x, y) {
+        const cos = Math.cos(turn) * size * sharp, sin = Math.sin(turn) * size * sharp, zoom = SPRITE * sharp * 1.5;
+        c.setTransform(cos, sin, -sin, cos, x * sharp, y * sharp);
+        c.drawImage(sprites, shade * zoom, row * zoom, zoom, zoom, SPRITE / -2, SPRITE / -2, SPRITE, SPRITE);
+    }
+
+    function resize(canvas, width, height) {
+        if (canvas.width === Math.round(width * sharp) && canvas.height === Math.round(height * sharp)) return;
+        Object.assign(canvas, { width: Math.round(width * sharp), height: Math.round(height * sharp) });
+        Object.assign(canvas.style, { width: `${width}px`, height: `${height}px` });
+    }
+
+    // A ring of thin twigs. Leaves come out clockwise from the top, and blossoms open behind them
+    const WREATH = 200;
+    const RADIUS = 74;
+    let sprigs;
+    function wreath(canvas, v) {
+        if (!sprigs) {
+            const r = dice(7);
+            sprigs = Array.from({ length: 380 }, (_, i) => {
+                const away = (r() + r() + r() - 1.5) * 21, at = (i + r()) / 380, look = r();
+                return { at, away, look, size: .62 + r() * .5, turn: r() * 2 * Math.PI, light: .5 - Math.cos(at * 2 * Math.PI) * -.2 + away * .012 + (look - .5) * .4 };
+            }).sort((a, b) => a.light - b.light);
+        }
+        resize(canvas, WREATH, WREATH);
+        const c = canvas.getContext('2d'), middle = WREATH / 2;
+        c.setTransform(1, 0, 0, 1, 0, 0);
+        c.clearRect(0, 0, canvas.width, canvas.height);
+        c.setTransform(sharp, 0, 0, sharp, middle * sharp, middle * sharp);
+        for (const [color, wave, phase, thick] of [['#3b2c38', 3, 0, 3.4], ['#6e5560', 3.4, 2.1, 2.4], ['#957a86', 3, 4.2, 1.3]]) {
+            c.beginPath();
+            for (let i = 0; i <= 120; i++) {
+                const a = i / 60 * Math.PI, d = RADIUS + Math.sin(a * 7 + phase) * wave;
+                c.lineTo(Math.sin(a) * d, -Math.cos(a) * d);
+            }
+            c.strokeStyle = color;
+            c.lineWidth = thick;
+            c.stroke();
+        }
+        for (const l of sprigs) {
+            // The start and the end meet at the top once everything is done
+            const past = v * 1.12 - l.at, out = soft(past * 14);
+            if (!out || !v) continue;
+            const a = l.at * 2 * Math.PI, d = RADIUS + l.away * out;
+            const open = l.look > .8 ? 0 : soft((past - .035 - l.look * .05) * 16);
+            const put = (row, k) => stamp(c, row, Math.round(clamp(l.light) * (SHADES - 1)), k, l.turn, middle + Math.sin(a) * d, middle - Math.cos(a) * d);
+            if (open < 1) put(0, l.size * out * (1 - open));
+            if (open) put(1, l.size * 1.2 * open);
+        }
+    }
+
     function draw(canvas, v, column) {
         const wide = Math.min(78, column * .9 + 26), slim = Math.max(.55, wide / 78);
         const width = Math.ceil(wide * 1.2 + 24), height = TALL + 14;
-        if (canvas.width !== Math.round(width * sharp) || canvas.height !== Math.round(height * sharp)) {
-            Object.assign(canvas, { width: Math.round(width * sharp), height: Math.round(height * sharp) });
-            Object.assign(canvas.style, { width: `${width}px`, height: `${height}px` });
-        }
+        resize(canvas, width, height);
         const c = canvas.getContext('2d');
         const base = () => c.setTransform(sharp, 0, 0, sharp, width / 2 * sharp, (height - 4) * sharp);
         c.setTransform(1, 0, 0, 1, 0, 0);
@@ -131,7 +182,6 @@ const trees = (() => {
         const at = clusters.map(([x, y, s]) => [x0 + x * side, -top - y * (h - top), s * side, s * (h - top) * .5]);
         for (const [x, y, , tall] of at) branch(c, x0 * .9, top * -.86, x, y + tall * .3, thick * .5, .5, (x - x0) * .25);
         const size = 7 * (.62 + .38 * v) * (.55 + .45 * slim) / 12;
-        const zoom = sprites.width / SHADES;
         for (const l of leaves) {
             const out = soft((v - l.born) * 4);
             if (!out) continue;
@@ -140,11 +190,7 @@ const trees = (() => {
             // Opens bit by bit: a leaf shrinks away while its blossom grows
             const open = soft((v * v * 1.18 - l.look) * 5);
             const big = size * (.72 + l.look * .5) * out;
-            const put = (row, k) => {
-                const cos = Math.cos(l.turn) * k * sharp, sin = Math.sin(l.turn) * k * sharp;
-                c.setTransform(cos, sin, -sin, cos, (width / 2 + px) * sharp, (height - 4 + py) * sharp);
-                c.drawImage(sprites, l.shade * zoom, row * zoom, zoom, zoom, SPRITE / -2, SPRITE / -2, SPRITE, SPRITE);
-            };
+            const put = (row, k) => stamp(c, row, l.shade, k, l.turn, width / 2 + px, height - 4 + py);
             if (open < 1) put(0, big * (1 - open));
             if (open) put(1, big * 1.25 * open);
         }
@@ -157,12 +203,13 @@ const trees = (() => {
     function frame() {
         next = 0;
         if (sharp !== devicePixelRatio) prepare();
-        const all = [...document.querySelectorAll('.garden .tree')].map((tree) => [tree.firstElementChild, Number(getComputedStyle(tree).getPropertyValue('--v')), tree.parentElement.clientWidth]);
+        const all = [...document.querySelectorAll('.garden .tree, .ring')].map((tree) => [tree.firstElementChild, Number(getComputedStyle(tree).getPropertyValue('--v')), tree.parentElement.clientWidth]);
         for (const [canvas, v, column] of all) {
             const now = `${v} ${column} ${sharp}`;
-            if (drawn.get(canvas) === now) continue;
+            // Nothing to draw on while the garden is closed
+            if (!column || drawn.get(canvas) === now) continue;
             drawn.set(canvas, now);
-            draw(canvas, v, column);
+            (canvas.parentElement.matches('.ring') ? wreath : draw)(canvas, v, column);
         }
         if (all.some(([canvas]) => canvas.parentElement.getAnimations().some((move) => move.transitionProperty === '--v'))) wake();
         else document.body.classList.remove('growing');

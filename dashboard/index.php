@@ -71,6 +71,19 @@ foreach ($habits as $habit) {
 }
 usort($events, fn($a, $b) => $b[0] <=> $a[0]);
 
+// A graph that opens with a click on its box. Left open, it is there again when you come back, before the page is drawn
+function peek(string $graph, string $label): void { ?>
+<button type="button" class="peek" aria-label="<?= $label ?>" aria-expanded="false" aria-controls="<?= $graph ?>"></button>
+<?php }
+function opened(string $graph): void { ?>
+<script>
+    if (sessionStorage.getItem('<?= $graph ?>')) {
+        document.body.classList.add('<?= $graph ?>');
+        document.querySelector('[aria-controls=<?= $graph ?>]').setAttribute('aria-expanded', 'true');
+    }
+</script>
+<?php }
+
 include 'top.php';
 ?>
         <nav class="notice day" aria-label="Choose a day">
@@ -94,7 +107,7 @@ include 'top.php';
         <?php foreach ([['Sleep', 'SleepHours', 'hours', 0.5], ['Water', 'WaterLitres', 'litres', 0.25], ['Steps', 'Steps', 'steps', 500]] as [$label, $field, $unit, $step]): $kind = strtolower($label); [$max, $decimals] = DAY_LIMITS[$field]; ?>
         <section class="card metric <?= $kind ?>-glass">
             <h2><img src="glass-<?= $kind ?>-icon.svg" alt=""><?= $label ?></h2>
-            <?php if ($kind === 'sleep'): ?><button type="button" class="peek" id="peek" aria-label="Hours slept graph" aria-expanded="false" aria-controls="nights"></button><?php endif ?>
+            <?php if ($kind === 'sleep') peek('nights', 'Hours slept graph') ?>
             <div class="stepper">
                 <button type="button" id="<?= $field ?>-less" aria-label="Less <?= $kind ?>" data-add="-<?= $step ?>">&minus;</button>
                 <label><input id="<?= $field ?>" inputmode="<?= $decimals ? 'decimal' : 'numeric' ?>" autocomplete="off" aria-description="0 to <?= $max ?>" data-max="<?= $max ?>" data-decimals="<?= $decimals ?>" placeholder="0" value="<?= isset($entry[$field]) ? (float) $entry[$field] : '' ?>" <?= saves(['action' => 'day', 'field' => $field, 'day' => $day]) ?>><?= $unit ?></label>
@@ -104,13 +117,7 @@ include 'top.php';
         <?php endforeach ?>
 
         <?php $when = $day < add_days($today, -1) ? 'on ' . day_name($day, $today) : strtolower(day_name($day, $today)) ?>
-        <?php // Opens with a click on the sleep box. Left open, it is there again when you come back, before the page is drawn ?>
-        <script>
-            if (sessionStorage.getItem('nights')) {
-                document.body.classList.add('nights');
-                document.getElementById('peek').setAttribute('aria-expanded', 'true');
-            }
-        </script>
+        <?php opened('nights') ?>
         <section class="card full sky" id="nights">
             <div class="heaven" aria-hidden="true"><div><?php readfile('shimmer.html') ?></div><b></b></div>
             <div class="row"><h2>Hours Slept</h2>
@@ -149,35 +156,33 @@ include 'top.php';
         <?php fire_box($streak) ?>
         <?php medal_box($habits) ?>
 
-        <?php // Every day is a tree: --value is the part of that day's habits that is done. blossom.js draws it ?>
-        <section class="card full garden">
-            <div class="glade" aria-hidden="true"><b></b><?= str_repeat('<i></i>', 14) ?></div>
-            <h2>Habits Completed</h2>
-            <div class="sums">
-                <p class="headline"><b><?= $score ?? 0 ?>%</b>
-                    <?php if ($before !== null): ?><?php if ($score > $before): ?><i class="up"></i><?php endif ?> <?= $score > $before ? 'up from' : ($score < $before ? 'down from' : 'same as') ?> <?= $before ?>% in the 13 days before
-                    <?php else: ?> in the last 13 days<?php endif ?></p>
-                <p class="headline"><?= $due ? '<b>' . percent($habits, [$day]) . '%</b>' : 'Nothing to do' ?> <?= $when ?></p>
-            </div>
-            <div class="graph">
-                <?php foreach ([4, 3, 2, 1, 0] as $line): ?><span class="level" style="--y:<?= $line / 4 ?>"><?= 25 * $line ?></span><?php endforeach ?>
-                <div class="plot">
-                    <?php foreach ($recent as $i => $date): [$did, $had] = day_score($habits, $date); $text = $had ? percent($habits, [$date]) . '%' : 'Nothing to do' ?>
-                    <a href="?day=<?= $date ?>" id="tree<?= $date ?>" data-swap aria-label="<?= day_name($date, $today) . ": $text" . ($had ? ", $did of $had habits" : '') ?>" <?= $date === $day ? 'aria-current="date"' : '' ?>><?php if ($had): ?><div class="tree" style="--value:<?= round($did / $had, 3) ?>;--i:<?= $i ?>"><canvas></canvas></div><?php endif ?><span><b><?= $text ?></b><?= $had ? "$did of $had, " : '' ?><?= date('D j M', strtotime($date)) ?></span><small><?= date('j', strtotime($date)) ?></small></a>
-                    <?php endforeach ?>
-                </div>
-            </div>
-        </section>
-
         <div class="column wide">
             <div class="pair">
-                <section class="card center">
+                <section class="card center target">
                     <h2><?= $day === $today ? "Today's Target" : 'Target' ?></h2>
-                    <div class="ring" style="--value:<?= $due ? $done / $due : 0 ?>">
-                        <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50"/><circle class="value" cx="60" cy="60" r="50" pathLength="1"/></svg>
-                        <b><?= $due ? round(100 * $done / $due) : 0 ?>%</b>
-                    </div>
+                    <?php peek('blooms', 'Habits completed graph') ?>
+                    <div class="ring" style="--value:<?= $due ? round($done / $due, 3) : 0 ?>"><canvas aria-hidden="true"></canvas><b><?= $due ? round(100 * $done / $due) : 0 ?>%</b></div>
                     <p><?= $due ? ($done === $due ? 'All done, well done!' : "$done of $due habits done") : 'Nothing due' ?></p>
+                </section>
+                <?php opened('blooms') ?>
+                <?php // Every day is a tree: --value is the part of that day's habits that is done. blossom.js draws it ?>
+                <section class="card full garden" id="blooms">
+                    <div class="glade" aria-hidden="true"><b></b><?= str_repeat('<i></i>', 14) ?></div>
+                    <h2>Habits Completed</h2>
+                    <div class="sums">
+                        <p class="headline"><b><?= $score ?? 0 ?>%</b>
+                            <?php if ($before !== null): ?><?php if ($score > $before): ?><i class="up"></i><?php endif ?> <?= $score > $before ? 'up from' : ($score < $before ? 'down from' : 'same as') ?> <?= $before ?>% in the 13 days before
+                            <?php else: ?> in the last 13 days<?php endif ?></p>
+                        <p class="headline"><?= $due ? '<b>' . percent($habits, [$day]) . '%</b>' : 'Nothing to do' ?> <?= $when ?></p>
+                    </div>
+                    <div class="graph">
+                        <?php foreach ([4, 3, 2, 1, 0] as $line): ?><span class="level" style="--y:<?= $line / 4 ?>"><?= 25 * $line ?></span><?php endforeach ?>
+                        <div class="plot">
+                            <?php foreach ($recent as $i => $date): [$did, $had] = day_score($habits, $date); $text = $had ? percent($habits, [$date]) . '%' : 'Nothing to do' ?>
+                            <a href="?day=<?= $date ?>" id="tree<?= $date ?>" data-swap aria-label="<?= day_name($date, $today) . ": $text" . ($had ? ", $did of $had habits" : '') ?>" <?= $date === $day ? 'aria-current="date"' : '' ?>><?php if ($had): ?><div class="tree" style="--value:<?= round($did / $had, 3) ?>;--i:<?= $i ?>"><canvas></canvas></div><?php endif ?><span><b><?= $text ?></b><?= $had ? "$did of $had, " : '' ?><?= date('D j M', strtotime($date)) ?></span><small><?= date('j', strtotime($date)) ?></small></a>
+                            <?php endforeach ?>
+                        </div>
+                    </div>
                 </section>
                 <section class="card column">
                     <div class="row"><h2>Activity Minutes</h2><b class="big"><?= array_sum($moves) ?></b></div>

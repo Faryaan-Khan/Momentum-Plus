@@ -9,6 +9,7 @@ const phone = matchMedia('(max-width: 900px)');
 // Preloader, then the charts and numbers animate in
 requestAnimationFrame(() => {
     body.classList.add('ready');
+    trees();
     if (calm) return;
     document.querySelectorAll('[data-count]').forEach((el) => {
         const end = Number(el.textContent);
@@ -201,74 +202,84 @@ addEventListener('click', (event) => {
 });
 
 // Runs the sky and the garden on the page's own clock, so they do not jump back when a save swaps the page
+let typing = false;
+let moving = false;
 function sky() {
     document.querySelectorAll('.sky, .garden').forEach((scene) => scene.getAnimations({ subtree: true }).forEach((move) => { if (move.animationName) move.startTime = 0; }));
     trees();
-    // The trees grow the first time you see them
+    // The trees grow once the garden is open and you see them
     const plot = document.querySelector('.garden .plot');
-    if (plot && !body.classList.contains('grown')) new IntersectionObserver(([seen], eye) => {
+    if (plot && !moving && !body.classList.contains('grown')) new IntersectionObserver(([seen], eye) => {
         if (!seen.isIntersecting) return;
+        eye.disconnect();
+        // Still opening: a new one starts right after
+        if (moving) return;
         body.classList.add('grown', 'growing');
         trees();
-        eye.disconnect();
     }, { threshold: .4 }).observe(plot);
 }
 sky();
 
-// The hours slept graph grows out of the sleep box and shrinks back into it, while everything below makes room
-let typing = false;
-let moving = false;
-const nights = () => document.getElementById('peek')?.setAttribute('aria-expanded', body.classList.contains('nights'));
-async function toggleNights() {
-    const panel = document.getElementById('nights');
+// The hours slept graph grows out of the sleep box and the garden out of Today's Target.
+// They shrink back into it too, while everything below makes room
+const arrows = () => document.querySelectorAll('.peek').forEach((peek) => peek.setAttribute('aria-expanded', body.classList.contains(peek.getAttribute('aria-controls'))));
+async function toggleGraph(box) {
     if (moving) return;
-    const open = !body.classList.contains('nights');
-    sessionStorage.setItem('nights', open ? 'open' : '');
-    const below = [...panel.parentElement.children].filter((part) => part !== panel && !part.matches('.day, .metric'));
-    const tops = (shown) => { body.classList.toggle('nights', shown); return below.map((part) => part.getBoundingClientRect().top); };
+    const peek = box.querySelector('.peek');
+    const name = peek.getAttribute('aria-controls');
+    const panel = document.getElementById(name);
+    const open = !body.classList.contains(name);
+    sessionStorage.setItem(name, open ? 'open' : '');
+    let others = [];
+    for (let part = panel; !part.matches('main'); part = part.parentElement) others.push(...[...part.parentElement.children].filter((other) => other !== part));
+    const tops = (shown) => { body.classList.toggle(name, shown); return others.map((part) => part.getBoundingClientRect().top); };
     const [shut, wide] = [tops(false), tops(true)];
-    document.getElementById('peek').setAttribute('aria-expanded', open);
+    peek.setAttribute('aria-expanded', open);
+    moving = !calm;
     sky();
     if (!calm) {
-        moving = true;
         // Everything else holds still for a moment, so this stays smooth
         body.classList.add('leaving');
-        const from = document.querySelector('.sleep-glass').getBoundingClientRect();
+        const from = box.getBoundingClientRect();
         const to = panel.getBoundingClientRect();
         const play = (part, small, big) => part.animate(open ? [small, big] : [big, small], { duration: open ? 750 : 550, easing: 'cubic-bezier(.45, .05, .2, 1)', fill: 'both' });
-        const moves = below.map((part, i) => play(part, { transform: `translateY(${shut[i] - wide[i]}px)` }, { transform: 'translateY(0)' }));
+        const moves = others.flatMap((part, i) => shut[i] === wide[i] ? [] : play(part, { transform: `translateY(${shut[i] - wide[i]}px)` }, { transform: 'translateY(0)' }));
         moves.push(play(panel, { transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})`, opacity: 0 }, { transform: 'none', opacity: 1 }));
         // The line draws itself, like the bars grow
-        if (open) panel.querySelector('.plot svg')?.animate({ clipPath: ['inset(-10px 100% -10px -10px)', 'inset(-10px)'] }, { duration: 1000, delay: 300, easing: 'ease', fill: 'backwards' });
+        if (open) panel.querySelector('.plot > svg')?.animate({ clipPath: ['inset(-10px 100% -10px -10px)', 'inset(-10px)'] }, { duration: 1000, delay: 300, easing: 'ease', fill: 'backwards' });
         // A save in between swaps the page and ends this early
         await Promise.allSettled(moves.map((move) => move.finished));
-        body.classList.toggle('nights', open);
+        body.classList.toggle(name, open);
         moves.forEach((move) => move.cancel());
         body.classList.remove('leaving');
         moving = false;
     }
-    body.classList.toggle('nights', open);
-    nights();
-    if (open) document.getElementById('nights').scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+    body.classList.toggle(name, open);
+    arrows();
+    // The next time the garden opens, it grows again
+    if (!body.classList.contains('blooms')) body.classList.remove('grown', 'growing');
+    sky();
+    if (open) document.getElementById(name).scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
 }
 // A click that only leaves a number box does not open it
 addEventListener('pointerdown', () => { typing = Boolean(document.activeElement.dataset.max); });
 addEventListener('click', (event) => {
-    if (event.target.closest('.sleep-glass') && !event.target.closest('.stepper :is(button, input)') && !typing) toggleNights();
+    const box = event.target.closest('.sleep-glass, .target');
+    if (box && !event.target.closest('.stepper :is(button, input)') && !typing) toggleGraph(box);
 });
 
 function show(page) {
     const focused = document.activeElement;
     // Someone is still typing: their own save refreshes the page next
     if (focused.matches('main input:not([type=checkbox])') && focused.value !== focused.defaultValue) return;
-    const rings = [...document.querySelectorAll('.ring, .tree')].map((ring) => ring.matches('.tree') ? getComputedStyle(ring).getPropertyValue('--v') : ring.style.getPropertyValue('--value'));
+    const rings = [...document.querySelectorAll('.ring, .tree')].map((ring) => getComputedStyle(ring).getPropertyValue('--v'));
     for (const part of document.querySelectorAll('[data-live]')) {
         const next = page.getElementById(part.id);
         next.open = part.open;
         part.replaceWith(next);
     }
     // Before anything looks at the new page, so the arrow does not turn again
-    nights();
+    arrows();
     // Rings and trees move from the old value to the new one
     const news = [...document.querySelectorAll('.ring, .tree')].map((ring, i) => {
         const value = ring.style.getPropertyValue('--value');
