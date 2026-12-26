@@ -8,7 +8,7 @@ if (!valid_day($day, $today)) {
 }
 $habits = load_habits($userID, $today);
 $log = load_days($userID, min($day, add_days($today, -29)));
-$activities = load_activities($userID, add_days($today, -6));
+$activities = load_activities($userID, add_days($today, -29));
 $minutes = minutes_per_day($activities);
 $entry = $log[$day] ?? [];
 
@@ -44,8 +44,10 @@ foreach ($nights as $i => $date) {
         $sleep[] = [($i + 0.5) / $range * 100, 100 - 100 * $slept[$date] / $top];
     }
 }
-$moves = array_map(fn($date) => $minutes[$date] ?? 0, $week);
-$spark = array_map(fn($i, $value) => [$i * 50, 55 - 50 * $value / max(1, ...$moves)], array_keys($moves), $moves);
+$active = array_sum(array_intersect_key($minutes, array_flip($week)));
+$span = $_SESSION['active'] = ($_GET['active'] ?? $_SESSION['active'] ?? 7) == 30 ? 30 : 7;
+$climb = array_intersect_key($minutes, array_flip(last_days($today, $span)));
+$summit = 60 * max(1, (int) ceil(max([0, ...$climb]) / 60));
 
 // Closest badge first
 $goals = [];
@@ -185,13 +187,35 @@ include 'top.php';
                         </div></div>
                     </div>
                 </section>
-                <section class="card column">
-                    <div class="row"><h2>Activity Minutes</h2><b class="big"><?= array_sum($moves) ?></b></div>
-                    <?php if (array_sum($moves)): ?>
-                    <svg class="spark" viewBox="0 0 300 60" preserveAspectRatio="none" role="img" aria-label="Activity minutes in the last 7 days"><path class="trace" d="<?= curve($spark) ?>"/></svg>
-                    <?php else: ?>
-                    <p><a href="fitness.php">Log an activity</a></p>
-                    <?php endif ?>
+                <?php // One lap of the track is the weekly goal, and --value is how many laps the last 7 days make ?>
+                <section class="card center run">
+                    <div class="arena" aria-hidden="true"><?= str_repeat('<i></i>', 9) ?></div>
+                    <h2>Activity Minutes</h2>
+                    <?php peek('trail', 'Active minutes graph') ?>
+                    <div class="lap" style="--value:<?= round($active / WEEK_MINUTES, 3) ?>"><svg viewBox="0 0 300 120" aria-hidden="true"><path pathLength="1" d="M224.9 106.9L238.9 105.7L251.8 102.5L263.2 97.2L272.4 90.3L279.2 82.1L283.4 73.0L284.8 63.5L283.6 54.0L280.1 44.8L274.3 36.3L266.6 28.6L257.4 22.1L247.1 16.9L235.8 13.1L224.1 10.8L212.3 10.1L87.7 10.1L75.9 10.8L64.2 13.1L52.9 16.9L42.6 22.1L33.4 28.6L25.7 36.3L19.9 44.8L16.3 54.0L15.2 63.5L16.6 73.0L20.8 82.1L27.6 90.3L36.8 97.2L48.2 102.5L61.1 105.7L75.1 106.9L224.9 106.9"/><path pathLength="1" d="M224.9 106.9L238.9 105.7L251.8 102.5L263.2 97.2L272.4 90.3L279.2 82.1L283.4 73.0L284.8 63.5L283.6 54.0L280.1 44.8L274.3 36.3L266.6 28.6L257.4 22.1L247.1 16.9L235.8 13.1L224.1 10.8L212.3 10.1L87.7 10.1L75.9 10.8L64.2 13.1L52.9 16.9L42.6 22.1L33.4 28.6L25.7 36.3L19.9 44.8L16.3 54.0L15.2 63.5L16.6 73.0L20.8 82.1L27.6 90.3L36.8 97.2L48.2 102.5L61.1 105.7L75.1 106.9L224.9 106.9"/></svg><b><?= $active ?><small>min</small></b><div class="runner" aria-hidden="true"><i></i></div></div>
+                    <p><?php if (!$active): ?><a href="fitness.php">Log an activity</a><?php else: ?><?= $active < WEEK_MINUTES ? WEEK_MINUTES - $active . ' more for your weekly ' . WEEK_MINUTES : 'Weekly ' . WEEK_MINUTES . ' reached, well done!' ?><?php endif ?></p>
+                </section>
+                <?php opened('trail') ?>
+                <?php // Every day is a mountain: --y is how high it is, from 0 to 1 ?>
+                <section class="card full alps" id="trail">
+                    <div class="dawn" aria-hidden="true"><b></b><i></i><i></i><i></i></div>
+                    <div class="row"><h2>Active Minutes</h2>
+                        <nav class="ranges" aria-label="Days to show">
+                            <?php foreach ([7, 30] as $days): ?><a href="?day=<?= $day ?>&amp;active=<?= $days ?>" id="active<?= $days ?>" data-swap <?= $days === $span ? 'aria-current="true"' : '' ?>><?= $days ?> days</a><?php endforeach ?>
+                        </nav>
+                    </div>
+                    <div class="sums">
+                        <p class="headline"><b><?= array_sum($climb) ?> min</b> in the last <?= $span ?> days</p>
+                        <p class="headline"><b><?= $minutes[$day] ?? 0 ?> min</b> <?= $when ?></p>
+                    </div>
+                    <div class="graph <?= $span > 7 ? 'long' : '' ?>">
+                        <?php foreach ([4, 3, 2, 1, 0] as $line): ?><span class="level" style="--y:<?= $line / 4 ?>"><?= $summit * $line / 4 ?></span><?php endforeach ?>
+                        <div class="plot">
+                            <?php foreach (last_days($today, $span) as $date): $value = $minutes[$date] ?? 0; $text = $value ? "$value min" : 'Rest day' ?>
+                            <a href="?day=<?= $date ?>&amp;active=<?= $span ?>" id="peak<?= $date ?>" data-swap style="--y:<?= round($value / $summit, 3) ?>" aria-label="<?= day_name($date, $today) . ": $text" ?>" <?= $date === $day ? 'aria-current="date"' : '' ?>><?= $value ? '<i class="hill"></i>' : '' ?><span><b><?= $text ?></b><?= date('D j M', strtotime($date)) ?></span><small><?= date($span > 7 ? 'j' : 'D', strtotime($date)) ?></small></a>
+                            <?php endforeach ?>
+                        </div>
+                    </div>
                 </section>
             </div>
             <section class="card center">

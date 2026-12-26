@@ -288,7 +288,7 @@ for (const visit of ['pointerover', 'focusin']) addEventListener(visit, ({ targe
 let typing = false;
 let moving = false;
 function sky() {
-    document.querySelectorAll('.sky, .garden').forEach((scene) => scene.getAnimations({ subtree: true }).forEach((move) => { if (move.animationName) move.startTime = 0; }));
+    document.querySelectorAll('.sky, .garden, .alps').forEach((scene) => scene.getAnimations({ subtree: true }).forEach((move) => { if (move.animationName) move.startTime = 0; }));
     place();
     trees();
     // The trees grow once the garden is open and you see them
@@ -304,7 +304,7 @@ function sky() {
 }
 sky();
 
-// The hours slept graph grows out of the sleep box and the garden out of Today's Target.
+// The hours slept graph grows out of the sleep box, the garden out of Today's Target and the mountains out of Activity Minutes.
 // They shrink back into it too, while everything below makes room
 const arrows = () => document.querySelectorAll('.peek').forEach((peek) => peek.setAttribute('aria-expanded', body.classList.contains(peek.getAttribute('aria-controls'))));
 async function toggleGraph(box) {
@@ -331,6 +331,9 @@ async function toggleGraph(box) {
         moves.push(play(panel, { transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})`, opacity: 0 }, { transform: 'none', opacity: 1 }));
         // The line draws itself, like the bars grow
         if (open) panel.querySelector('.plot > svg')?.animate({ clipPath: ['inset(-10px 100% -10px -10px)', 'inset(-10px)'] }, { duration: 1000, delay: 300, easing: 'ease', fill: 'backwards' });
+        // And the mountains rise one after the other
+        const hills = open ? [...panel.querySelectorAll('.hill')] : [];
+        hills.forEach((hill, i) => hill.animate({ transform: ['scaleY(0)', 'none'] }, { duration: 1100, delay: 350 + 500 * i / hills.length, easing: 'cubic-bezier(.2, .7, .2, 1)', fill: 'backwards' }));
         // A save in between swaps the page and ends this early
         await Promise.allSettled(moves.map((move) => move.finished));
         body.classList.toggle(name, open);
@@ -351,15 +354,15 @@ async function toggleGraph(box) {
 // A click that only leaves a number box does not open it
 addEventListener('pointerdown', () => { typing = Boolean(document.activeElement.dataset.max); });
 addEventListener('click', (event) => {
-    const box = event.target.closest('.sleep-glass, .target');
-    if (box && !event.target.closest('.stepper :is(button, input)') && !typing) toggleGraph(box);
+    const box = event.target.closest('.sleep-glass, .target, .run');
+    if (box && !event.target.closest('.stepper :is(button, input), .run a') && !typing) toggleGraph(box);
 });
 
 function show(page) {
     const focused = document.activeElement;
     // Someone is still typing: their own save refreshes the page next
     if (focused.matches('main input:not([type=checkbox])') && focused.value !== focused.defaultValue) return;
-    const rings = [...document.querySelectorAll('.ring, .tree')].map((ring) => getComputedStyle(ring).getPropertyValue('--v'));
+    const rings = [...document.querySelectorAll('.ring, .tree, .lap')].map((ring) => getComputedStyle(ring).getPropertyValue('--v'));
     const left = placed?.scrollLeft;
     for (const part of document.querySelectorAll('[data-live]')) {
         const next = page.getElementById(part.id);
@@ -369,7 +372,7 @@ function show(page) {
     // Before anything looks at the new page, so the arrow does not turn again
     arrows();
     // Rings and trees move from the old value to the new one
-    const news = [...document.querySelectorAll('.ring, .tree')].map((ring, i) => {
+    const news = [...document.querySelectorAll('.ring, .tree, .lap')].map((ring, i) => {
         const value = ring.style.getPropertyValue('--value');
         ring.style.setProperty('--value', rings[i] ?? 0);
         ring.style.transitionDelay = '0s';

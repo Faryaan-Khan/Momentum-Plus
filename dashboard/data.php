@@ -10,6 +10,8 @@ const GOLD_MAX = 20;
 const STREAK_MAX = 1000;
 // Fire next to the streak => days in a row it needs. The gaps grow, so every new fire is an event
 // The stops on the fire road. Every fire is one of them
+// Active minutes a week that health experts advise for adults
+const WEEK_MINUTES = 150;
 const FIRE_STOPS = [1, 2, 3, 4, 5, 6, 7, 10, 14, 21, 30, 45, 60, 80, 100, 150, 200, 250, 300, 350, 400, 450, 500];
 const FIRES = ['Spark' => 1, 'Flame' => 7, 'Blaze' => 30, 'Inferno' => 100, 'Nova' => 250, 'Eternal' => 500];
 // Habits can be ticked today and this many days back. Below 7, or Bronze could be earned in one go
