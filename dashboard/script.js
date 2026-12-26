@@ -201,18 +201,21 @@ addEventListener('click', (event) => {
     refresh(++latest).catch(() => location.reload());
 });
 
-// The garden shows a month: about 13 days, and the rest by dragging, swiping or scrolling sideways
-let placed;
+// The garden and the mountains show a month: some days at once, and the rest by dragging, swiping or scrolling sideways
+const placed = new WeakSet();
 let rolling;
 let pull;
-// Opens on the chosen day, or on today at the end
-function place(left) {
-    const reel = document.querySelector('.reel');
-    if (!reel?.clientWidth || reel === placed) return;
-    placed = reel;
-    const day = reel.querySelector('[aria-current]');
-    reel.scrollLeft = left ?? (day ? day.offsetLeft - (reel.clientWidth - day.offsetWidth) / 2 : reel.scrollWidth);
-    fade(reel);
+// Opens on the chosen day, or on today at the end. After a save they stay where they were: lefts, by id
+function place(lefts = {}) {
+    for (const reel of document.querySelectorAll('.reel')) {
+        // Closed: the next time it opens on the chosen day again
+        if (!reel.clientWidth) placed.delete(reel);
+        if (!reel.clientWidth || placed.has(reel)) continue;
+        placed.add(reel);
+        const day = reel.querySelector('[aria-current]');
+        reel.scrollLeft = lefts[reel.id] ?? (day ? day.offsetLeft - (reel.clientWidth - day.offsetWidth) / 2 : reel.scrollWidth);
+        fade(reel);
+    }
 }
 // Where today rests at the right edge. The crowns reach a little further, so scrollWidth is too much
 const end = (reel) => Math.max(reel.firstElementChild.offsetLeft + reel.firstElementChild.offsetWidth + parseFloat(getComputedStyle(reel).paddingRight) - reel.clientWidth, 0);
@@ -222,9 +225,9 @@ function fade(reel) {
     reel.style.setProperty('--right', `${Math.min(Math.max(end(reel) - reel.scrollLeft - 1, 0), 40)}px`);
 }
 addEventListener('scroll', ({ target }) => {
-    if (target !== placed) return;
+    if (!placed.has(target)) return;
     fade(target);
-    trees();
+    if (target.closest('.garden')) trees();
 }, true);
 // Fingers and trackpads scroll by themselves. A mouse drags, and a flick keeps rolling and stops on a day
 addEventListener('pointerdown', (event) => {
@@ -270,18 +273,19 @@ for (const release of ['pointerup', 'pointercancel']) addEventListener(release, 
     };
     rolling = requestAnimationFrame(step);
 });
-// The arrow keys slide the garden. The tree you clicked before lets go, or its box would stay open
+// The arrow keys slide it too. The day you clicked before lets go, or its box would stay open
 addEventListener('keydown', ({ key, target }) => {
     if (key === 'ArrowLeft' || key === 'ArrowRight') target.closest('.reel')?.focus({ preventScroll: true });
 });
-// The box over a tree stays inside when the tree is at the edge
+// The box over a day stays inside when the day is at the edge
 for (const visit of ['pointerover', 'focusin']) addEventListener(visit, ({ target }) => {
-    const tree = target.closest('.reel a');
-    if (!tree) return;
-    const tip = tree.querySelector('span');
-    const middle = tree.offsetLeft + tree.offsetWidth / 2 - placed.scrollLeft;
+    const day = target.closest('.reel a');
+    if (!day) return;
+    const reel = day.closest('.reel');
+    const tip = day.querySelector('span');
+    const middle = day.offsetLeft + day.offsetWidth / 2 - reel.scrollLeft;
     const half = tip.offsetWidth / 2;
-    tip.style.left = `calc(50% + ${Math.max(half + 14 - middle, 0) - Math.max(middle + half - placed.clientWidth + 8, 0)}px)`;
+    tip.style.left = `calc(50% + ${Math.max(half + 14 - middle, 0) - Math.max(middle + half - reel.clientWidth + 8, 0)}px)`;
 });
 
 // Runs the sky and the garden on the page's own clock, so they do not jump back when a save swaps the page
@@ -292,7 +296,7 @@ function sky() {
     place();
     trees();
     // The trees grow once the garden is open and you see them
-    const plot = document.querySelector('.reel');
+    const plot = document.querySelector('.garden .reel');
     if (plot && !moving && !body.classList.contains('grown')) new IntersectionObserver(([seen], eye) => {
         if (!seen.isIntersecting) return;
         eye.disconnect();
@@ -344,10 +348,7 @@ async function toggleGraph(box) {
     body.classList.toggle(name, open);
     arrows();
     // The next time the garden opens, it grows again
-    if (!body.classList.contains('blooms')) {
-        body.classList.remove('grown', 'growing');
-        placed = null;
-    }
+    if (!body.classList.contains('blooms')) body.classList.remove('grown', 'growing');
     sky();
     if (open) document.getElementById(name).scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
 }
@@ -363,7 +364,8 @@ function show(page) {
     // Someone is still typing: their own save refreshes the page next
     if (focused.matches('main input:not([type=checkbox])') && focused.value !== focused.defaultValue) return;
     const rings = [...document.querySelectorAll('.ring, .tree, .lap')].map((ring) => getComputedStyle(ring).getPropertyValue('--v'));
-    const left = placed?.scrollLeft;
+    const lefts = {};
+    document.querySelectorAll('.reel').forEach((reel) => { if (placed.has(reel)) lefts[reel.id] = reel.scrollLeft; });
     for (const part of document.querySelectorAll('[data-live]')) {
         const next = page.getElementById(part.id);
         next.open = part.open;
@@ -381,7 +383,7 @@ function show(page) {
     body.getBoundingClientRect();
     news.forEach(([ring, value]) => ring.style.setProperty('--value', value));
     // Only now: measuring earlier would make them jump
-    place(left);
+    place(lefts);
     sky();
     filter();
     if (wheel !== null) turn(wheel);

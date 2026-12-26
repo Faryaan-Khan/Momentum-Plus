@@ -219,7 +219,7 @@ const trees = (() => {
     function frame() {
         next = 0;
         if (sharp !== devicePixelRatio) prepare();
-        const reel = document.querySelector('.reel')?.getBoundingClientRect();
+        const reel = document.querySelector('.garden .reel')?.getBoundingClientRect();
         const seen = (tree) => { const { left, right } = tree.parentElement.getBoundingClientRect(); return tree.matches('.ring') || (right > reel.left - 40 && left < reel.right + 40); };
         const all = [...document.querySelectorAll('.garden .tree, .ring')].filter(seen).map((tree) => [tree.firstElementChild, Number(getComputedStyle(tree).getPropertyValue('--v')), tree.parentElement.clientWidth]);
         for (const [canvas, v, column] of all) {

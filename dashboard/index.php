@@ -208,13 +208,13 @@ include 'top.php';
                         <p class="headline"><b><?= array_sum($climb) ?> min</b> in the last <?= $span ?> days</p>
                         <p class="headline"><b><?= $minutes[$day] ?? 0 ?> min</b> <?= $when ?></p>
                     </div>
-                    <div class="graph <?= $span > 7 ? 'long' : '' ?>">
+                    <div class="graph">
                         <?php foreach ([4, 3, 2, 1, 0] as $line): ?><span class="level" style="--y:<?= $line / 4 ?>"><?= $summit * $line / 4 ?></span><?php endforeach ?>
-                        <div class="plot">
+                        <?= $span > 7 ? '<div class="reel" id="ridge" tabindex="-1">' : '' ?><div class="plot">
                             <?php foreach (last_days($today, $span) as $date): $value = $minutes[$date] ?? 0; $text = $value ? "$value min" : 'Rest day' ?>
-                            <a href="?day=<?= $date ?>&amp;active=<?= $span ?>" id="peak<?= $date ?>" data-swap style="--y:<?= round($value / $summit, 3) ?>" aria-label="<?= day_name($date, $today) . ": $text" ?>" <?= $date === $day ? 'aria-current="date"' : '' ?>><?= $value ? '<i class="hill"></i>' : '' ?><span><b><?= $text ?></b><?= date('D j M', strtotime($date)) ?></span><small><?= date($span > 7 ? 'j' : 'D', strtotime($date)) ?></small></a>
+                            <a href="?day=<?= $date ?>&amp;active=<?= $span ?>" id="peak<?= $date ?>" data-swap draggable="false" style="--y:<?= round($value / $summit, 3) ?>" aria-label="<?= day_name($date, $today) . ": $text" ?>" <?= $date === $day ? 'aria-current="date"' : '' ?>><?= $value ? '<i class="hill"></i>' : '' ?><span><b><?= $text ?></b><?= date('D j M', strtotime($date)) ?></span><small><?= date($span <= 7 ? 'D' : (substr($date, -2) === '01' ? 'j M' : 'j'), strtotime($date)) ?></small></a>
                             <?php endforeach ?>
-                        </div>
+                        </div><?= $span > 7 ? '</div>' : '' ?>
                     </div>
                 </section>
             </div>

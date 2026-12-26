@@ -209,7 +209,7 @@ main > .card { height: 100%; }
 .glade i:nth-of-type(1) { --n: 1; } .glade i:nth-of-type(2) { --n: 2; } .glade i:nth-of-type(3) { --n: 3; } .glade i:nth-of-type(4) { --n: 4; } .glade i:nth-of-type(5) { --n: 5; } .glade i:nth-of-type(6) { --n: 6; } .glade i:nth-of-type(7) { --n: 7; } .glade i:nth-of-type(8) { --n: 8; } .glade i:nth-of-type(9) { --n: 9; } .glade i:nth-of-type(10) { --n: 10; } .glade i:nth-of-type(11) { --n: 11; } .glade i:nth-of-type(12) { --n: 12; } .glade i:nth-of-type(13) { --n: 13; } .glade i:nth-of-type(14) { --n: 14; }
 @keyframes pollen { 0%, 100% { opacity: 0; transform: none; } 25% { opacity: .6; } 50% { opacity: .2; transform: translate(-26px, -34px); } 75% { opacity: .5; } 99% { transform: translate(-60px, -58px); } }
 .garden .graph { height: 262px; padding-top: 26px; container-type: inline-size; }
-/* A month of trees. It is larger than the graph, so it cuts off no box, date or crown. The 12.6 leaves a bit of a tree at the edge, as a hint to scroll */
+/* A month of trees or mountains. It is larger than the graph, so it cuts off no box, date or crown. The 12.6 leaves a bit of a tree at the edge, as a hint to scroll */
 .reel { --day: max(46px, 100cqw / 12.6); --edge: 30px; position: relative; margin: -26px calc(var(--edge) * -1) -30px -8px; padding: 26px var(--edge) 30px 8px; overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding: 0 var(--edge) 0 8px; scrollbar-width: none; cursor: grab; user-select: none; -webkit-mask: linear-gradient(90deg, transparent calc(var(--left, 0px) * .35), #000 var(--left, 0px), #000 calc(100% - var(--right, 0px)), transparent); mask: linear-gradient(90deg, transparent calc(var(--left, 0px) * .35), #000 var(--left, 0px), #000 calc(100% - var(--right, 0px)), transparent); }
 .reel.held { cursor: grabbing; scroll-snap-type: none; }
 .reel .plot { width: max-content; height: 206px; }
@@ -227,8 +227,8 @@ main > .card { height: 100%; }
 .garden a[aria-current]::after { content: ''; position: absolute; z-index: -1; left: 50%; bottom: -10px; width: min(190%, 150px); height: 236px; transform: translateX(-50%); background: radial-gradient(50% 9% at 50% 91%, rgba(255, 240, 196, .5), transparent), radial-gradient(50% 50% at center, rgba(255, 240, 196, .3), transparent); pointer-events: none; }
 .garden .plot span { bottom: 100%; margin-bottom: -34px; }
 .garden .plot span b { color: #1d5a50; }
-.garden .plot a span { right: auto; transform: translate(-50%, 6px); }
-.garden .plot a:is(:hover, :focus-visible) span { transform: translate(-50%, 0); }
+.reel .plot a span { right: auto; transform: translate(-50%, 6px); }
+.reel .plot a:is(:hover, :focus-visible) span { transform: translate(-50%, 0); }
 /* Today's target: glass like the boxes at the top, with a valley in spring behind it and a globe that fills with blossom. --v is how much of it has grown */
 .target { --edge: 9px; position: relative; isolation: isolate; border-radius: 24px; background: url(glass-target.svg) center / cover; box-shadow: 0 22px 30px -14px #2c7f6c, 9px 9px 18px #cbced1, -9px -9px 18px #fff; cursor: pointer; transition: transform .5s ease, box-shadow .5s ease; }
 /* What moves in the valley. Each piece is drawn once and then only shifted, turned or faded */
@@ -294,7 +294,9 @@ main > .card { height: 100%; }
 .alps .ranges a { color: #e6eaf8; }
 .alps .ranges a:not([aria-current]):hover { color: #fff; }
 .alps .ranges [aria-current] { background: rgba(255, 255, 255, .92); box-shadow: 0 3px 8px rgba(10, 18, 40, .3); color: #8c3d2a; }
-.alps .graph { height: 262px; padding-top: 26px; }
+.alps .graph { height: 262px; padding-top: 26px; container-type: inline-size; }
+/* Fewer days at once than trees, and more room above for the flag and its box */
+.alps .reel { --day: max(52px, 100cqw / 10.6); margin-top: -100px; padding-top: 100px; }
 .alps .plot { --side: 30px; clip-path: inset(-120px calc(var(--side) * -1) -30px calc(var(--side) * -1 - 34px)); }
 .alps .plot::after { content: ''; position: absolute; inset: auto calc(var(--side) * -1) -6px calc(var(--side) * -1 - 34px); height: 40px; background: url(firs.svg) center bottom repeat-x; pointer-events: none; }
 .alps .plot small { z-index: 1; }
@@ -304,7 +306,9 @@ main > .card { height: 100%; }
 .hill { --wide: 170%; --top: .5; position: absolute; bottom: 0; left: 50%; width: var(--wide); height: calc(var(--y) * 100%); margin-left: calc(var(--wide) * var(--top) * -1); background: url(peaks.svg#p1) center / 100% 100% no-repeat; transform-origin: 50% 100%; pointer-events: none; transition: filter .25s; }
 .alps a:nth-child(3n + 2) .hill { --top: .46; background-image: url(peaks.svg#p2); }
 .alps a:nth-child(3n) .hill { --top: .54; background-image: url(peaks.svg#p3); }
-.alps .long .hill { --wide: 420%; }
+.reel .hill { --wide: 230%; }
+/* The pines under the numbers stand still */
+.alps .graph:has(.reel)::before { content: ''; position: absolute; left: -30px; bottom: 24px; width: 104px; height: 40px; background: url(firs.svg) 0 100%; -webkit-mask: linear-gradient(90deg, #000 60%, transparent); mask: linear-gradient(90deg, #000 60%, transparent); pointer-events: none; }
 .alps a:is(:hover, :focus-visible, [aria-current]) .hill { filter: brightness(1.14); }
 /* A flag on the top of the chosen day */
 .alps .plot [aria-current]::after { content: ''; position: absolute; left: calc(50% - 1.5px); bottom: calc(var(--y) * 100% - 3px); width: 24px; height: 34px; background: url(flag.svg) 0 0 / 100% 100%; pointer-events: none; }
