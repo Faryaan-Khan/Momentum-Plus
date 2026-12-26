@@ -334,14 +334,17 @@ function appear(panel) {
 // The hours slept graph grows out of the sleep box, the garden out of Today's Target and the mountains out of Activity Minutes.
 // They shrink back into it too, while everything below makes room
 const arrows = () => document.querySelectorAll('.peek').forEach((peek) => peek.setAttribute('aria-expanded', body.classList.contains(peek.getAttribute('aria-controls'))));
+// Two could be left open in an older version
+for (const ids of rows) ids.filter((id) => body.classList.contains(id)).slice(1).forEach((id) => { body.classList.remove(id); sessionStorage.setItem(id, ''); });
+arrows();
 async function toggleGraph(box) {
     if (moving) return;
     const peek = box.querySelector('.peek');
     const name = peek.getAttribute('aria-controls');
     const panel = document.getElementById(name);
     const open = !body.classList.contains(name);
-    // Mood, sleep, water and steps share one place: another one that is open makes way
-    const other = box.matches('.metric') && rows[0].find((id) => id !== name && body.classList.contains(id));
+    // One graph of a row at a time: another one that is open makes way
+    const other = rows.find((ids) => ids.includes(name)).find((id) => id !== name && body.classList.contains(id));
     if (open && other) return swapGraph(document.getElementById(other), name);
     sessionStorage.setItem(name, open ? 'open' : '');
     let others = [];
@@ -433,7 +436,7 @@ addEventListener('scrollend', ({ target: list }) => {
 // Swiping forward goes to the graph of the next box, and back again. Over the days it scrolls them first: only a swipe that starts at the last one goes on
 function swipe(target, forward) {
     const panel = target.closest?.('section:has(> .sideways)');
-    if (!panel || !beside(panel, forward) || (panel.matches('.garden, .alps') && body.matches('.blooms.trail'))) return null;
+    if (!panel || !beside(panel, forward)) return null;
     const reel = target.closest('.reel');
     if (reel && (forward ? reel.scrollLeft < end(reel) - 2 : reel.scrollLeft > 2)) return null;
     return panel;
