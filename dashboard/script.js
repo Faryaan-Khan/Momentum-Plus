@@ -335,7 +335,9 @@ addEventListener('input', ({ target }) => {
 
 addEventListener('change', (event) => {
     const input = event.target;
-    if (input.dataset.max && input.value !== '') {
+    if (input.dataset.max) {
+        // Left empty: back to the last saved number
+        if (input.value === '') return void (input.value = input.defaultValue);
         if (wrong(input)) {
             input.value = input.defaultValue;
             return shake(input);
