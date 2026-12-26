@@ -60,13 +60,17 @@ foreach ($habits as $habit) {
 }
 usort($goals, fn($a, $b) => $a['left'] <=> $b['left']);
 
-$events = array_map(fn($activity) => [$activity['Day'], $activity['Name'], $activity['Minutes'] . ' minutes', 'sky'], $activities);
+$events = array_map(fn($activity) => [$activity['Day'], $activity['Name'], 'Exercise', $activity['Minutes'] . ' min', 'sky', EXERCISE_ICONS[strtolower($activity['Name'])] ?? 'heart'], $activities);
 foreach ($habits as $habit) {
     foreach (array_slice(array_keys($habit['log'], 'done'), -5) as $date) {
-        $events[] = [$date, 'Completed', $habit['Name'], CATEGORIES[$habit['Category']]];
+        $events[] = [$date, $habit['Name'], $habit['Category'], 'Done', CATEGORIES[$habit['Category']], CATEGORY_ICONS[$habit['Category']]];
     }
 }
 usort($events, fn($a, $b) => $b[0] <=> $a[0]);
+$feed = [];
+foreach (array_slice($events, 0, 20) as $event) {
+    $feed[$event[0]][] = $event;
+}
 
 // A graph that opens with a click on its box. Left open, it is there again when you come back, before the page is drawn
 function peek(string $graph, string $label): void { ?>
@@ -272,12 +276,17 @@ include 'top.php';
             </section>
             <section class="card">
                 <h2>Recent Activity</h2>
-                <?php if ($events): ?>
-                <ol class="timeline" id="timeline" tabindex="0" aria-label="Recent activity">
-                    <?php foreach (array_slice($events, 0, 6) as [$date, $text, $detail, $color]): ?>
-                    <li class="<?= $color ?>"><small><?= day_name($date, $today) ?></small><?= e($text) ?> <b><?= e($detail) ?></b></li>
+                <?php if ($feed): ?>
+                <div class="timeline" id="timeline" tabindex="0" role="region" aria-label="Recent activity">
+                    <?php foreach ($feed as $date => $rows): ?>
+                    <h3><?= day_name($date, $today) ?></h3>
+                    <ul>
+                        <?php foreach ($rows as [, $name, $kind, $detail, $color, $picture]): ?>
+                        <li class="<?= $color ?>"><?= icon($picture) ?><p><b><?= e($name) ?></b><small><?= $kind ?></small></p><span><?= $detail ?></span></li>
+                        <?php endforeach ?>
+                    </ul>
                     <?php endforeach ?>
-                </ol>
+                </div>
                 <?php else: ?>
                 <p class="empty">What you complete will show here.</p>
                 <?php endif ?>

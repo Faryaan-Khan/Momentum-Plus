@@ -44,6 +44,18 @@ $pages = ['./' => ['grid', 'Dashboard'], 'habits.php' => ['list', 'My Habits'], 
     <symbol id="icon-mood-3" viewBox="0 0 24 24"><path d="M7.500 7.500v2M16.500 7.500v2M8 16h8"/></symbol>
     <symbol id="icon-mood-4" viewBox="0 0 24 24"><path d="M7.500 7.500v2M16.500 7.500v2M7.500 14.500c2 3 7 3 9 0"/></symbol>
     <symbol id="icon-mood-5" viewBox="0 0 24 24"><path d="M4.500 9.500c.8-2 3.200-2 4 0M15.500 9.500c.8-2 3.200-2 4 0M6.500 13.500h11c0 6.500-11 6.500-11 0z"/></symbol>
+    <symbol id="icon-run" viewBox="0 0 24 24"><circle cx="15.5" cy="4" r="2.2" fill="currentColor" stroke="none"/><path d="M13.5 8.5 10.5 14l3.5 2.5-1 5M10.5 14l-2 3.5h-4M13.5 8.5 9 8l-2.5 3.5M13.5 8.5 16 12h3.5"/></symbol>
+    <symbol id="icon-walk" viewBox="0 0 24 24"><circle cx="12.5" cy="3.8" r="2.2" fill="currentColor" stroke="none"/><path d="M12 8.3V14l3 3 1 4.5M12 14l-1.2 4L8 21.5M12 8.5 8.5 11v3M12 8.5l3 3 2.5 1"/></symbol>
+    <symbol id="icon-cycle" viewBox="0 0 24 24"><circle cx="15.5" cy="4" r="2" fill="currentColor" stroke="none"/><circle cx="5.5" cy="17" r="3.7"/><circle cx="18.5" cy="17" r="3.7"/><path d="M12 17.5V14l-3-2.5L13 8l2.5 3H19"/></symbol>
+    <symbol id="icon-swim" viewBox="0 0 24 24"><circle cx="18" cy="10" r="2.2" fill="currentColor" stroke="none"/><path d="m5 14 6.5-3.5L8.5 7l5-1.8M11.5 10.5 14.5 13.5M2.5 19c1.6-1.5 3.2-1.5 4.75 0s3.2 1.5 4.75 0 3.2-1.5 4.75 0 3.2 1.5 4.75 0"/></symbol>
+    <symbol id="icon-yoga" viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2.3" fill="currentColor" stroke="none"/><path d="M12 9.5V15M12 9.8 7.8 12.5 4.5 16M12 9.8l4.2 2.7 3.3 3.5"/><path fill="currentColor" d="M12 15.5c-3 .3-6 2-7 4.5h14c-1-2.5-4-4.2-7-4.5z"/></symbol>
+    <symbol id="icon-ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="m12 8.3 3.6 2.6-1.4 4.2H9.8l-1.4-4.2z"/><path d="M12 8.3V3.5M15.6 10.9l4.6-1.6M14.2 15.1l2.8 4M9.8 15.1l-2.8 4M8.4 10.9 3.8 9.3"/></symbol>
+    <symbol id="icon-weights" viewBox="0 0 24 24"><path d="M8 12h8"/><g fill="currentColor" stroke="none"><rect x="5.4" y="6" width="3.4" height="12" rx="1.4"/><rect x="15.2" y="6" width="3.4" height="12" rx="1.4"/><rect x="2" y="8.8" width="2.5" height="6.4" rx="1.1"/><rect x="19.5" y="8.8" width="2.5" height="6.4" rx="1.1"/></g></symbol>
+    <symbol id="icon-book" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M11.3 6.8C9 5.2 6 4.8 2.5 5v13.3c3.5-.2 6.5.2 8.8 1.7zM12.7 6.8C15 5.2 18 4.8 21.5 5v13.3c-3.5-.2-6.5.2-8.8 1.7z"/></symbol>
+    <symbol id="icon-moon" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M20.5 14.8A9 9 0 1 1 9.2 3.5a7.3 7.3 0 0 0 11.3 11.3z"/></symbol>
+    <symbol id="icon-food" viewBox="0 0 24 24"><path d="M7 11v10M4 3v5a3 3 0 0 0 6 0V3M7 3v7"/><path fill="currentColor" d="M18 21V3c-2.6 1.5-4 5-4 10.5h4"/></symbol>
+    <symbol id="icon-lotus" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><path d="M12 4c3 3.6 3 10 0 14.5C9 14 9 7.6 12 4z"/><path d="M2.5 9.5c4.5.3 7 3.5 8 9.5-5 0-8-3.5-8-9.5zM21.5 9.5c-4.5.3-7 3.5-8 9.5 5 0 8-3.5 8-9.5z" opacity=".75"/></g></symbol>
+    <symbol id="icon-heart" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 20.5C5 15.8 2.5 12.2 2.5 8.7A5 5 0 0 1 12 6.6a5 5 0 0 1 9.5 2.1c0 3.5-2.5 7.1-9.5 11.8z"/></symbol>
     <symbol id="icon-user" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/></symbol>
     <symbol id="icon-logout" viewBox="0 0 24 24"><path d="M9 21H4V3h5M16 17l5-5-5-5M21 12H9"/></symbol>
 </svg>
