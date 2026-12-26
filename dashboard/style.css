@@ -511,11 +511,16 @@ a.award .bar::after { height: 2px; }
 .award strong { font-size: 58px; line-height: 1.3; color: #000; }
 .award strong.long { font-size: 46px; line-height: 1.64; }
 @container (max-width: 205px) { .award strong.long { font-size: 32px; line-height: 2.36; } }
-/* The boxes on the Fitness page: the light runs round the stopwatch, and someone walks along the edge */
-.frame .mark { animation: lit 6s linear infinite; }
-.frame .print { animation: tread 9s linear infinite; }
-@keyframes lit { 0%, 100% { opacity: 1; } 6%, 92% { opacity: .5; } }
-@keyframes tread { 0% { opacity: .16; } 3%, 38% { opacity: 1; } 62%, 100% { opacity: .16; } }
+/* The boxes on the Fitness page: the light runs round the stopwatch, and three walks cross the steps box behind its text */
+.dial { clip-path: inset(5px round 23px); }
+.dial rect { x: 5px; y: 5px; width: calc(100% - 10px); height: calc(100% - 10px); rx: 23px; fill: none; stroke-width: calc(16px * var(--size, 1)); }
+.dial .big { stroke-width: calc(28px * var(--size, 1)); }
+.dial .light { animation: lap 9s linear infinite; }
+.frame .print { opacity: .07; animation: tread 12s linear infinite; }
+.card.award:has(.steps) { --tint: #7b8291; }
+.emblem img[src='fit-shoe.svg'] { left: -25%; width: 150%; }
+@keyframes lap { to { stroke-dashoffset: -150; } }
+@keyframes tread { 2%, 32% { opacity: .5; } 52% { opacity: .07; } }
 
 /* The fire road and the medal road: --i is a stop, counted from the bottom, and the road is a sine wave (see road.php) */
 @property --at { syntax: '<number>'; inherits: true; initial-value: 0; }
@@ -940,5 +945,5 @@ dialog select, .fields select { appearance: none; padding-right: 48px; backgroun
 }
 @media (prefers-reduced-motion: reduce) {
     *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
-    :is(.night, .garden, .valley, .arena, .alps, .lap) *, :is(.night, .garden) ::after, .dawn i::before { animation: none !important; }
+    :is(.night, .garden, .valley, .arena, .alps, .lap, .dial, .steps) *, :is(.night, .garden) ::after, .dawn i::before { animation: none !important; }
 }
