@@ -57,6 +57,9 @@ expect 'saved' "saved$(save "action=activity&name=Yoga&minutes=45&day=$(date -u 
 save 'action=activity&name=Boxing&minutes=20'
 save 'action=activity&name=boxing&minutes=20'
 expect 'listed 1 time' "listed $(page fitness.php | grep -A99 'id="names"' | grep -ic '<b>boxing</b></li>') time"
+save 'action=activity&name=Yoga&minutes=20'
+save 'action=activity&name=Rowing&minutes=20'
+expect 'Yoga' "$(page fitness.php | grep -A1 'id="names"')"
 expect '1 of 7 days' "$(page rewards.php)"
 expect '6 more days' "$(page fires.php)"
 expect '4 more habits' "$(page medals.php)"

@@ -30,7 +30,7 @@ foreach ($stats as [$label, $value, $color, $picture, $frame]): ?>
                 <div class="pick">
                     <label>Activity<input name="name" required pattern=".*\S.*" maxlength="50" placeholder="Pick one or type your own" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="names"></label>
                     <div class="pop"><ul id="names" role="listbox" aria-label="Activities">
-                        <?php foreach (activity_names($userID) as $key => $type): [$color, $picture] = EXERCISE_ICONS[$key] ?? ['rose', 'heart'] ?>
+                        <?php foreach (activity_names($userID, $from) as $key => $type): [$color, $picture] = EXERCISE_ICONS[$key] ?? ['rose', 'heart'] ?>
                         <li class="<?= $color ?>" id="name-<?= md5($key) ?>" role="option"><?= icon($picture) ?><b><?= e($type) ?></b></li>
                         <?php endforeach ?>
                     </ul></div>

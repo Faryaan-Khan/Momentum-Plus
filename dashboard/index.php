@@ -156,7 +156,7 @@ include 'top.php';
             <div class="todo-head"><h2><?= $day === $today ? "Today's Habits" : 'Habits' ?></h2><p><?= $due ? "$done of $due done" : '' ?><?= $late ? ', locked after ' . LATE_DAYS . ' days' : '' ?></p><button type="button" class="round" aria-label="Add a habit" data-habit="{}"></button></div>
             <?php if ($habits): ?>
             <ul class="todos" id="todos">
-                <?php foreach ($habits as $id => $habit): $status = $habit['log'][$day] ?? ''; $save = ['action' => 'log', 'id' => $id, 'day' => $day]; ?>
+                <?php foreach (often_first($habits, $day) as $id => $habit): $status = $habit['log'][$day] ?? ''; $save = ['action' => 'log', 'id' => $id, 'day' => $day]; ?>
                 <li class="habit <?= CATEGORIES[$habit['Category']] . ' ' . $status ?>" data-search>
                     <label for="habit<?= $id ?>"><small><?= $habit['Category'] ?></small><span><?= e($habit['Name']) ?></span></label>
                     <button type="button" id="skip<?= $id ?>" title="Skipping keeps your streak" aria-pressed="<?= $status === 'skipped' ? 'true' : 'false' ?>" aria-label="Skip <?= e($habit['Name']) ?>" <?= saves($save + ['value' => $status === 'skipped' ? '' : 'skipped']) ?> <?= $late ?>>Skip</button>

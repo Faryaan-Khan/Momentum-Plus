@@ -211,6 +211,15 @@ function load_habits($userID, $today) {
     return $habits;
 }
 
+// The habits done most in the 30 days before this day come first. The day itself does not count,
+// so nothing moves while you are ticking
+function often_first(array $habits, $day) {
+    $before = array_flip(last_days(add_days($day, -1), 30));
+    $times = array_map(fn($habit) => count(array_keys(array_intersect_key($habit['log'], $before), 'done')), $habits);
+    uksort($habits, fn($a, $b) => $times[$b] <=> $times[$a]);
+    return $habits;
+}
+
 function load_days($userID, $from) {
     return array_column(query('SELECT * FROM DayLogs WHERE UserID = ? AND Day >= ?', $userID, $from)->fetch_all(MYSQLI_ASSOC), null, 'Day');
 }
@@ -219,9 +228,10 @@ function load_activities($userID, $from) {
     return query('SELECT * FROM Activities WHERE UserID = ? AND Day >= ? ORDER BY Day DESC, ActivityID DESC', $userID, $from)->fetch_all(MYSQLI_ASSOC);
 }
 
-// Every activity they ever logged, the latest first, then the usual ones. Gym and gym are the same
-function activity_names($userID) {
-    $own = query('SELECT Name FROM Activities WHERE UserID = ? GROUP BY Name ORDER BY MAX(ActivityID) DESC', $userID)->fetch_all();
+// Every activity they ever logged, then the usual ones. What they logged most since $from comes first,
+// and the latest when that is equal. Gym and gym are the same
+function activity_names($userID, $from) {
+    $own = query('SELECT Name FROM Activities WHERE UserID = ? GROUP BY Name ORDER BY SUM(Day >= ?) DESC, MAX(ActivityID) DESC', $userID, $from)->fetch_all();
     $names = [];
     foreach ([...array_column($own, 0), ...array_map('ucfirst', array_keys(EXERCISE_ICONS))] as $name) $names += [mb_strtolower($name) => $name];
     return $names;
