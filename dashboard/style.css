@@ -633,6 +633,9 @@ main > .road { height: auto; width: 100%; max-width: 1350px; justify-self: cente
 .timeline b { display: block; font-weight: 500; color: #111; }
 .timeline small, .timeline span { font-size: 13px; color: var(--muted); }
 .timeline span { white-space: nowrap; }
+/* A search can leave a day with nothing under it */
+.timeline h3:not(:has(+ ul > li:not([hidden]))) { display: none; }
+#activities { max-height: 420px; }
 .todo-head { display: flex; align-items: center; gap: 14px; }
 .todo-head p { flex: 1; }
 .todo-head .round { width: 44px; height: 44px; border: 0; background: linear-gradient(var(--deep), var(--deep)) center / 16px 2px no-repeat, linear-gradient(var(--deep), var(--deep)) center / 2px 16px no-repeat, var(--bg); transition: all .3s ease; }
@@ -873,6 +876,8 @@ dialog { margin: auto; width: min(440px, calc(100% - 32px)); padding: 32px; bord
 dialog[open] { animation: drop .3s ease; }
 dialog::backdrop { background: rgba(61, 68, 104, .45); }
 dialog form { display: grid; gap: 20px; }
+#sure p { margin: 10px 0 26px; overflow-wrap: anywhere; }
+#sure .danger { color: #c0293f; }
 dialog input:not([type=hidden]), dialog select, .fields input:not([type=hidden]), .fields select { display: block; width: 100%; margin-top: 8px; padding: 14px 18px; border: 0; border-radius: 15px; background: var(--surface); box-shadow: var(--pressed); transition: box-shadow .3s ease; }
 /* The box being typed in glows like the green and red ones; the clear outline still shows in high contrast mode */
 dialog :is(input, select):focus, .fields :is(input, select):focus, .stepper input:focus { box-shadow: var(--glow); outline-color: transparent; }

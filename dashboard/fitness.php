@@ -60,12 +60,18 @@ foreach ($stats as [$label, $value, $color, $picture, $frame]): ?>
 
         <section class="card full">
             <h2>Last 30 Days</h2>
-            <ul class="plain">
-                <?php foreach ($activities as $activity): ?>
-                <li class="row" data-search><span><b><?= e($activity['Name']) ?></b> <?= $activity['Minutes'] ?> minutes<br><small><?= day_name($activity['Day'], $today) ?></small></span>
-                <button class="text danger" type="button" aria-label="Delete <?= e($activity['Name']) ?>" data-confirm="Delete this activity?" <?= saves(['action' => 'delete_activity', 'id' => $activity['ActivityID']]) ?>>Delete</button></li>
+            <?php if ($activities): ?>
+            <div class="timeline" id="activities" tabindex="0" role="region" aria-label="Activities of the last 30 days">
+                <?php foreach (array_unique(array_column($activities, 'Day')) as $day): ?>
+                <h3><?= $when = day_name($day, $today) ?></h3>
+                <ul>
+                    <?php foreach ($activities as $activity): if ($activity['Day'] !== $day) continue; [$color, $picture] = EXERCISE_ICONS[mb_strtolower($activity['Name'])] ?? ['rose', 'heart'] ?>
+                    <li class="<?= $color ?>" data-search><?= icon($picture) ?><p><b><?= e($activity['Name']) ?></b><small><?= $activity['Minutes'] ?> min</small></p>
+                    <button class="text danger" type="button" aria-label="Delete <?= e($activity['Name']) ?>" data-confirm="Delete this activity?" data-about="<?= e("$activity[Name] · $activity[Minutes] min · $when") ?>" <?= saves(['action' => 'delete_activity', 'id' => $activity['ActivityID']]) ?>>Delete</button></li>
+                    <?php endforeach ?>
+                </ul>
                 <?php endforeach ?>
-            </ul>
-            <?php if (!$activities): ?><p class="empty">No activities yet.</p><?php endif ?>
+            </div>
+            <?php else: ?><p class="empty">No activities yet.</p><?php endif ?>
         </section>
 <?php include 'bottom.php' ?>

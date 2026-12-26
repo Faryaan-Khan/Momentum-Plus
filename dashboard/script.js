@@ -578,10 +578,17 @@ addEventListener('click', (event) => {
         if (next === old) return shake(input);
         input.value = next;
         input.dispatchEvent(new Event('change', { bubbles: true }));
-    } else if (button.dataset.save && (!button.dataset.confirm || confirm(button.dataset.confirm))) {
+    } else if (button.dataset.confirm) {
+        // Asks first. The Delete button in there does what this one would have done
+        document.getElementById('sure-title').textContent = button.dataset.confirm;
+        document.getElementById('sure-about').textContent = button.dataset.about;
+        document.getElementById('yes').dataset.save = button.dataset.save;
+        document.getElementById('sure').showModal();
+    } else if (button.dataset.save) {
+        button.closest('dialog')?.close();
         save(JSON.parse(button.dataset.save));
     } else if ('closeDialog' in button.dataset) {
-        dialog.close();
+        button.closest('dialog').close();
     }
 });
 

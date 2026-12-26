@@ -19,6 +19,11 @@
         <div class="row"><button class="btn" type="button" data-close-dialog>Cancel</button><button class="btn" type="submit">Save</button></div>
     </form>
 </dialog>
+<dialog id="sure" role="alertdialog" aria-labelledby="sure-title" aria-describedby="sure-about">
+    <h2 id="sure-title"></h2>
+    <p id="sure-about"></p>
+    <div class="row"><button class="btn" type="button" data-close-dialog>Cancel</button><button class="btn danger" type="button" id="yes">Delete</button></div>
+</dialog>
 <div id="toast" role="alert"></div>
 </body>
 </html>

@@ -23,7 +23,7 @@ else { ?>
             <div class="row">
                 <p>Best <b><?= $habit['best'] ?></b> &middot; Last 30 days <b><?= $score ?? 0 ?>%</b></p>
                 <p><button class="text" type="button" data-habit="<?= e(json_encode(['id' => $id, 'name' => $habit['Name'], 'category' => $habit['Category']])) ?>">Edit</button>
-                <button class="text danger" type="button" data-confirm="Delete &quot;<?= e($habit['Name']) ?>&quot; and all of its history?" <?= saves(['action' => 'delete_habit', 'id' => $id]) ?>>Delete</button></p>
+                <button class="text danger" type="button" data-confirm="Delete this habit?" data-about="&quot;<?= e($habit['Name']) ?>&quot; and all of its history will be gone." <?= saves(['action' => 'delete_habit', 'id' => $id]) ?>>Delete</button></p>
             </div>
         </section>
         <?php endforeach ?>
