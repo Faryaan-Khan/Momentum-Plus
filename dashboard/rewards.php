@@ -32,7 +32,8 @@ if (!$habits) include 'starters.php';
             <h2>Your Streaks</h2>
             <p>Select a habit to see its badges.</p>
             <ul class="plain streaks">
-                <?php foreach ($habits as $id => $habit): $next = next_badge($habit); ?>
+                <?php uasort($habits, fn($a, $b) => [$b['streak'], $b['best']] <=> [$a['streak'], $a['best']]);
+                foreach ($habits as $id => $habit): $next = next_badge($habit); ?>
                 <li data-search>
                     <button type="button" id="streak<?= $id ?>" aria-pressed="false" data-streak="<?= $habit['streak'] ?>" data-best="<?= $habit['best'] ?>">
                         <span class="row"><b><?= e($habit['Name']) ?></b><span><?= $habit['streak'] ?> now, <?= $habit['best'] ?> best</span></span>

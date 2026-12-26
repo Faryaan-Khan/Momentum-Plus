@@ -176,7 +176,10 @@ async function save(values, form) {
         if (answer.redirected) return location.reload();
         saved = answer.ok;
         const field = form?.elements[answer.headers.get('X-Field')];
-        if (field) mark(field, await answer.text());
+        if (field) {
+            mark(field, await answer.text());
+            if (!form.matches('.even')) shake(field);
+        }
         else if (!saved) say(answer.status === 400 ? await answer.text() : 'That did not save. Please try again.');
         // A refused form keeps what was typed
         if (!saved && values instanceof FormData) return false;
@@ -221,6 +224,8 @@ function place(lefts = {}) {
 const end = (reel) => Math.max(reel.firstElementChild.offsetLeft + reel.firstElementChild.offsetWidth + parseFloat(getComputedStyle(reel).paddingRight) - reel.clientWidth, 0);
 // The edges fade out where there is more to see
 function fade(reel) {
+    // The sand moves along with the footprints
+    reel.closest('.steps-vista')?.querySelector('.sand').style.setProperty('--slide', reel.scrollLeft % 1600);
     reel.style.setProperty('--left', `${Math.min(reel.scrollLeft, 40)}px`);
     reel.style.setProperty('--right', `${Math.min(Math.max(end(reel) - reel.scrollLeft - 1, 0), 40)}px`);
 }
@@ -228,6 +233,7 @@ addEventListener('scroll', ({ target }) => {
     if (!placed.has(target)) return;
     fade(target);
     if (target.closest('.garden')) trees();
+    if (calm && target.closest('.water-vista')) swim();
 }, true);
 // Fingers and trackpads scroll by themselves. A mouse drags, and a flick keeps rolling and stops on a day
 addEventListener('pointerdown', (event) => {
@@ -289,13 +295,316 @@ for (const visit of ['pointerover', 'focusin']) addEventListener(visit, ({ targe
 });
 
 // Runs the sky and the garden on the page's own clock, so they do not jump back when a save swaps the page
+// The steps graph: one person walking from day to day over the dune, seen from low at the side. The step on a day is a bigger one.
+// The pictures lie next to this script, also for the demo page in another folder
+const folder = document.currentScript.src.replace(/[^/]*$/, '');
+// prints.webp has a left and a right foot from above, then the same two lit up for the chosen day
+const prints = Object.assign(new Image(), { src: folder + 'prints.webp', onload: () => walk() });
+// relief.png tells for every 8 pixels of the sand: red its slope to the side, green how flat it looks from here, blue how high it lies
+let relief;
+const land = Object.assign(new Image(), { src: folder + 'relief.png', onload: () => {
+    const canvas = Object.assign(document.createElement('canvas'), { width: land.width, height: land.height });
+    const pen = canvas.getContext('2d');
+    pen.drawImage(land, 0, 0);
+    relief = pen.getImageData(0, 0, land.width, land.height).data;
+    walk();
+} });
+let walked = 0;
+let wandering;
+// from: when a new walk starts, so the prints appear one after the other
+function walk(from) {
+    // The tracks of others lie below the walk
+    const [below, canvas] = document.querySelectorAll('.steps-vista .plot canvas');
+    if (!canvas?.parentElement.clientWidth || !prints.complete || !prints.naturalWidth || !relief) return;
+    if (from) walked = from;
+    const plot = canvas.parentElement;
+    const edge = 30;
+    const [wide, high] = [plot.clientWidth, plot.clientHeight];
+    const size = Math.min(Math.max(wide / plot.querySelectorAll('a').length / 110, .5), 1);
+    const days = [...plot.querySelectorAll('a.logged')].map((day) => ({ x: day.offsetLeft + day.offsetWidth / 2, y: Number(day.style.getPropertyValue('--y')) * high, lit: day.matches('[aria-current]') }));
+    const steps = [];
+    // Where the graph lies on the sand
+    const panel = plot.closest('section');
+    let [left, low] = [0, panel.offsetHeight - high];
+    for (let part = plot; part !== panel; part = part.offsetParent) { left += part.offsetLeft; low -= part.offsetTop; }
+    const ground = (x, y) => {
+        const [across, up] = [(left + x) / 8, Math.min(Math.max(land.height - (low + y) / 8, 0), land.height - 1.01)];
+        const [i, j] = [Math.floor(across), Math.floor(up)];
+        const at = (column, row, part) => relief[(row * land.width + (column % land.width + land.width) % land.width) * 4 + part] / 255;
+        const mix = (part) => [0, 1].reduce((sum, a) => sum + [0, 1].reduce((some, b) => some + at(i + a, j + b, part) * (a ? across - i : 1 - across + i) * (b ? up - j : 1 - up + j), 0), 0);
+        return { tilt: (mix(0) - .5) * 1.5, flat: Math.min(Math.max(mix(1) * 1.5, .5), .85), rise: (mix(2) - .5) * 80 };
+    };
+    // Looks random, but is the same every time the page is drawn
+    const chance = (i) => { const n = Math.sin(i * 127.1 + 311.7) * 43758.5453; return (n - Math.floor(n)) * 2 - 1; };
+    // to: where the walk goes on the screen, across and up. The foot lies on the slope it stands on
+    const print = (x, y, to, big, lit, worn) => {
+        const n = steps.length;
+        const { tilt, flat } = ground(x, y);
+        const angle = Math.atan2((tilt * to[0] - to[1]) / flat, to[0]);
+        // Further up is further away, so smaller
+        const far = Math.min(Math.max(y / high, 0), 1);
+        // Nobody steps exactly the same twice, and toes point out a little
+        const side = n % 2 ? -1 : 1;
+        steps.push({ x, y, side, lit, worn, tilt, flat, angle: angle + side * .09 + chance(n) * .09, apart: big ? 5 : 8.5 + chance(n + 50) + (chance(n + 90) > .8 ? 5 : 0), scale: size * (big ? 1.5 : 1) * (1 - .3 * far) });
+    };
+    // How steep the walk is when it passes a day: on the way from the day before to the day after
+    const slope = (i) => { const [a, b] = [days[Math.max(i - 1, 0)], days[Math.min(i + 1, days.length - 1)]]; return a === b ? 0 : .8 * (b.y - a.y) / (b.x - a.x); };
+    days.forEach((day, i) => {
+        const next = days[i + 1];
+        const [here, there] = [slope(i), slope(i + 1)];
+        if (!next) return print(day.x, day.y, [1, here], true, day.lit);
+        // The way to the next day: a soft curve that goes over the hills and wanders a little, but never off the sand
+        const gap = next.x - day.x;
+        const stray = Math.min(gap * .1, 14) * (chance(i + 9) < 0 ? -1 : 1);
+        const way = Array.from({ length: 201 }, (_, k) => {
+            const t = k / 200;
+            const y = day.y * (1 + 2 * t) * (1 - t) ** 2 + next.y * t * t * (3 - 2 * t) + gap * (here * t * (1 - t) ** 2 - there * t * t * (1 - t));
+            const bend = Math.sin(Math.PI * t) ** 2 * Math.sin(Math.PI * (2 + .5 * chance(i + 20)) * t + chance(i));
+            const hill = Math.sin(Math.PI * t) ** 2 * ground(day.x + gap * t, y).rise * Math.min(gap / 110, 1) * .8;
+            const up = Math.max(y + stray * bend + hill, -4);
+            // At the top of the graph it wanders down instead
+            return [day.x + gap * t + stray * .5 * bend, up > high + 4 ? Math.max(2 * high + 8 - up, 0) : up];
+        });
+        const long = [0];
+        for (let k = 1; k <= 200; k++) long[k] = long[k - 1] + Math.hypot(way[k][0] - way[k - 1][0], (way[k][1] - way[k - 1][1]) / .66);
+        // A whole number of strides, so that a foot comes down on every day
+        const strides = Math.max(Math.round(long[200] / (27 * size)), 1);
+        for (let n = 0; n < strides; n++) {
+            const goal = (n + (n ? chance(i * 40 + n) * .1 : 0)) / strides * long[200];
+            const k = Math.max(long.findIndex((far) => far >= goal), 0);
+            const [a, b] = [way[Math.max(k - 6, 0)], way[Math.min(k + 6, 200)]];
+            print(...way[k], [b[0] - a[0], b[1] - a[1]], !n, !n && day.lit);
+        }
+    });
+    // Others walk here too: faint tracks across the dune that appear foot by foot and blow away in the same order.
+    // Never on top of the walk or of each other
+    const main = [...steps];
+    const old = [];
+    const tracks = Math.max(Math.round(wide / 95 / size ** 2), 5);
+    for (let track = 0; track < tracks; track++) {
+        let [x, y, way] = [(track + .5 + chance(track + 300) * .4) / tracks * wide, high * (.5 + chance(track + 340) * .5), chance(track + 380) * 3];
+        for (let n = 0; n < 14; n++) {
+            way += chance(track * 20 + n + 400) * .3;
+            // Turns back before it leaves the graph
+            if (Math.sin(way) > 0 ? y > high - 20 : y < 14) way = -way;
+            const to = [Math.cos(way), Math.sin(way) * .66];
+            x += to[0] * 27 * size;
+            y += to[1] * 27 * size;
+            if (x > 0 && x < wide && y > -14 && y < high + 8 && main.every((step) => Math.hypot(step.x - x, (step.y - y) / .66) > 36 * size) && old.every(([a, b, , , other]) => other === track || Math.hypot(a - x, (b - y) / .66) > 34 * size)) old.push([x, y, to, .5 + chance(track + 420) * .08, track, n]);
+        }
+    }
+    old.forEach(([x, y, to, worn, track, n]) => print(x, y, to, false, false, { worn, track, n }));
+    const others = steps.splice(main.length);
+    const dots = Math.min(devicePixelRatio, 2);
+    const sheet = (paper) => {
+        Object.assign(paper, { width: (wide + 2 * edge) * dots, height: (high + 2 * edge) * dots });
+        Object.assign(paper.style, { width: `${wide + 2 * edge}px`, height: `${high + 2 * edge}px` });
+        const pen = paper.getContext('2d');
+        pen.imageSmoothingQuality = 'high';
+        pen.scale(dots, dots);
+        return pen;
+    };
+    const press = (pen, { x, y, angle, side, apart, lit, tilt, scale, flat }, seen) => {
+        if (seen <= 0) return;
+        pen.save();
+        pen.globalAlpha = Math.min(seen, 1);
+        pen.translate(x + edge, high - y + edge);
+        pen.transform(scale, -tilt * scale, 0, scale * flat, 0, 0);
+        if (lit) {
+            const glow = pen.createRadialGradient(0, 0, 0, 0, 0, 56);
+            glow.addColorStop(0, 'rgba(255, 196, 96, .6)');
+            glow.addColorStop(1, 'rgba(255, 170, 80, 0)');
+            pen.fillStyle = glow;
+            pen.fillRect(-56, -56, 112, 112);
+        }
+        pen.rotate(angle);
+        pen.drawImage(prints, (side > 0 ? 0 : 200) + (lit ? 400 : 0), 0, 200, 100, -21, side * apart - 10.5, 42, 21);
+        pen.restore();
+    };
+    const pen = sheet(canvas);
+    const draw = (now) => {
+        if (!canvas.isConnected) return;
+        pen.clearRect(0, 0, wide + 2 * edge, high + 2 * edge);
+        const time = calm ? 1 : (now - walked) / 1500;
+        steps.forEach((step, i) => press(pen, step, (time * (steps.length + 6) - i) / 6));
+        if (time < 1.01) requestAnimationFrame(draw);
+    };
+    draw(performance.now());
+
+    // A step every 0.7 seconds. Each one stays for a while and then fades. Then the track rests, and starts again
+    const faint = sheet(below);
+    const [pace, stay, fade, round] = [700, 13000, 3000, 29000];
+    const reel = plot.closest('.reel');
+    let last = 0;
+    const wander = (now) => {
+        if (!below.isConnected || !plot.clientWidth) return;
+        wandering = requestAnimationFrame(wander);
+        // Twenty pictures a second are enough for a slow fade, and only the days in sight
+        if (now - last < 50 || moving) return;
+        last = now;
+        const [from, to] = reel ? [reel.scrollLeft - 40, reel.scrollLeft + reel.clientWidth + 40] : [0, wide];
+        faint.clearRect(from, 0, to - from + 2 * edge, high + 2 * edge);
+        for (const step of others) {
+            if (step.x < from || step.x > to) continue;
+            const { worn, track, n } = step.worn;
+            const age = (now + (chance(track + 460) + 1) / 2 * round) % round - n * pace;
+            press(faint, step, worn * Math.min(age / 500, 1, (stay + fade - age) / fade));
+        }
+    };
+    cancelAnimationFrame(wandering);
+    if (calm) others.forEach((step) => press(faint, step, step.worn.worn));
+    else wander(performance.now());
+}
+addEventListener('resize', () => walk());
+
+// The water graph: a jellyfish for every day, in a lagoon. The more you drank, the higher it swims; the chosen day glows gold.
+// jelly.webp has one beat in 32 pictures of 200 x 330, 8 in a row. lagoon.mp4 is the water around it, and lagoon.webp its first picture
+const jelly = Object.assign(new Image(), { src: folder + 'jelly.webp', onload: () => {
+    const gold = Object.assign(document.createElement('canvas'), { width: jelly.width, height: jelly.height });
+    const pen = gold.getContext('2d');
+    pen.drawImage(jelly, 0, 0);
+    pen.globalCompositeOperation = 'multiply';
+    pen.fillStyle = '#ffd982';
+    pen.fillRect(0, 0, gold.width, gold.height);
+    pen.globalCompositeOperation = 'destination-in';
+    pen.drawImage(jelly, 0, 0);
+    jelly.gold = gold;
+    swim();
+} });
+const bubble = document.createElement('canvas');
+bubble.width = bubble.height = 32;
+{
+    const pen = bubble.getContext('2d');
+    const rim = pen.createRadialGradient(16, 16, 6, 16, 16, 15);
+    [[0, 'rgba(200, 250, 255, .05)'], [.75, 'rgba(200, 250, 255, .28)'], [.93, 'rgba(235, 255, 255, .85)'], [1, 'rgba(235, 255, 255, 0)']].forEach(([at, color]) => rim.addColorStop(at, color));
+    pen.fillStyle = rim;
+    pen.fillRect(0, 0, 32, 32);
+    pen.fillStyle = 'rgba(255, 255, 255, .9)';
+    pen.beginPath();
+    pen.ellipse(11, 10, 3.2, 2, -.7, 0, 7);
+    pen.fill();
+}
+const layer = document.createElement('canvas');
+const water = Object.assign(document.createElement('canvas'), { width: 1600, height: 460 });
+const heights = new Map();
+let lagoon;
+let swimming = 0;
+let risen = 0;
+let tick = 0;
+// from: when they start to swim up from the sand, one after the other
+function swim(from) {
+    if (from) { risen = from; heights.clear(); }
+    cancelAnimationFrame(swimming);
+    const panel = document.querySelector('.water-vista');
+    const canvas = panel?.querySelector('canvas');
+    const plot = panel?.querySelector('.plot');
+    if (!canvas?.clientWidth || !plot || !jelly.gold) return void lagoon?.pause();
+    if (!calm) {
+        if (!lagoon) {
+            lagoon = Object.assign(document.createElement('video'), { muted: true, loop: true, playsInline: true });
+            // As a whole, so it never has to wait when it starts over
+            fetch(folder + 'lagoon.mp4').then((film) => film.ok ? film.blob() : Promise.reject()).then((film) => { lagoon.src = URL.createObjectURL(film); }).catch(() => {});
+        }
+        if (lagoon.src && lagoon.paused) lagoon.play().catch(() => {});
+        swimming = requestAnimationFrame(() => swim());
+        const spot = canvas.getBoundingClientRect();
+        if (spot.bottom < 0 || spot.top > innerHeight) return;
+    }
+    const now = performance.now();
+    const pause = Math.min(now - tick, 100) / 1000;
+    tick = now;
+    const [wide, high] = [canvas.clientWidth, canvas.clientHeight];
+    const dots = Math.min(devicePixelRatio, 2);
+    for (const sheet of [canvas, layer]) if (sheet.width !== Math.round(wide * dots) || sheet.height !== Math.round(high * dots)) Object.assign(sheet, { width: Math.round(wide * dots), height: Math.round(high * dots) });
+    const [pen, ink] = [canvas.getContext('2d'), layer.getContext('2d')];
+    for (const tool of [pen, ink]) { tool.setTransform(dots, 0, 0, dots, 0, 0); tool.clearRect(0, 0, wide, high); }
+    // Lies exactly on the still picture. For a moment there can be no picture, when it starts over: then the last one stays
+    if (!calm && lagoon.readyState > 1) water.getContext('2d').drawImage(lagoon, 0, 0);
+    if (!calm && lagoon.src) {
+        const size = Math.max(wide / 1600, high / 460);
+        pen.drawImage(water, (wide - 1600 * size) / 2, high - 460 * size, 1600 * size, 460 * size);
+    }
+    const time = calm ? 0 : now / 1000;
+    // Air from between the stones
+    for (let i = 0; i < 15 && !calm; i++) {
+        const gone = (time / (7 + i % 4) + i * .377) % 1;
+        const size = (2.5 + i * 7 % 5) * (.7 + .5 * gone);
+        pen.globalAlpha = Math.min(gone * 8, (1 - gone) * 3, .75);
+        pen.drawImage(bubble, wide * [.17, .62, .85][i % 3] + (i * 13 % 17) + 5 * Math.sin(time * 2.1 + i * 2) - size, high * (.86 - .56 * gone) - size, size * 2, size * 2);
+    }
+    pen.globalAlpha = 1;
+    // Where the days are, also when they have been dragged sideways
+    const reel = plot.closest('.reel');
+    let [left, top] = [-(reel?.scrollLeft ?? 0), 0];
+    for (let part = plot; part && part !== panel; part = part.offsetParent) { left += part.offsetLeft; top += part.offsetTop; }
+    const days = [...plot.querySelectorAll('a')];
+    const size = Math.min(Math.max(days[0].offsetWidth / 190, .27), .6);
+    const floor = top + plot.clientHeight;
+    days.forEach((day, i) => {
+        if (!day.classList.contains('logged')) return;
+        const goal = Number(day.style.getPropertyValue('--y'));
+        const start = risen + 700 * i / days.length;
+        const be = heights.get(day.id) ?? { up: now - risen < 2500 ? 0 : goal, seen: 0 };
+        heights.set(day.id, be);
+        if (calm) Object.assign(be, { up: goal, seen: 1 });
+        else if (now > start) { be.up += (goal - be.up) * (1 - Math.exp(-pause * 2.6)); be.seen = Math.min(be.seen + pause * 2, 1); }
+        const x = left + day.offsetLeft + day.offsetWidth / 2;
+        if (!be.seen || x < -80 || x > wide + 80) return;
+        const lit = day.matches('[aria-current]');
+        // Everyone has their own pace, and gets a little push from each beat
+        const beat = (time / (3.4 + i * 7 % 5 * .22) + i * .37) % 1;
+        const big = size * (.86 + .2 * be.up) * (lit ? 1.14 : 1);
+        const y = floor - Math.max(be.up * plot.clientHeight, 12) - 3 * Math.sin((beat - .2) * 2 * Math.PI) * size * 1.6;
+        const sway = x + 4 * size * Math.sin(time * .5 + i * 1.9);
+        if (lit || day.matches(':hover, :focus-visible')) {
+            const glow = pen.createRadialGradient(sway, y + 8 * big, 0, sway, y + 8 * big, 120 * big);
+            glow.addColorStop(0, lit ? 'rgba(255, 226, 150, .55)' : 'rgba(170, 240, 255, .5)');
+            glow.addColorStop(1, lit ? 'rgba(255, 190, 90, 0)' : 'rgba(120, 220, 255, 0)');
+            pen.globalAlpha = be.seen;
+            pen.fillStyle = glow;
+            pen.fillRect(sway - 165 * big, y - 165 * big, 330 * big, 345 * big);
+            pen.globalAlpha = 1;
+        }
+        // Near the sand the threads are pulled in
+        const tail = Math.min(Math.max((floor + 12 - y - 49 * big) / (190 * big), .2), 1);
+        const at = beat * 32;
+        for (const [frame, part] of [[Math.floor(at), 1 - at % 1], [Math.floor(at) + 1, at % 1]]) {
+            ink.globalAlpha = part * be.seen;
+            const [fx, fy] = [frame % 8 * 200, (frame % 32 >> 3) * 330];
+            ink.drawImage(lit ? jelly.gold : jelly, fx, fy, 200, 130, sway - 100 * big, y - 81 * big, 200 * big, 130 * big);
+            ink.drawImage(lit ? jelly.gold : jelly, fx, fy + 130, 200, 200, sway - 100 * big, y + 49 * big, 200 * big, 200 * big * tail);
+            ink.globalCompositeOperation = 'lighter';
+        }
+    });
+    ink.globalAlpha = 1;
+    // Days that go on beyond the edge fade out there, like their dates
+    if (reel) {
+        const edge = left + reel.scrollLeft - plot.offsetLeft;
+        const [more, after] = [Math.min(reel.scrollLeft, 40), Math.min(Math.max(end(reel) - reel.scrollLeft - 1, 0), 40)];
+        const mask = ink.createLinearGradient(edge, 0, edge + reel.clientWidth, 0);
+        mask.addColorStop(0, more ? 'transparent' : '#000');
+        mask.addColorStop(more / reel.clientWidth, '#000');
+        mask.addColorStop(1 - after / reel.clientWidth, '#000');
+        mask.addColorStop(1, after ? 'transparent' : '#000');
+        ink.globalCompositeOperation = 'destination-in';
+        ink.fillStyle = mask;
+        ink.fillRect(0, 0, wide, high);
+    }
+    ink.globalCompositeOperation = 'source-over';
+    pen.setTransform(1, 0, 0, 1, 0, 0);
+    pen.drawImage(layer, 0, 0);
+}
+if (calm) addEventListener('resize', () => swim());
+
 let typing = false;
 let moving = false;
 function sky() {
-    document.querySelectorAll('.night, .garden, .alps').forEach((scene) => scene.getAnimations({ subtree: true }).forEach((move) => { if (move.animationName) move.startTime = 0; }));
+    document.querySelectorAll('.night, .garden, .alps, .vista').forEach((scene) => scene.getAnimations({ subtree: true }).forEach((move) => { if (move.animationName) move.startTime = 0; }));
     place();
     trees();
-    document.querySelectorAll('.garden, .alps').forEach((panel) => { panel.onwheel = wheeling; });
+    walk();
+    swim();
+    document.querySelectorAll('section:has(> .sideways)').forEach((panel) => { panel.onwheel = wheeling; });
     // The trees grow once the garden is open and you see them
     const plot = document.querySelector('.garden .reel');
     if (plot && !moving && !body.classList.contains('grown')) new IntersectionObserver(([seen], eye) => {
@@ -309,15 +618,40 @@ function sky() {
 }
 sky();
 
+// The graphs you can swipe between, in the order of their boxes
+const rows = [['feels', 'nights', 'sips', 'strides'], ['blooms', 'trail']];
+const beside = (panel, forward) => {
+    const row = rows.find((ids) => ids.includes(panel.id));
+    return row[row.indexOf(panel.id) + (forward ? 1 : -1)];
+};
+// How the marks of a graph appear, one after the other
+const entrance = {
+    hill: { transform: ['scaleY(0)', 'none'] },
+    lantern: { translate: ['-50% 120px', '-50% 0'], opacity: [0, 1] },
+};
+function appear(panel) {
+    if (panel.matches('.steps-vista')) walk(performance.now() + 350);
+    if (panel.matches('.water-vista')) swim(performance.now() + 350);
+    for (const [kind, selector] of [['hill', '.hill'], ['lantern', '.mood-vista .mark']]) {
+        const marks = panel.querySelectorAll(selector);
+        marks.forEach((mark, i) => mark.animate(entrance[kind], { duration: 1100, delay: 350 + 500 * i / marks.length, easing: 'cubic-bezier(.2, .7, .2, 1)', fill: 'backwards' }));
+    }
+}
 // The hours slept graph grows out of the sleep box, the garden out of Today's Target and the mountains out of Activity Minutes.
 // They shrink back into it too, while everything below makes room
 const arrows = () => document.querySelectorAll('.peek').forEach((peek) => peek.setAttribute('aria-expanded', body.classList.contains(peek.getAttribute('aria-controls'))));
+// Two could be left open in an older version
+for (const ids of rows) ids.filter((id) => body.classList.contains(id)).slice(1).forEach((id) => { body.classList.remove(id); sessionStorage.setItem(id, ''); });
+arrows();
 async function toggleGraph(box) {
     if (moving) return;
     const peek = box.querySelector('.peek');
     const name = peek.getAttribute('aria-controls');
     const panel = document.getElementById(name);
     const open = !body.classList.contains(name);
+    // One graph of a row at a time: another one that is open makes way
+    const other = rows.find((ids) => ids.includes(name)).find((id) => id !== name && body.classList.contains(id));
+    if (open && other) return swapGraph(document.getElementById(other), name);
     sessionStorage.setItem(name, open ? 'open' : '');
     let others = [];
     for (let part = panel; !part.matches('main'); part = part.parentElement) others.push(...[...part.parentElement.children].filter((other) => other !== part));
@@ -336,9 +670,7 @@ async function toggleGraph(box) {
         moves.push(play(panel, { transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})`, opacity: 0 }, { transform: 'none', opacity: 1 }));
         // The line draws itself, like the bars grow
         if (open) panel.querySelector('.plot > svg')?.animate({ clipPath: ['inset(-10px 100% -10px -10px)', 'inset(-10px)'] }, { duration: 1000, delay: 300, easing: 'ease', fill: 'backwards' });
-        // And the mountains rise one after the other
-        const hills = open ? [...panel.querySelectorAll('.hill')] : [];
-        hills.forEach((hill, i) => hill.animate({ transform: ['scaleY(0)', 'none'] }, { duration: 1100, delay: 350 + 500 * i / hills.length, easing: 'cubic-bezier(.2, .7, .2, 1)', fill: 'backwards' }));
+        if (open) appear(panel);
         // A save in between swaps the page and ends this early
         await Promise.allSettled(moves.map((move) => move.finished));
         body.classList.toggle(name, open);
@@ -353,12 +685,12 @@ async function toggleGraph(box) {
     sky();
     if (open) document.getElementById(name).scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
 }
-// The garden and the mountains change places: one leaves to the side while the other comes in from the other side
-async function swapGraph(panel) {
-    if (moving) return;
-    const name = panel.id === 'blooms' ? 'trail' : 'blooms';
+// Two graphs change places: one leaves to the side while the other comes in from the other side
+async function swapGraph(panel, name) {
+    if (moving || !name) return;
     const next = document.getElementById(name);
-    const way = name === 'trail' ? 1 : -1;
+    const row = rows.find((ids) => ids.includes(name));
+    const way = row.indexOf(name) > row.indexOf(panel.id) ? 1 : -1;
     const inside = panel.contains(document.activeElement);
     sessionStorage.setItem(panel.id, '');
     sessionStorage.setItem(name, 'open');
@@ -373,7 +705,7 @@ async function swapGraph(panel) {
     // On a phone the boxes are below each other. The new graph still comes in where the old one was
     scrollBy({ top: next.getBoundingClientRect().top - from.top, behavior: 'instant' });
     arrows();
-    if (inside) next.querySelector('.sideways').focus({ preventScroll: true });
+    if (inside) (next.querySelector(way > 0 ? '.sideways:not(.back)' : '.sideways.back') ?? next.querySelector('.sideways')).focus({ preventScroll: true });
     moving = !calm;
     sky();
     if (!calm) {
@@ -388,20 +720,29 @@ async function swapGraph(panel) {
             return Math.abs(gone) < 1 ? [] : play(part, { transform: [`translateY(${gone}px)`, 'translateY(0)'] });
         });
         moves.push(play(panel, { transform: ['none', `translateX(${-far}px)`], opacity: [1, 0] }), play(next, { transform: [`translateX(${far}px)`, 'none'], opacity: [0, 1] }));
+        if (next.matches('.vista')) appear(next);
         await Promise.allSettled(moves.map((move) => move.finished));
         panel.style.cssText = '';
         moves.forEach((move) => move.cancel());
         body.classList.remove('leaving', 'swapping');
         moving = false;
     }
-    if (name === 'trail') body.classList.remove('grown', 'growing');
+    if (panel.id === 'blooms') body.classList.remove('grown', 'growing');
     sky();
     document.getElementById(name).scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
 }
-// Swiping forward goes from the garden to the mountains, and back again. Over the days it scrolls them first: only a swipe that starts at the last one goes on
+// Today's Habits comes to rest on a whole line. CSS scroll snapping does that too, but then the page
+// does not scroll on at the end of the list
+addEventListener('scrollend', ({ target: list }) => {
+    if (!list.matches?.('.todos') || list.scrollTop < 1 || list.scrollTop > list.scrollHeight - list.clientHeight - 2) return;
+    const tops = [...list.children].map((habit) => habit.offsetTop - list.children[0].offsetTop);
+    const top = tops.reduce((best, line) => Math.abs(line - list.scrollTop) < Math.abs(best - list.scrollTop) ? line : best);
+    if (Math.abs(top - list.scrollTop) > 1) list.scrollTo({ top, behavior: calm ? 'auto' : 'smooth' });
+}, true);
+// Swiping forward goes to the graph of the next box, and back again. Over the days it scrolls them first: only a swipe that starts at the last one goes on
 function swipe(target, forward) {
-    const panel = target.closest?.('.garden, .alps');
-    if (!panel || panel.matches('.garden') !== forward || body.matches('.blooms.trail')) return null;
+    const panel = target.closest?.('section:has(> .sideways)');
+    if (!panel || !beside(panel, forward)) return null;
     const reel = target.closest('.reel');
     if (reel && (forward ? reel.scrollLeft < end(reel) - 2 : reel.scrollLeft > 2)) return null;
     return panel;
@@ -418,7 +759,7 @@ addEventListener('touchmove', ({ touches, timeStamp }) => {
     else if (Math.abs(x) > 50) {
         const panel = x < 0 ? touch.on : touch.back;
         touch = null;
-        if (panel) swapGraph(panel);
+        if (panel) swapGraph(panel, beside(panel, x < 0));
     }
 }, { passive: true });
 // Two fingers on a trackpad. One swipe is many small steps, and it keeps rolling for a while
@@ -431,15 +772,15 @@ function wheeling(event) {
     if (roll.panel || !event.target.closest('.reel')) event.preventDefault();
     roll.far += Math.abs(event.deltaX);
     if (!roll.panel || roll.far < 60) return;
-    swapGraph(roll.panel);
+    swapGraph(roll.panel, beside(roll.panel, event.deltaX > 0));
     roll.panel = null;
 }
 // A click that only leaves a number box does not open it
 addEventListener('pointerdown', () => { typing = Boolean(document.activeElement.dataset.max); });
 addEventListener('click', (event) => {
-    if (event.target.matches('.sideways')) return swapGraph(event.target.parentElement);
-    const box = event.target.closest('.sleep-glass, .target, .run');
-    if (box && !event.target.closest('.stepper :is(button, input), .run a') && !typing) toggleGraph(box);
+    if (event.target.matches('.sideways')) return swapGraph(event.target.parentElement, beside(event.target.parentElement, !event.target.matches('.back')));
+    const box = event.target.closest('.metric, .target, .run');
+    if (box && !event.target.closest('.stepper :is(button, input), .moods, .run a') && !typing) toggleGraph(box);
 });
 
 function show(page) {
@@ -451,11 +792,17 @@ function show(page) {
     document.querySelectorAll('.reel').forEach((reel) => { if (placed.has(reel)) lefts[reel.id] = reel.scrollLeft; });
     // Ticking a habit further down does not throw its list back to the top
     const tops = [...document.querySelectorAll('.todos, .goals, .timeline')].map((list) => [list.id, list.scrollTop]);
+    const order = [...document.querySelectorAll('.manage')].map((card) => card.id);
     for (const part of document.querySelectorAll('[data-live]')) {
         const next = page.getElementById(part.id);
         next.open = part.open;
         part.replaceWith(next);
     }
+    wind();
+    tell();
+    // My Habits: ticking an earlier day does not move its card away. It gets its new place on the next visit
+    const rank = (card) => order.indexOf(card.id) + 1 || order.length + 1;
+    [...document.querySelectorAll('.manage')].sort((a, b) => rank(a) - rank(b)).forEach((card) => card.parentElement.append(card));
     // Before anything looks at the new page, so the arrow does not turn again
     arrows();
     // Rings and trees move from the old value to the new one
@@ -475,6 +822,125 @@ function show(page) {
     if (wheel !== null) turn(wheel);
     if (focused.id) document.getElementById(focused.id)?.focus({ preventScroll: true });
 }
+
+// The watch on Fitness: its crown shows 7 to 30 days
+let shown = Number(sessionStorage.getItem('shown')) || 7;
+let ridges = 0;
+function wind(to = shown) {
+    const watch = document.querySelector('.watch');
+    if (!watch) return;
+    const box = watch.parentElement;
+    if (to !== shown) box.classList.add('wound');
+    shown = Math.min(30, Math.max(7, to));
+    sessionStorage.setItem('shown', shown);
+    // Sizes in em. On a phone there is no room to the side, so the watch gets taller instead
+    const more = (shown - 7) / 23;
+    const small = box.clientWidth < 620;
+    const wide = 33.6 + more * (small ? -7.6 : 7);
+    const tall = 23.3 + more * (small ? 19.4 : 4.8);
+    const [width, height] = [wide - 3.4, tall - 5.2];
+    const size = (columns) => Math.min(6.1, width / columns * .86, height / Math.ceil(shown / columns) / 1.5);
+    const columns = [3, 4, 5, 6, 7, 8, 9, 10].reduce((best, count) => size(count) > size(best) ? count : best);
+    const pitch = height / Math.ceil(shown / columns);
+    box.style.setProperty('--w', wide);
+    box.style.setProperty('--h', tall);
+    const list = [...watch.querySelectorAll('li')];
+    const first = list.length - shown;
+    list.forEach((day, i) => {
+        const place = Math.max(0, i - first);
+        const row = Math.floor(place / columns);
+        const inRow = Math.min(columns, shown - row * columns);
+        const fresh = i >= first && day.classList.contains('off');
+        day.style.setProperty('--x', (place % columns - (inRow - 1) / 2) * width / columns);
+        day.style.setProperty('--y', row * pitch + (pitch - size(columns) * 1.32) / 2);
+        day.style.setProperty('--s', size(columns));
+        // The newest of the added days comes first
+        day.style.setProperty('--wait', `${fresh ? (list.length - 8 - i) * .02 : body.classList.contains('ready') ? 0 : place * .1}s`);
+        day.classList.toggle('new', fresh);
+        day.classList.toggle('off', i < first);
+    });
+    const days = list.slice(first).map((day) => [Number(day.querySelector('b').textContent), day.querySelector('small').textContent]);
+    const total = String(days.reduce((sum, [minutes]) => sum + minutes, 0));
+    const [most, name] = days.reduce((best, day) => day[0] > best[0] ? day : best);
+    watch.querySelector('p b').textContent = `Last ${shown} days`;
+    watch.querySelector('.crown').setAttribute('aria-label', shown < 30 ? 'Show 30 days' : 'Show 7 days');
+    const [left, right] = box.querySelectorAll('.tally');
+    left.querySelector('p').textContent = shown === 7 ? 'This week' : `Last ${shown} days`;
+    const digits = left.querySelector('.digits');
+    digits.setAttribute('aria-label', total);
+    while (digits.children.length > total.length) digits.lastChild.remove();
+    while (digits.children.length < total.length) digits.append(digits.lastChild.cloneNode(true));
+    [...total].forEach((digit, i) => { digits.children[i].firstChild.style.cssText = `--d:${digit};--i:${i}`; });
+    right.children[0].hidden = !most;
+    right.children[1].hidden = Boolean(most);
+    if (!most) return;
+    right.querySelector('b').textContent = `${most} min`;
+    right.querySelectorAll('span').forEach((tile, i) => {
+        const text = name.split(' ')[i];
+        if (tile.textContent === text) return;
+        tile.textContent = text;
+        if (!calm) tile.animate([{ rotate: 'x -95deg' }, { rotate: 'x 0deg' }], { duration: 500, delay: i * 90, fill: 'backwards', easing: 'cubic-bezier(.3, 1.5, .5, 1)' });
+    });
+}
+// Its ridges move along: distance is in pixels
+function twist(crown, distance) {
+    ridges += distance;
+    crown.style.setProperty('--turn', `${ridges}px`);
+}
+let grip = null;
+addEventListener('pointerdown', (event) => {
+    if (!event.target.matches('.crown') || event.button) return;
+    grip = { y: event.clientY, from: shown, moved: false };
+    event.target.setPointerCapture(event.pointerId);
+});
+addEventListener('pointermove', (event) => {
+    if (!grip || !event.target.matches('.crown')) return;
+    const distance = event.clientY - grip.y;
+    if (!grip.moved && Math.abs(distance) < 5) return;
+    grip.moved = true;
+    event.target.classList.add('held');
+    twist(event.target, event.movementY);
+    wind(grip.from + Math.round(distance / 7));
+});
+for (const end of ['pointerup', 'pointercancel']) addEventListener(end, () => {
+    document.querySelector('.crown.held')?.classList.remove('held');
+    // The click comes right after, and still has to know that this was a drag
+    setTimeout(() => { grip = null; });
+});
+addEventListener('click', (event) => {
+    if (!event.target.matches('.crown') || grip?.moved) return;
+    const more = shown < 30;
+    twist(event.target, more ? 180 : -180);
+    wind(more ? 30 : 7);
+});
+let notches = 0;
+addEventListener('wheel', (event) => {
+    if (!event.target.matches?.('.crown')) return;
+    event.preventDefault();
+    const pixels = event.deltaY * (event.deltaMode ? 33 : 1);
+    twist(event.target, pixels / 4);
+    if (Math.sign(pixels) !== Math.sign(notches)) notches = 0;
+    notches += pixels;
+    const steps = Math.trunc(notches / 33);
+    notches -= steps * 33;
+    if (steps) wind(shown + steps);
+}, { passive: false });
+addEventListener('keydown', (event) => {
+    const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+    if (!step || !event.target.matches('.crown')) return;
+    event.preventDefault();
+    twist(event.target, step * 8);
+    wind(shown + step);
+});
+addEventListener('resize', () => wind());
+function tell() {
+    const time = document.querySelector('.watch time');
+    // The clock of the device, written the way its browser writes times
+    if (time) time.textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+}
+wind();
+tell();
+setInterval(tell, 1000);
 
 // Profile pictures: an endless wheel that shows three people
 let wheel = null;
@@ -562,28 +1028,38 @@ addEventListener('click', (event) => {
         const habit = JSON.parse(button.dataset.habit);
         const form = dialog.querySelector('form');
         form.reset();
+        form.name.removeAttribute('aria-invalid');
         form.id.value = habit.id ?? '';
         form.name.value = habit.name ?? '';
-        if (habit.category) form.category.value = habit.category;
+        form.category.value = habit.category ?? form.querySelector('li').textContent.trim();
         document.getElementById('habit-title').textContent = habit.id ? 'Edit Habit' : 'New Habit';
         dialog.showModal();
         form.name.focus();
     } else if (button.dataset.add) {
         const input = button.parentElement.querySelector('input');
         const old = Number(input.value.replace(',', '.'));
-        const next = Number(Math.min(Math.max(old + Number(button.dataset.add), 0), input.dataset.max).toFixed(input.dataset.decimals));
+        const least = Number(input.dataset.min ?? 0);
+        // From the least it counts as from 0: 1 minute goes to 5, not 6
+        const next = Number(Math.min(Math.max((old === least ? 0 : old) + Number(button.dataset.add), least), input.dataset.max).toFixed(input.dataset.decimals));
         if (next === old) return shake(input);
         input.value = next;
         input.dispatchEvent(new Event('change', { bubbles: true }));
-    } else if (button.dataset.save && (!button.dataset.confirm || confirm(button.dataset.confirm))) {
+    } else if (button.dataset.confirm) {
+        // Asks first. The Delete button in there does what this one would have done
+        document.getElementById('sure-title').textContent = button.dataset.confirm;
+        document.getElementById('sure-about').textContent = button.dataset.about;
+        document.getElementById('yes').dataset.save = button.dataset.save;
+        document.getElementById('sure').showModal();
+    } else if (button.dataset.save) {
+        button.closest('dialog')?.close();
         save(JSON.parse(button.dataset.save));
     } else if ('closeDialog' in button.dataset) {
-        dialog.close();
+        button.closest('dialog').close();
     }
 });
 
-// Sleep, water and steps: a number that is too high turns red
-const wrong = (input) => !(Number(input.value.replace(',', '.')) <= input.dataset.max);
+// A number that is too high turns red, and in a form also a box that is empty or not right
+const wrong = (input) => Boolean((input.form && !input.validity.valid) || (input.dataset.max && !(Number(input.value.replace(',', '.')) <= input.dataset.max)));
 function shake(input) {
     input.setAttribute('aria-invalid', true);
     input.animate(calm ? [] : { transform: [0, -7, 7, -5, 5, -2, 0].map((x) => `translateX(${x}px)`) }, 450)
@@ -594,7 +1070,7 @@ function shake(input) {
 for (const visit of ['focusin', 'click']) addEventListener(visit, ({ target }) => { if (target.dataset?.max) target.select(); });
 // Enter is the same as clicking somewhere else
 addEventListener('keydown', (event) => {
-    if (event.key !== 'Enter' || !event.target.dataset.max) return;
+    if (event.key !== 'Enter' || !event.target.dataset.max || event.target.form) return;
     event.preventDefault();
     event.target.blur();
 });
@@ -605,7 +1081,10 @@ addEventListener('beforeinput', ({ target }) => {
     target.fresh = target.selectionEnd - target.selectionStart === target.value.length;
 });
 addEventListener('input', ({ target }) => {
-    if (!target.dataset.max) return;
+    if (!target.dataset.max) {
+        if (target.form?.noValidate && !target.closest('.even')) target.setAttribute('aria-invalid', target.getAttribute('aria-invalid') === 'true' && wrong(target));
+        return;
+    }
     const decimals = Number(target.dataset.decimals);
     const undo = !(decimals ? new RegExp(`^\\d{0,2}([.,]\\d{0,${decimals}})?$`) : /^\d{0,6}$/).test(target.value);
     if (undo) target.value = target.before;
@@ -616,7 +1095,8 @@ addEventListener('input', ({ target }) => {
 
 addEventListener('change', (event) => {
     const input = event.target;
-    if (input.dataset.max) {
+    // In a form, Add says what is wrong. Going back to the old number there would save that one
+    if (input.dataset.max && !input.form) {
         // Left empty: back to the last saved number
         if (input.value === '') return void (input.value = input.defaultValue);
         if (wrong(input)) {
@@ -655,7 +1135,8 @@ function openPick(pick) {
 }
 // Shows the activities with these letters in them, and says how many
 function narrow(pick, text) {
-    choose(pick, null);
+    const input = pick.querySelector('input');
+    choose(pick, input.readOnly ? [...pick.querySelectorAll('li')].find((li) => li.textContent.trim() === input.value) : null);
     pick.querySelector('ul').scrollTop = 0;
     return [...pick.querySelectorAll('li')].filter((li) => !(li.hidden = !li.textContent.toLowerCase().includes(text.trim().toLowerCase()))).length;
 }
@@ -664,9 +1145,18 @@ function choose(pick, li) {
     pick.querySelector('input').setAttribute('aria-activedescendant', li?.id ?? '');
     li?.scrollIntoView({ block: 'nearest' });
 }
+// Fills in the minutes this activity usually takes, unless they typed their own
+function fillMinutes(pick, name) {
+    const minutes = pick.closest('form').elements.minutes;
+    if (!minutes || minutes.value !== (minutes.dataset.filled ?? minutes.defaultValue)) return;
+    const li = [...pick.querySelectorAll('li')].find((li) => li.textContent.trim().toLowerCase() === name.trim().toLowerCase());
+    minutes.value = minutes.dataset.filled = li?.dataset.minutes ?? minutes.defaultValue;
+}
 function take(pick, value) {
     const input = pick.querySelector('input');
     input.value = value;
+    if (input.type !== 'date') fillMinutes(pick, value);
+    input.removeAttribute('aria-invalid');
     input.focus();
     closePicks();
 }
@@ -714,6 +1204,7 @@ addEventListener('input', ({ target }) => {
     const pick = target.closest('.pick');
     if (!pick || target.type === 'date') return;
     openPick(pick);
+    fillMinutes(pick, target.value);
     if (!narrow(pick, target.value)) closePicks();
 });
 addEventListener('keydown', (event) => {
@@ -721,7 +1212,11 @@ addEventListener('keydown', (event) => {
     const pick = target.closest('.pick');
     if (!pick) return;
     const open = pick.classList.contains('open');
-    if (key === 'Escape' && open) return take(pick, pick.querySelector('input').value);
+    if (key === 'Escape' && open) {
+        // Closes the list, not the form around it
+        event.preventDefault();
+        return take(pick, pick.querySelector('input').value);
+    }
     if (target.type === 'date') {
         if (!['Enter', ' ', 'ArrowDown'].includes(key)) return;
         event.preventDefault();
@@ -745,7 +1240,10 @@ addEventListener('keydown', (event) => {
         event.preventDefault();
         openPick(pick);
         if (shown.length) choose(pick, shown[(now + (key === 'ArrowDown' ? 1 : now < 0 ? 0 : -1) + shown.length) % shown.length]);
-    } else if (key === 'Enter' && open && now >= 0) {
+    } else if (key === ' ' && target.readOnly && !open) {
+        event.preventDefault();
+        openPick(pick);
+    } else if ((key === 'Enter' || (key === ' ' && target.readOnly)) && open && now >= 0) {
         event.preventDefault();
         take(pick, shown[now].textContent.trim());
     }
@@ -803,7 +1301,7 @@ addEventListener('focusout', async (event) => {
     if (answer && input.value === email) mark(input, answer.exists ? 'Another account already uses that email' : '');
 });
 addEventListener('input', (event) => {
-    if (!event.target.matches('.even input, .even select')) return;
+    if (!event.target.matches('.even input, .even select, .bad input')) return;
     event.target.closest('label').classList.remove('good', 'bad');
     event.target.removeAttribute('aria-invalid');
 });
@@ -814,6 +1312,11 @@ addEventListener('submit', async (event) => {
     if (form.matches('.even')) {
         const wrong = [...form.querySelectorAll('input:not([type=hidden]), select')].filter((input) => !mark(input, problemWith(input)));
         if (wrong.length) return wrong[0].focus();
+    }
+    else {
+        const wrongs = [...form.querySelectorAll('input')].filter(wrong);
+        wrongs.forEach(shake);
+        if (wrongs.length) return wrongs[0].focus();
     }
     const values = new FormData(form);
     form.querySelectorAll('input').forEach((input) => { input.defaultValue = input.value; });

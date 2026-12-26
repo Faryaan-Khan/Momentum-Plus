@@ -36,23 +36,38 @@ expect 'last 3 days' "$(save "action=log&id=1&value=done&day=$(ago 5)")"
 expect 'disabled' "$(page "?day=$(ago 5)")"
 expect 'earlier day' "$(save 'action=log&id=1&value=done&day=2999-01-01')"
 save 'action=day&field=Mood&value=5'
+expect 'lanterns.svg#m5' "$(page '')"
+expect 'Log your water' "$(page '')"
+save 'action=day&field=WaterLitres&value=2'
+expect 'id="water-reel"' "$(page '?water=30')"
 save 'action=day&field=SleepHours&value=7.5'
 expect '7.5 h' "$(page log.php)"
 expect '0 to 24 hours' "$(save 'action=day&field=SleepHours&value=25')"
 expect '0 to 24 hours' "$(save 'action=day&field=SleepHours&value=7.55')"
 expect '0 to 10 litres' "$(save 'action=day&field=WaterLitres&value=-1')"
-expect '0 to 100,000 steps' "$(save 'action=day&field=Steps&value=abc')"
-expect '0 to 100,000 steps' "$(save 'action=day&field=Steps&value=12.5')"
-expect '0 to 100,000 steps' "$(save 'action=day&field=Steps&value=1e3')"
-expect '0 to 100,000 steps' "$(save 'action=day&field=Steps&value[]=5')"
+expect '0 to 60,000 steps' "$(save 'action=day&field=Steps&value=abc')"
+expect '0 to 60,000 steps' "$(save 'action=day&field=Steps&value=60001')"
+expect '0 to 60,000 steps' "$(save 'action=day&field=Steps&value=12.5')"
+expect '0 to 60,000 steps' "$(save 'action=day&field=Steps&value=1e3')"
+expect '0 to 60,000 steps' "$(save 'action=day&field=Steps&value[]=5')"
 expect 'five moods' "$(save 'action=day&field=Mood&value=0')"
 expect '7.5 h' "$(page log.php)"
 save 'action=activity&name=Yoga&minutes=45'
 expect 'Yoga' "$(page fitness.php)"
+# An activity can be up to 30 days old. A day of slack, because the test and the site can disagree on today
+expect 'last 30 days' "$(save 'action=activity&name=Yoga&minutes=45&day=2005-05-01')"
+expect 'last 30 days' "$(save "action=activity&name=Yoga&minutes=45&day=$(date -u -d '-31 days' +%F)")"
+expect 'saved' "saved$(save "action=activity&name=Yoga&minutes=45&day=$(date -u -d '-28 days' +%F)")"
+# All activities of a day together fit in its 24 hours
+expect 'minutes left' "$(save 'action=activity&name=Yoga&minutes=1440')"
+expect 'between 1 and 1440' "$(save 'action=activity&name=Yoga&minutes=10000')"
 # A typed activity joins the list, once
 save 'action=activity&name=Boxing&minutes=20'
 save 'action=activity&name=boxing&minutes=20'
 expect 'listed 1 time' "listed $(page fitness.php | grep -A99 'id="names"' | grep -ic '<b>boxing</b></li>') time"
+save 'action=activity&name=Yoga&minutes=20'
+save 'action=activity&name=Rowing&minutes=20'
+expect 'Yoga' "$(page fitness.php | grep -A1 'id="names"')"
 expect '1 of 7 days' "$(page rewards.php)"
 expect '6 more days' "$(page fires.php)"
 expect '4 more habits' "$(page medals.php)"

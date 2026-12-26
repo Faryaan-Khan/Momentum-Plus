@@ -22,7 +22,7 @@ const CATEGORY_ICONS = ['Fitness' => 'weights', 'Study' => 'book', 'Sleep' => 'm
 const EXERCISE_ICONS = ['running' => ['coral', 'run'], 'walking' => ['clay', 'walk'], 'cycling' => ['teal', 'cycle'], 'swimming' => ['sky', 'swim'], 'yoga' => ['iris', 'yoga'], 'gym' => ['slate', 'kettlebell'], 'football' => ['lime', 'ball']];
 const MOODS = [1 => 'Awful', 'Bad', 'Okay', 'Good', 'Great'];
 // The most a day can hold, and how many decimals the database keeps
-const DAY_LIMITS = ['SleepHours' => [24, 1, 'hours of sleep'], 'WaterLitres' => [10, 2, 'litres of water'], 'Steps' => [100000, 0, 'steps']];
+const DAY_LIMITS = ['SleepHours' => [24, 1, 'hours of sleep'], 'WaterLitres' => [10, 2, 'litres of water'], 'Steps' => [60000, 0, 'steps']];
 const GENDERS = ['Female', 'Male', 'Other'];
 // Saved name => label. Everyone but Simple has a picture in people/
 const AVATARS = ['default' => 'Simple', 'boy' => 'Leo', 'girl' => 'Mia', 'omar' => 'Omar', 'amara' => 'Amara', 'kenji' => 'Kenji', 'sofia' => 'Sofia', 'walter' => 'Walter', 'rose' => 'Rose', 'bruno' => 'Bruno', 'priya' => 'Priya', 'finn' => 'Finn', 'layla' => 'Layla', 'diego' => 'Diego', 'grace' => 'Grace', 'zoe' => 'Zoe', 'nora' => 'Nora'];
@@ -186,9 +186,9 @@ function curve(array $points) {
     return $path;
 }
 
-// The top of a chart's scale: the first multiple of 4 that fits every value, so its five lines are whole numbers
-function chart_top(array $values) {
-    return 4 * max(1, (int) ceil(max([0, ...$values]) / 4));
+// The top of a chart's scale: the first multiple of 4 steps that fits every value, so its five lines are whole steps
+function chart_top(array $values, $step = 1) {
+    return 4 * $step * max(1, (int) ceil(max([0, ...$values]) / 4 / $step));
 }
 
 function query($sql, ...$values) {
@@ -211,6 +211,15 @@ function load_habits($userID, $today) {
     return $habits;
 }
 
+// The habits done most in the 30 days before this day come first. The day itself does not count,
+// so nothing moves while you are ticking
+function often_first(array $habits, $day) {
+    $before = array_flip(last_days(add_days($day, -1), 30));
+    $times = array_map(fn($habit) => count(array_keys(array_intersect_key($habit['log'], $before), 'done')), $habits);
+    uksort($habits, fn($a, $b) => $times[$b] <=> $times[$a]);
+    return $habits;
+}
+
 function load_days($userID, $from) {
     return array_column(query('SELECT * FROM DayLogs WHERE UserID = ? AND Day >= ?', $userID, $from)->fetch_all(MYSQLI_ASSOC), null, 'Day');
 }
@@ -219,12 +228,23 @@ function load_activities($userID, $from) {
     return query('SELECT * FROM Activities WHERE UserID = ? AND Day >= ? ORDER BY Day DESC, ActivityID DESC', $userID, $from)->fetch_all(MYSQLI_ASSOC);
 }
 
-// Every activity they ever logged, the latest first, then the usual ones. Gym and gym are the same
-function activity_names($userID) {
-    $own = query('SELECT Name FROM Activities WHERE UserID = ? GROUP BY Name ORDER BY MAX(ActivityID) DESC', $userID)->fetch_all();
+// Every activity they ever logged, then the usual ones. What they logged most since $from comes first,
+// and the latest when that is equal. Gym and gym are the same
+function activity_names($userID, $from) {
+    $own = query('SELECT Name FROM Activities WHERE UserID = ? GROUP BY Name ORDER BY SUM(Day >= ?) DESC, MAX(ActivityID) DESC', $userID, $from)->fetch_all();
     $names = [];
     foreach ([...array_column($own, 0), ...array_map('ucfirst', array_keys(EXERCISE_ICONS))] as $name) $names += [mb_strtolower($name) => $name];
     return $names;
+}
+
+// How long each activity usually takes: the minutes logged most, or the latest when that is equal. Expects the latest first
+function usual_minutes(array $activities) {
+    $times = [];
+    foreach ($activities as $activity) $times[mb_strtolower($activity['Name'])][] = $activity['Minutes'];
+    return array_map(function ($minutes) {
+        $counts = array_count_values($minutes);
+        return array_search(max($counts), $counts);
+    }, $times);
 }
 
 function minutes_per_day(array $activities) {

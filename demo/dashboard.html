@@ -52,13 +52,14 @@
 </svg>
 <div class="top">
     <a class="btn" href="./">Back to the components</a>
-    <p style="margin-top: 20px">Pick a mood, tick a habit, and click Sleep, Today's Target or Activity Minutes to open their graphs. Swipe or use the faint arrow to go from one to the other. Nothing here is saved.</p>
+    <p style="margin-top: 20px">Pick a mood, tick a habit, and click Mood, Sleep, Water, Steps, Today's Target or Activity Minutes to open their graphs. Swipe or use the faint arrow to go from one to the other. Nothing here is saved.</p>
 </div>
 <main>
 
 
-                <section class="card metric" style="--scene: url(../dashboard/glass-mood-3.svg); --cast: #8f559c">
+                <section class="card metric mood-glass" style="--scene: url(../dashboard/glass-mood-3.svg); --cast: #8f559c">
             <h2><img src="../dashboard/glass-mood-3-icon.svg" alt="">Mood</h2>
+            <button type="button" class="peek" aria-label="Mood graph" aria-expanded="false" aria-controls="feels"></button>
             <div class="moods">
                                 <button type="button" id="mood1" title="Awful" aria-label="Awful" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#icon-mood-1"/></svg></button>
                                 <button type="button" id="mood2" title="Bad" aria-label="Bad" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#icon-mood-2"/></svg></button>
@@ -78,7 +79,8 @@
         </section>
                 <section class="card metric water-glass">
             <h2><img src="../dashboard/glass-water-icon.svg" alt="">Water</h2>
-                        <div class="stepper">
+            <button type="button" class="peek" aria-label="Water graph" aria-expanded="false" aria-controls="sips"></button>
+            <div class="stepper">
                 <button type="button" id="WaterLitres-less" aria-label="Less water" data-add="-0.25">&minus;</button>
                 <label><input id="WaterLitres" inputmode="decimal" autocomplete="off" aria-description="0 to 10" data-max="10" data-decimals="2" placeholder="0" value="2">litres</label>
                 <button type="button" id="WaterLitres-more" aria-label="More water" data-add="0.25">+</button>
@@ -86,9 +88,10 @@
         </section>
                 <section class="card metric steps-glass">
             <h2><img src="../dashboard/glass-steps-icon.svg" alt="">Steps</h2>
-                        <div class="stepper">
+            <button type="button" class="peek" aria-label="Steps graph" aria-expanded="false" aria-controls="strides"></button>
+            <div class="stepper">
                 <button type="button" id="Steps-less" aria-label="Less steps" data-add="-500">&minus;</button>
-                <label><input id="Steps" inputmode="numeric" autocomplete="off" aria-description="0 to 100000" data-max="100000" data-decimals="0" placeholder="0" value="6254">steps</label>
+                <label><input id="Steps" inputmode="numeric" autocomplete="off" aria-description="0 to 60000" data-max="60000" data-decimals="0" placeholder="0" value="6254">steps</label>
                 <button type="button" id="Steps-more" aria-label="More steps" data-add="500">+</button>
             </div>
         </section>
@@ -100,6 +103,8 @@
     }
 </script>
         <section class="card full night" id="nights">
+            <button type="button" class="sideways back" aria-label="Show mood instead"></button>
+            <button type="button" class="sideways" aria-label="Show water instead"></button>
             <div class="heaven" aria-hidden="true"><div><i class=glow style="--x:-584px;top:205px;--size:2.4px;color:#cfdcff;animation-duration:6.0s;animation-delay:-4.6s"></i><i style="--x:-568px;top:7px;--size:1.3px;color:#cfdcff;animation-duration:11.6s;animation-delay:-1.4s"></i><i style="--x:-559px;top:150px;--size:1.1px;color:#dfe6ff;animation-duration:11.4s;animation-delay:-9.3s"></i><i style="--x:-537px;top:205px;--size:1.9px;color:#ffeedd;animation-duration:10.4s;animation-delay:-4.9s"></i><i style="--x:-509px;top:122px;--size:1.2px;color:#dfe6ff;animation-duration:6.1s;animation-delay:-2.1s"></i><i style="--x:-501px;top:75px;--size:2.3px;color:#fff;animation-duration:9.8s;animation-delay:-3.5s"></i><i style="--x:-474px;top:70px;--size:2.3px;color:#fff;animation-duration:6.3s;animation-delay:-5.7s"></i><i style="--x:-455px;top:167px;--size:1.2px;color:#dfe6ff;animation-duration:8.1s;animation-delay:-2.2s"></i><i style="--x:-440px;top:223px;--size:1.4px;color:#fff;animation-duration:6.5s;animation-delay:-4.9s"></i><i class=glow style="--x:-417px;top:29px;--size:2.4px;color:#cfdcff;animation-duration:8.8s;animation-delay:-7.7s"></i><i style="--x:-406px;top:27px;--size:1.4px;color:#ffeedd;animation-duration:11.0s;animation-delay:-9.9s"></i><i style="--x:-386px;top:100px;--size:1.4px;color:#fff;animation-duration:3.5s;animation-delay:-1.9s"></i><i style="--x:-366px;top:66px;--size:2.3px;color:#fff;animation-duration:3.7s;animation-delay:-0.5s"></i><i style="--x:-338px;top:166px;--size:1.1px;color:#fff;animation-duration:5.9s;animation-delay:-0.9s"></i><i style="--x:-330px;top:90px;--size:1.1px;color:#fff;animation-duration:4.3s;animation-delay:-2.9s"></i><i style="--x:-317px;top:9px;--size:1.1px;color:#dfe6ff;animation-duration:4.9s;animation-delay:-0.5s"></i><i style="--x:-289px;top:5px;--size:1.6px;color:#ffeedd;animation-duration:7.2s;animation-delay:-1.1s"></i><i style="--x:-263px;top:164px;--size:1.9px;color:#ffeedd;animation-duration:6.9s;animation-delay:-1.8s"></i><i class=glow style="--x:-253px;top:223px;--size:2.4px;color:#fff;animation-duration:10.3s;animation-delay:-10.0s"></i><i style="--x:-241px;top:203px;--size:1.1px;color:#dfe6ff;animation-duration:11.9s;animation-delay:-2.5s"></i><i style="--x:-215px;top:121px;--size:1.3px;color:#dfe6ff;animation-duration:3.9s;animation-delay:-2.3s"></i><i style="--x:-206px;top:147px;--size:1.1px;color:#dfe6ff;animation-duration:7.1s;animation-delay:-4.3s"></i><i style="--x:-179px;top:46px;--size:1.2px;color:#fff;animation-duration:7.0s;animation-delay:-5.7s"></i><i style="--x:-155px;top:196px;--size:1.2px;color:#cfdcff;animation-duration:8.7s;animation-delay:-5.7s"></i><i style="--x:-144px;top:131px;--size:1.7px;color:#dfe6ff;animation-duration:3.3s;animation-delay:-1.2s"></i><i style="--x:-127px;top:157px;--size:1.1px;color:#fff;animation-duration:4.7s;animation-delay:-1.6s"></i><i style="--x:-111px;top:84px;--size:1.1px;color:#cfdcff;animation-duration:8.0s;animation-delay:-5.0s"></i><i class=glow style="--x:-84px;top:184px;--size:2.4px;color:#ffeedd;animation-duration:6.8s;animation-delay:-2.9s"></i><i style="--x:-61px;top:12px;--size:1.6px;color:#fff;animation-duration:5.2s;animation-delay:-1.6s"></i><i style="--x:-50px;top:198px;--size:1.1px;color:#fff;animation-duration:7.6s;animation-delay:-2.9s"></i><i style="--x:-22px;top:72px;--size:1.3px;color:#fff;animation-duration:9.3s;animation-delay:-5.9s"></i><i style="--x:-6px;top:5px;--size:1.3px;color:#cfdcff;animation-duration:6.6s;animation-delay:-5.2s"></i><i style="--x:9px;top:132px;--size:1.2px;color:#fff;animation-duration:8.5s;animation-delay:-0.7s"></i><i style="--x:33px;top:84px;--size:1.1px;color:#cfdcff;animation-duration:4.5s;animation-delay:-2.2s"></i><i style="--x:43px;top:74px;--size:1.2px;color:#ffeedd;animation-duration:3.8s;animation-delay:-3.0s"></i><i style="--x:70px;top:184px;--size:1.1px;color:#fff;animation-duration:7.8s;animation-delay:-4.6s"></i><i class=glow style="--x:88px;top:198px;--size:2.4px;color:#ffeedd;animation-duration:5.6s;animation-delay:-2.7s"></i><i style="--x:99px;top:232px;--size:1.1px;color:#dfe6ff;animation-duration:4.6s;animation-delay:-2.8s"></i><i style="--x:126px;top:59px;--size:1.1px;color:#ffeedd;animation-duration:4.1s;animation-delay:-0.3s"></i><i style="--x:142px;top:108px;--size:1.1px;color:#ffeedd;animation-duration:3.4s;animation-delay:-2.0s"></i><i style="--x:153px;top:128px;--size:2.3px;color:#fff;animation-duration:9.6s;animation-delay:-2.1s"></i><i style="--x:186px;top:91px;--size:1.1px;color:#fff;animation-duration:8.3s;animation-delay:-0.3s"></i><i style="--x:188px;top:33px;--size:1.3px;color:#fff;animation-duration:8.9s;animation-delay:-0.2s"></i><i style="--x:213px;top:164px;--size:1.8px;color:#fff;animation-duration:11.8s;animation-delay:-9.4s"></i><i style="--x:237px;top:191px;--size:1.5px;color:#dfe6ff;animation-duration:8.6s;animation-delay:-2.2s"></i><i class=glow style="--x:247px;top:7px;--size:2.4px;color:#dfe6ff;animation-duration:5.7s;animation-delay:-3.0s"></i><i style="--x:263px;top:98px;--size:1.2px;color:#fff;animation-duration:6.2s;animation-delay:-3.5s"></i><i style="--x:298px;top:122px;--size:1.3px;color:#cfdcff;animation-duration:9.4s;animation-delay:-4.8s"></i><i style="--x:309px;top:97px;--size:1.1px;color:#cfdcff;animation-duration:11.7s;animation-delay:-7.3s"></i><i style="--x:328px;top:60px;--size:1.1px;color:#dfe6ff;animation-duration:10.2s;animation-delay:-8.8s"></i><i style="--x:345px;top:187px;--size:1.6px;color:#dfe6ff;animation-duration:3.2s;animation-delay:-2.4s"></i><i style="--x:361px;top:77px;--size:2.1px;color:#dfe6ff;animation-duration:5.1s;animation-delay:-0.1s"></i><i style="--x:391px;top:4px;--size:1.9px;color:#fff;animation-duration:5.0s;animation-delay:-0.1s"></i><i style="--x:412px;top:164px;--size:1.2px;color:#fff;animation-duration:11.3s;animation-delay:-5.2s"></i><i class=glow style="--x:426px;top:112px;--size:2.4px;color:#dfe6ff;animation-duration:8.4s;animation-delay:-4.2s"></i><i style="--x:448px;top:4px;--size:1.3px;color:#ffeedd;animation-duration:9.2s;animation-delay:-1.9s"></i><i style="--x:451px;top:42px;--size:1.1px;color:#fff;animation-duration:4.4s;animation-delay:-3.6s"></i><i style="--x:487px;top:52px;--size:1.2px;color:#ffeedd;animation-duration:4.8s;animation-delay:-2.3s"></i><i style="--x:495px;top:10px;--size:1.1px;color:#dfe6ff;animation-duration:3.1s;animation-delay:-0.2s"></i><i style="--x:507px;top:105px;--size:1.1px;color:#ffeedd;animation-duration:3.6s;animation-delay:-1.8s"></i><i style="--x:542px;top:26px;--size:1.2px;color:#dfe6ff;animation-duration:7.9s;animation-delay:-6.1s"></i><i style="--x:554px;top:190px;--size:1.3px;color:#cfdcff;animation-duration:11.1s;animation-delay:-5.3s"></i><i style="--x:580px;top:133px;--size:1.2px;color:#dfe6ff;animation-duration:5.8s;animation-delay:-1.0s"></i><i class=glow style="--x:595px;top:120px;--size:2.4px;color:#cfdcff;animation-duration:11.5s;animation-delay:-8.9s"></i>
 </div><b></b></div>
             <div class="row"><h2>Hours Slept</h2>
@@ -123,6 +128,75 @@
                                         <a href="#" id="night2026-12-27" class="point" style="--y:0.625;--pace:5.8s" aria-label="Today: 7.5 h" aria-current="date"><span><b>7.5 h</b>Sun 27 Dec</span><small>Sun</small></a>
                                     </div>
             </div>
+                    </section>
+                <script>
+    if (sessionStorage.getItem('feels')) {
+        document.body.classList.add('feels');
+        document.querySelector('[aria-controls=feels]').setAttribute('aria-expanded', 'true');
+    }
+</script>
+        <section class="card full vista mood-vista" id="feels">
+                        <button type="button" class="sideways" aria-label="Show sleep instead"></button>                        <div class="row"><h2>How You Felt</h2>
+            </div>
+                        <div class="sums">
+                <p class="headline"><b>Okay</b> on average</p>
+                <p class="headline"><b>Okay</b> today</p>
+            </div>
+            <div class="graph">
+                <span class="level" style="--y:0.9"><svg class="icon" aria-hidden="true"><use href="#icon-mood-5"/></svg></span><span class="level" style="--y:0.7"><svg class="icon" aria-hidden="true"><use href="#icon-mood-4"/></svg></span><span class="level" style="--y:0.5"><svg class="icon" aria-hidden="true"><use href="#icon-mood-3"/></svg></span><span class="level" style="--y:0.3"><svg class="icon" aria-hidden="true"><use href="#icon-mood-2"/></svg></span><span class="level" style="--y:0.1"><svg class="icon" aria-hidden="true"><use href="#icon-mood-1"/></svg></span>                <div class="plot">                                        <a href="#" id="mood2026-12-21" draggable="false" class="logged" style="--y:0.3" aria-label="21 December: Bad" ><i class="mark" style="--pace:5s;background-image:url(../dashboard/lanterns.svg#m2)"></i><span><b>Bad</b>Mon 21 Dec</span><small>Mon</small></a>
+                                        <a href="#" id="mood2026-12-22" draggable="false" class="logged" style="--y:0.7" aria-label="22 December: Good" ><i class="mark" style="--pace:7.3s;background-image:url(../dashboard/lanterns.svg#m4)"></i><span><b>Good</b>Tue 22 Dec</span><small>Tue</small></a>
+                                        <a href="#" id="mood2026-12-23" draggable="false" class="logged" style="--y:0.3" aria-label="23 December: Bad" ><i class="mark" style="--pace:5.6s;background-image:url(../dashboard/lanterns.svg#m2)"></i><span><b>Bad</b>Wed 23 Dec</span><small>Wed</small></a>
+                                        <a href="#" id="mood2026-12-24" draggable="false" class="logged" style="--y:0.7" aria-label="24 December: Good" ><i class="mark" style="--pace:7.9s;background-image:url(../dashboard/lanterns.svg#m4)"></i><span><b>Good</b>Thu 24 Dec</span><small>Thu</small></a>
+                                        <a href="#" id="mood2026-12-25" draggable="false" class="logged" style="--y:0.3" aria-label="25 December: Bad" ><i class="mark" style="--pace:6.2s;background-image:url(../dashboard/lanterns.svg#m2)"></i><span><b>Bad</b>Fri 25 Dec</span><small>Fri</small></a>
+                                        <a href="#" id="mood2026-12-26" draggable="false" class="logged" style="--y:0.5" aria-label="Yesterday: Okay" ><i class="mark" style="--pace:8.5s;background-image:url(../dashboard/lanterns.svg#m3)"></i><span><b>Okay</b>Sat 26 Dec</span><small>Sat</small></a>
+                                        <a href="#" id="mood2026-12-27" draggable="false" class="logged" style="--y:0.5" aria-label="Today: Okay" aria-current="date"><i class="mark" style="--pace:6.8s;background-image:url(../dashboard/lanterns.svg#m3)"></i><span><b>Okay</b>Sun 27 Dec</span><small>Sun</small></a>
+                                    </div>            </div>
+                    </section>
+        <script>
+    if (sessionStorage.getItem('sips')) {
+        document.body.classList.add('sips');
+        document.querySelector('[aria-controls=sips]').setAttribute('aria-expanded', 'true');
+    }
+</script>
+        <section class="card full vista water-vista" id="sips">
+            <button type="button" class="sideways back" aria-label="Show sleep instead"></button>            <button type="button" class="sideways" aria-label="Show steps instead"></button>            <div class="lagoon" aria-hidden="true"><canvas></canvas></div>            <div class="row"><h2>Water Drunk</h2>
+            </div>
+                        <div class="sums">
+                <p class="headline"><b>1.93 L</b> a day on average</p>
+                <p class="headline"><b>2 L</b> today</p>
+            </div>
+            <div class="graph">
+                <span class="level" style="--y:1">4</span><span class="level" style="--y:0.75">3</span><span class="level" style="--y:0.5">2</span><span class="level" style="--y:0.25">1</span><span class="level" style="--y:0">0</span>                <div class="plot">                                        <a href="#" id="water2026-12-21" draggable="false" class="logged" style="--y:0.438" aria-label="21 December: 1.75 L" ><span><b>1.75 L</b>Mon 21 Dec</span><small>Mon</small></a>
+                                        <a href="#" id="water2026-12-22" draggable="false" class="logged" style="--y:0.438" aria-label="22 December: 1.75 L" ><span><b>1.75 L</b>Tue 22 Dec</span><small>Tue</small></a>
+                                        <a href="#" id="water2026-12-23" draggable="false" class="logged" style="--y:0.375" aria-label="23 December: 1.5 L" ><span><b>1.5 L</b>Wed 23 Dec</span><small>Wed</small></a>
+                                        <a href="#" id="water2026-12-24" draggable="false" class="logged" style="--y:0.5" aria-label="24 December: 2 L" ><span><b>2 L</b>Thu 24 Dec</span><small>Thu</small></a>
+                                        <a href="#" id="water2026-12-25" draggable="false" class="logged" style="--y:0.563" aria-label="25 December: 2.25 L" ><span><b>2.25 L</b>Fri 25 Dec</span><small>Fri</small></a>
+                                        <a href="#" id="water2026-12-26" draggable="false" class="logged" style="--y:0.563" aria-label="Yesterday: 2.25 L" ><span><b>2.25 L</b>Sat 26 Dec</span><small>Sat</small></a>
+                                        <a href="#" id="water2026-12-27" draggable="false" class="logged" style="--y:0.5" aria-label="Today: 2 L" aria-current="date"><span><b>2 L</b>Sun 27 Dec</span><small>Sun</small></a>
+                                    </div>            </div>
+                    </section>
+        <script>
+    if (sessionStorage.getItem('strides')) {
+        document.body.classList.add('strides');
+        document.querySelector('[aria-controls=strides]').setAttribute('aria-expanded', 'true');
+    }
+</script>
+        <section class="card full vista steps-vista" id="strides">
+            <button type="button" class="sideways back" aria-label="Show water instead"></button>                        <div class="sand" aria-hidden="true"></div>            <div class="row"><h2>Daily Steps</h2>
+            </div>
+                        <div class="sums">
+                <p class="headline"><b>8,150</b> a day on average</p>
+                <p class="headline"><b>6,254</b> today</p>
+            </div>
+            <div class="graph">
+                <span class="level" style="--y:1">12k</span><span class="level" style="--y:0.75">9k</span><span class="level" style="--y:0.5">6k</span><span class="level" style="--y:0.25">3k</span><span class="level" style="--y:0">0</span>                <div class="plot"><canvas aria-hidden="true"></canvas><canvas aria-hidden="true"></canvas>                                        <a href="#" id="steps2026-12-21" draggable="false" class="logged" style="--y:0.895" aria-label="21 December: 10,735 steps" ><span><b>10,735 steps</b>Mon 21 Dec</span><small>Mon</small></a>
+                                        <a href="#" id="steps2026-12-22" draggable="false" class="logged" style="--y:0.843" aria-label="22 December: 10,113 steps" ><span><b>10,113 steps</b>Tue 22 Dec</span><small>Tue</small></a>
+                                        <a href="#" id="steps2026-12-23" draggable="false" class="logged" style="--y:0.466" aria-label="23 December: 5,594 steps" ><span><b>5,594 steps</b>Wed 23 Dec</span><small>Wed</small></a>
+                                        <a href="#" id="steps2026-12-24" draggable="false" class="logged" style="--y:0.701" aria-label="24 December: 8,416 steps" ><span><b>8,416 steps</b>Thu 24 Dec</span><small>Thu</small></a>
+                                        <a href="#" id="steps2026-12-25" draggable="false" class="logged" style="--y:0.908" aria-label="25 December: 10,898 steps" ><span><b>10,898 steps</b>Fri 25 Dec</span><small>Fri</small></a>
+                                        <a href="#" id="steps2026-12-26" draggable="false" class="logged" style="--y:0.42" aria-label="Yesterday: 5,039 steps" ><span><b>5,039 steps</b>Sat 26 Dec</span><small>Sat</small></a>
+                                        <a href="#" id="steps2026-12-27" draggable="false" class="logged" style="--y:0.521" aria-label="Today: 6,254 steps" aria-current="date"><span><b>6,254 steps</b>Sun 27 Dec</span><small>Sun</small></a>
+                                    </div>            </div>
                     </section>
 
 
@@ -333,7 +407,7 @@
                 <a class="btn silver" href="./">See Badges</a>
             </section>
             <section class="card">
-                <h2>Recent Activity</h2>
+                <h2><a class="more" href="./">Recent Activity</a></h2>
                                 <div class="timeline" id="timeline" tabindex="0" role="region" aria-label="Recent activity">
                                         <h3>Today</h3>
                     <ul>
@@ -399,6 +473,7 @@ addEventListener('click', (event) => {
         day.setAttribute('aria-current', 'date');
         const [when, text] = day.getAttribute('aria-label').split(': ');
         headline(day.closest('.card')).innerHTML = `<b>${day.querySelector('b').textContent}</b> ${/^\d/.test(when) ? 'on ' + when : when.toLowerCase()}`;
+        if (day.closest('.steps-vista')) walk();
     }
     if (mood) {
         for (const other of mood.parentElement.children) other.setAttribute('aria-pressed', other === mood);

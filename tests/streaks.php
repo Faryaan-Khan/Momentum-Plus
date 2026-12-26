@@ -24,6 +24,12 @@ same(null, percent([$habit(['2026-03-02' => 'skipped'])], ['2026-03-02']), 'skip
 $some = fn($done, $all) => percent(array_map(fn($i) => $habit($i < $done ? $log('2026-03-02') : []), range(0, $all - 1)), ['2026-03-02']);
 same([0, 1, 28, 29, 99, 100], [$some(4, 1000), $some(5, 1000), $some(282, 1000), $some(287, 1000), $some(999, 1000), $some(1000, 1000)], 'rounds to a whole %, but 100% only when all are done');
 
+$three = [4 => $habit($log('2026-03-01')), 5 => $habit($log('2026-03-01', '2026-03-02')), 6 => $habit($log('2026-01-01', '2026-01-02', '2026-01-03')), 7 => $habit($log('2026-03-02', '2026-03-10'))];
+same([5, 4, 7, 6], array_keys(often_first($three, '2026-03-10')), 'most done in 30 days first, not counting the day itself or long ago');
+
+$did = fn($name, $minutes) => ['Name' => $name, 'Minutes' => $minutes];
+same(['gym' => 20, 'yoga' => 45], usual_minutes([$did('Gym', 20), $did('Yoga', 10), $did('yoga', 45), $did('Yoga', 45), $did('gym', 60)]), 'usual minutes: the most common, or the latest');
+
 same(['Bronze', 7, 1], next_badge(['streak' => 6, 'best' => 6]), 'one day to Bronze');
 same(['Silver', 30, 23], next_badge(['streak' => 7, 'best' => 7]), 'Bronze earned at 7');
 same(null, next_badge(['streak' => 0, 'best' => 90]), 'every badge earned');

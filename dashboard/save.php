@@ -69,9 +69,17 @@ switch ($_POST['action'] ?? '') {
         break;
 
     case 'activity':
+        // As far back as the Fitness page shows
+        if (!valid_day($day, $today, add_days($today, -29))) {
+            refuse('Activities can be added for the last 30 days.');
+        }
         $minutes = (int) ($_POST['minutes'] ?? 0);
         if ($name === '' || mb_strlen($name) > 50 || $minutes < 1 || $minutes > 1440) {
             refuse('Add an activity and between 1 and 1440 minutes.');
+        }
+        $logged = minutes_per_day(load_activities($userID, $day))[$day] ?? 0;
+        if ($logged + $minutes > 1440) {
+            refuse($logged < 1440 ? 'That day has ' . (1440 - $logged) . ' minutes left' : 'That day is already full', 'minutes');
         }
         query('INSERT INTO Activities (UserID, Day, Name, Minutes) VALUES (?, ?, ?, ?)', $userID, $day, $name, $minutes);
         break;
