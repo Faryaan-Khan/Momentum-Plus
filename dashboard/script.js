@@ -401,6 +401,14 @@ async function swapGraph(panel) {
     sky();
     document.getElementById(name).scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
 }
+// Today's Habits comes to rest on a whole line. CSS scroll snapping does that too, but then the page
+// does not scroll on at the end of the list
+addEventListener('scrollend', ({ target: list }) => {
+    if (!list.matches?.('.todos') || list.scrollTop < 1 || list.scrollTop > list.scrollHeight - list.clientHeight - 2) return;
+    const tops = [...list.children].map((habit) => habit.offsetTop - list.children[0].offsetTop);
+    const top = tops.reduce((best, line) => Math.abs(line - list.scrollTop) < Math.abs(best - list.scrollTop) ? line : best);
+    if (Math.abs(top - list.scrollTop) > 1) list.scrollTo({ top, behavior: calm ? 'auto' : 'smooth' });
+}, true);
 // Swiping forward goes from the garden to the mountains, and back again. Over the days it scrolls them first: only a swipe that starts at the last one goes on
 function swipe(target, forward) {
     const panel = target.closest?.('.garden, .alps');

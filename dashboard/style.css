@@ -709,8 +709,7 @@ main > .road { height: auto; width: 100%; max-width: 1350px; justify-self: cente
 .todo-head button:hover { transform: translateY(-2px); box-shadow: var(--lifted); }
 .todo-head button:active { transform: scale(.95); box-shadow: var(--pressed); }
 /* One line of two shows, and the edge of the next. Scrolling stops on a whole line */
-.todos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; --fade: 26px; max-height: 116px; margin-top: 14px; padding-top: 4px; scroll-snap-type: y mandatory; scroll-padding-top: 4px; }
-.habit { scroll-snap-align: start; }
+.todos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; --fade: 26px; max-height: 116px; margin-top: 14px; padding-top: 4px; }
 .habit { display: flex; align-items: center; gap: 14px; padding: 14px 22px; border-radius: 16px; box-shadow: var(--pressed); color: #111; transition: transform .3s ease; }
 .habit:only-child { grid-column: 1 / -1; }
 .habit:hover { transform: translateY(-2px); }
