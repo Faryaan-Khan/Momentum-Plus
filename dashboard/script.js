@@ -307,9 +307,11 @@ const land = Object.assign(new Image(), { src: 'relief.png', onload: () => {
     walk();
 } });
 let walked = 0;
+let wandering;
 // from: when a new walk starts, so the prints appear one after the other
 function walk(from) {
-    const canvas = document.querySelector('.steps-vista canvas');
+    // The tracks of others lie below the walk
+    const [below, canvas] = document.querySelectorAll('.steps-vista .plot canvas');
     if (!canvas?.parentElement.clientWidth || !prints.complete || !prints.naturalWidth || !relief) return;
     if (from) walked = from;
     const plot = canvas.parentElement;
@@ -371,7 +373,7 @@ function walk(from) {
             print(...way[k], [b[0] - a[0], b[1] - a[1]], !n, !n && day.lit);
         }
     });
-    // Others were here before: tracks across the dune, half blown away by the wind, some older than others.
+    // Others walk here too: faint tracks across the dune that appear foot by foot and blow away in the same order.
     // Never on top of the walk or of each other
     const main = [...steps];
     const old = [];
@@ -385,41 +387,70 @@ function walk(from) {
             const to = [Math.cos(way), Math.sin(way) * .66];
             x += to[0] * 27 * size;
             y += to[1] * 27 * size;
-            if (x > 0 && x < wide && y > -14 && y < high + 8 && main.every((step) => Math.hypot(step.x - x, (step.y - y) / .66) > 36 * size) && old.every(([a, b, , , other]) => other === track || Math.hypot(a - x, (b - y) / .66) > 34 * size)) old.push([x, y, to, (.44 + chance(track + 420) * .12) * (1 - n / 18), track]);
+            if (x > 0 && x < wide && y > -14 && y < high + 8 && main.every((step) => Math.hypot(step.x - x, (step.y - y) / .66) > 36 * size) && old.every(([a, b, , , other]) => other === track || Math.hypot(a - x, (b - y) / .66) > 34 * size)) old.push([x, y, to, .5 + chance(track + 420) * .08, track, n]);
         }
     }
-    old.forEach(([x, y, to, worn]) => print(x, y, to, false, false, worn));
+    old.forEach(([x, y, to, worn, track, n]) => print(x, y, to, false, false, { worn, track, n }));
+    const others = steps.splice(main.length);
     const dots = Math.min(devicePixelRatio, 2);
-    Object.assign(canvas, { width: (wide + 2 * edge) * dots, height: (high + 2 * edge) * dots });
-    Object.assign(canvas.style, { width: `${wide + 2 * edge}px`, height: `${high + 2 * edge}px` });
-    const pen = canvas.getContext('2d');
-    pen.imageSmoothingQuality = 'high';
+    const sheet = (paper) => {
+        Object.assign(paper, { width: (wide + 2 * edge) * dots, height: (high + 2 * edge) * dots });
+        Object.assign(paper.style, { width: `${wide + 2 * edge}px`, height: `${high + 2 * edge}px` });
+        const pen = paper.getContext('2d');
+        pen.imageSmoothingQuality = 'high';
+        pen.scale(dots, dots);
+        return pen;
+    };
+    const press = (pen, { x, y, angle, side, apart, lit, tilt, scale, flat }, seen) => {
+        if (seen <= 0) return;
+        pen.save();
+        pen.globalAlpha = Math.min(seen, 1);
+        pen.translate(x + edge, high - y + edge);
+        pen.transform(scale, -tilt * scale, 0, scale * flat, 0, 0);
+        if (lit) {
+            const glow = pen.createRadialGradient(0, 0, 0, 0, 0, 56);
+            glow.addColorStop(0, 'rgba(255, 196, 96, .6)');
+            glow.addColorStop(1, 'rgba(255, 170, 80, 0)');
+            pen.fillStyle = glow;
+            pen.fillRect(-56, -56, 112, 112);
+        }
+        pen.rotate(angle);
+        pen.drawImage(prints, (side > 0 ? 0 : 200) + (lit ? 400 : 0), 0, 200, 100, -21, side * apart - 10.5, 42, 21);
+        pen.restore();
+    };
+    const pen = sheet(canvas);
     const draw = (now) => {
         if (!canvas.isConnected) return;
-        pen.setTransform(dots, 0, 0, dots, 0, 0);
         pen.clearRect(0, 0, wide + 2 * edge, high + 2 * edge);
         const time = calm ? 1 : (now - walked) / 1500;
-        steps.forEach(({ x, y, angle, side, apart, lit, worn, tilt, scale, flat }, i) => {
-            const seen = worn ?? Math.min(Math.max(time * (main.length + 6) - i, 0) / 6, 1);
-            if (!seen) return;
-            pen.save();
-            pen.globalAlpha = seen;
-            pen.translate(x + edge, high - y + edge);
-            pen.transform(scale, -tilt * scale, 0, scale * flat, 0, 0);
-            if (lit) {
-                const glow = pen.createRadialGradient(0, 0, 0, 0, 0, 56);
-                glow.addColorStop(0, 'rgba(255, 196, 96, .6)');
-                glow.addColorStop(1, 'rgba(255, 170, 80, 0)');
-                pen.fillStyle = glow;
-                pen.fillRect(-56, -56, 112, 112);
-            }
-            pen.rotate(angle);
-            pen.drawImage(prints, (side > 0 ? 0 : 200) + (lit ? 400 : 0), 0, 200, 100, -21, side * apart - 10.5, 42, 21);
-            pen.restore();
-        });
+        steps.forEach((step, i) => press(pen, step, (time * (steps.length + 6) - i) / 6));
         if (time < 1.01) requestAnimationFrame(draw);
     };
     draw(performance.now());
+
+    // A step every 0.7 seconds. Each one stays for a while and then fades. Then the track rests, and starts again
+    const faint = sheet(below);
+    const [pace, stay, fade, round] = [700, 13000, 3000, 29000];
+    const reel = plot.closest('.reel');
+    let last = 0;
+    const wander = (now) => {
+        if (!below.isConnected || !plot.clientWidth) return;
+        wandering = requestAnimationFrame(wander);
+        // Twenty pictures a second are enough for a slow fade, and only the days in sight
+        if (now - last < 50 || moving) return;
+        last = now;
+        const [from, to] = reel ? [reel.scrollLeft - 40, reel.scrollLeft + reel.clientWidth + 40] : [0, wide];
+        faint.clearRect(from, 0, to - from + 2 * edge, high + 2 * edge);
+        for (const step of others) {
+            if (step.x < from || step.x > to) continue;
+            const { worn, track, n } = step.worn;
+            const age = (now + (chance(track + 460) + 1) / 2 * round) % round - n * pace;
+            press(faint, step, worn * Math.min(age / 500, 1, (stay + fade - age) / fade));
+        }
+    };
+    cancelAnimationFrame(wandering);
+    if (calm) others.forEach((step) => press(faint, step, step.worn.worn));
+    else wander(performance.now());
 }
 addEventListener('resize', () => walk());
 
