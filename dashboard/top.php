@@ -61,7 +61,7 @@ $pages = ['./' => ['grid', 'Dashboard'], 'habits.php' => ['list', 'My Habits'], 
     <header>
         <div class="side">
             <button class="menu" type="button" aria-label="Toggle menu" aria-controls="sidebar"><i></i><i></i><i></i></button>
-            <h1 class="display"><?= $title ?></h1>
+            <h1 class="display <?= strlen($title) > 15 ? 'long-title' : '' ?>"><?= $title ?></h1>
         </div>
         <label class="search"><?= icon('search') ?><input type="search" id="search" placeholder="Search this page" aria-label="Search this page"></label>
         <div class="side">

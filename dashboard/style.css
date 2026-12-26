@@ -666,6 +666,7 @@ dialog select, .fields select { appearance: none; padding-right: 48px; backgroun
     main { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     main > .wide { grid-column: 1 / -1; }
     main > .half { grid-column: span 2; }
+    .long-title { font-size: 28px; letter-spacing: 2px; }
 }
 @media (max-width: 1200px) {
     main > .stat, main > .award, main > .metric { grid-column: span 2; }
@@ -719,6 +720,7 @@ dialog select, .fields select { appearance: none; padding-right: 48px; backgroun
     header, .side { gap: 10px; }
     .menu { width: 28px; }
     .display { font-size: 20px; letter-spacing: 1px; }
+    .long-title { font-size: min(20px, 4.5vw); letter-spacing: .5px; }
     .menu-panel { position: fixed; left: 16px; right: 16px; top: 76px; width: auto !important; }
 }
 @media (prefers-reduced-motion: reduce) {
