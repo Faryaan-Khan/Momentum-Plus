@@ -5,6 +5,7 @@ $habits = load_habits($userID, $today);
 $from = add_days($today, -29);
 $activities = load_activities($userID, $from);
 $minutes = minutes_per_day($activities);
+$usual = usual_minutes($activities);
 $steps = array_column(load_days($userID, $from), 'Steps', 'Day');
 $week = last_days($today, 7);
 $weekMinutes = array_sum(array_intersect_key($minutes, array_flip($week)));
@@ -31,7 +32,7 @@ foreach ($stats as [$label, $value, $color, $picture, $frame]): ?>
                     <label>Activity<input name="name" required pattern=".*\S.*" maxlength="50" placeholder="Pick one or type your own" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="names"></label>
                     <div class="pop"><ul id="names" role="listbox" aria-label="Activities">
                         <?php foreach (activity_names($userID, $from) as $key => $type): [$color, $picture] = EXERCISE_ICONS[$key] ?? ['rose', 'heart'] ?>
-                        <li class="<?= $color ?>" id="name-<?= md5($key) ?>" role="option"><?= icon($picture) ?><b><?= e($type) ?></b></li>
+                        <li class="<?= $color ?>" id="name-<?= md5($key) ?>" role="option"<?= isset($usual[$key]) ? " data-minutes=\"$usual[$key]\"" : '' ?>><?= icon($picture) ?><b><?= e($type) ?></b></li>
                         <?php endforeach ?>
                     </ul></div>
                 </div>

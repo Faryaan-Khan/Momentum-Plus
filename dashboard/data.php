@@ -237,6 +237,16 @@ function activity_names($userID, $from) {
     return $names;
 }
 
+// How long each activity usually takes: the minutes logged most, or the latest when that is equal. Expects the latest first
+function usual_minutes(array $activities) {
+    $times = [];
+    foreach ($activities as $activity) $times[mb_strtolower($activity['Name'])][] = $activity['Minutes'];
+    return array_map(function ($minutes) {
+        $counts = array_count_values($minutes);
+        return array_search(max($counts), $counts);
+    }, $times);
+}
+
 function minutes_per_day(array $activities) {
     $minutes = [];
     foreach ($activities as $activity) {

@@ -451,11 +451,15 @@ function show(page) {
     document.querySelectorAll('.reel').forEach((reel) => { if (placed.has(reel)) lefts[reel.id] = reel.scrollLeft; });
     // Ticking a habit further down does not throw its list back to the top
     const tops = [...document.querySelectorAll('.todos, .goals, .timeline')].map((list) => [list.id, list.scrollTop]);
+    const order = [...document.querySelectorAll('.manage')].map((card) => card.id);
     for (const part of document.querySelectorAll('[data-live]')) {
         const next = page.getElementById(part.id);
         next.open = part.open;
         part.replaceWith(next);
     }
+    // My Habits: ticking an earlier day does not move its card away. It gets its new place on the next visit
+    const rank = (card) => order.indexOf(card.id) + 1 || order.length + 1;
+    [...document.querySelectorAll('.manage')].sort((a, b) => rank(a) - rank(b)).forEach((card) => card.parentElement.append(card));
     // Before anything looks at the new page, so the arrow does not turn again
     arrows();
     // Rings and trees move from the old value to the new one
@@ -679,9 +683,17 @@ function choose(pick, li) {
     pick.querySelector('input').setAttribute('aria-activedescendant', li?.id ?? '');
     li?.scrollIntoView({ block: 'nearest' });
 }
+// Fills in the minutes this activity usually takes, unless they typed their own
+function fillMinutes(pick, name) {
+    const minutes = pick.closest('form').elements.minutes;
+    if (!minutes || minutes.value !== (minutes.dataset.filled ?? minutes.defaultValue)) return;
+    const li = [...pick.querySelectorAll('li')].find((li) => li.textContent.trim().toLowerCase() === name.trim().toLowerCase());
+    minutes.value = minutes.dataset.filled = li?.dataset.minutes ?? minutes.defaultValue;
+}
 function take(pick, value) {
     const input = pick.querySelector('input');
     input.value = value;
+    if (input.type !== 'date') fillMinutes(pick, value);
     input.removeAttribute('aria-invalid');
     input.focus();
     closePicks();
@@ -730,6 +742,7 @@ addEventListener('input', ({ target }) => {
     const pick = target.closest('.pick');
     if (!pick || target.type === 'date') return;
     openPick(pick);
+    fillMinutes(pick, target.value);
     if (!narrow(pick, target.value)) closePicks();
 });
 addEventListener('keydown', (event) => {
