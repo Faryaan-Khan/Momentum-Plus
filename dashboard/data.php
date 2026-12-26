@@ -22,7 +22,7 @@ const CATEGORY_ICONS = ['Fitness' => 'weights', 'Study' => 'book', 'Sleep' => 'm
 const EXERCISE_ICONS = ['running' => ['coral', 'run'], 'walking' => ['clay', 'walk'], 'cycling' => ['teal', 'cycle'], 'swimming' => ['sky', 'swim'], 'yoga' => ['iris', 'yoga'], 'gym' => ['slate', 'kettlebell'], 'football' => ['lime', 'ball']];
 const MOODS = [1 => 'Awful', 'Bad', 'Okay', 'Good', 'Great'];
 // The most a day can hold, and how many decimals the database keeps
-const DAY_LIMITS = ['SleepHours' => [24, 1, 'hours of sleep'], 'WaterLitres' => [10, 2, 'litres of water'], 'Steps' => [100000, 0, 'steps']];
+const DAY_LIMITS = ['SleepHours' => [24, 1, 'hours of sleep'], 'WaterLitres' => [10, 2, 'litres of water'], 'Steps' => [60000, 0, 'steps']];
 const GENDERS = ['Female', 'Male', 'Other'];
 // Saved name => label. Everyone but Simple has a picture in people/
 const AVATARS = ['default' => 'Simple', 'boy' => 'Leo', 'girl' => 'Mia', 'omar' => 'Omar', 'amara' => 'Amara', 'kenji' => 'Kenji', 'sofia' => 'Sofia', 'walter' => 'Walter', 'rose' => 'Rose', 'bruno' => 'Bruno', 'priya' => 'Priya', 'finn' => 'Finn', 'layla' => 'Layla', 'diego' => 'Diego', 'grace' => 'Grace', 'zoe' => 'Zoe', 'nora' => 'Nora'];
