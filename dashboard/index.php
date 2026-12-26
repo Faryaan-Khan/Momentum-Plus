@@ -103,6 +103,7 @@ include 'top.php';
         </section>
         <?php endforeach ?>
 
+        <?php $when = $day < add_days($today, -1) ? 'on ' . day_name($day, $today) : strtolower(day_name($day, $today)) ?>
         <?php // Opens with a click on the sleep box. Left open, it is there again when you come back, before the page is drawn ?>
         <script>
             if (sessionStorage.getItem('nights')) {
@@ -118,8 +119,7 @@ include 'top.php';
                 </nav>
             </div>
             <?php if ($slept): ?>
-            <?php $when = $day < add_days($today, -1) ? 'on ' . day_name($day, $today) : strtolower(day_name($day, $today)) ?>
-            <div class="nights-sum">
+            <div class="sums">
                 <p class="headline"><b><?= round(array_sum($slept) / count($slept), 1) ?> h</b> a night on average</p>
                 <p class="headline"><?= isset($entry['SleepHours']) ? '<b>' . (float) $entry['SleepHours'] . ' h</b>' : 'Not logged' ?> <?= $when ?></p>
             </div>
@@ -149,15 +149,23 @@ include 'top.php';
         <?php fire_box($streak) ?>
         <?php medal_box($habits) ?>
 
-        <section class="card wide column fill">
+        <?php // Every day is a plant: --value is the part of that day's habits that is done, and at 1 it blooms ?>
+        <section class="card full garden">
+            <div class="glade" aria-hidden="true"><b></b><?= str_repeat('<i></i>', 14) ?></div>
             <h2>Habits Completed</h2>
-            <p class="headline"><b><?= $score ?? 0 ?>%</b>
-                <?php if ($before !== null): ?><?php if ($score > $before): ?><i class="up"></i><?php endif ?> <?= $score > $before ? 'up from' : ($score < $before ? 'down from' : 'same as') ?> <?= $before ?>% in the 13 days before
-                <?php else: ?> in the last 13 days<?php endif ?></p>
-            <div class="bars">
-                <?php foreach ($recent as $date): $value = percent($habits, [$date]) ?? 0; ?>
-                <a href="?day=<?= $date ?>" title="<?= day_name($date, $today) . ": $value%" ?>" aria-label="<?= day_name($date, $today) . ": $value%" ?>" <?= $date === $day ? 'aria-current="date"' : '' ?>><span><i style="height:<?= $value ?>%"></i></span><?= substr($date, 8) ?></a>
-                <?php endforeach ?>
+            <div class="sums">
+                <p class="headline"><b><?= $score ?? 0 ?>%</b>
+                    <?php if ($before !== null): ?><?php if ($score > $before): ?><i class="up"></i><?php endif ?> <?= $score > $before ? 'up from' : ($score < $before ? 'down from' : 'same as') ?> <?= $before ?>% in the 13 days before
+                    <?php else: ?> in the last 13 days<?php endif ?></p>
+                <p class="headline"><?= $due ? '<b>' . percent($habits, [$day]) . '%</b>' : 'Nothing to do' ?> <?= $when ?></p>
+            </div>
+            <div class="graph">
+                <?php foreach ([4, 3, 2, 1, 0] as $line): ?><span class="level" style="--y:<?= $line / 4 ?>"><?= 25 * $line ?></span><?php endforeach ?>
+                <div class="plot">
+                    <?php foreach ($recent as $i => $date): [$did, $had] = day_score($habits, $date); $text = $had ? percent($habits, [$date]) . '%' : 'Nothing to do' ?>
+                    <a href="?day=<?= $date ?>" id="plant<?= $date ?>" data-swap aria-label="<?= day_name($date, $today) . ": $text" . ($had ? ", $did of $had habits" : '') ?>" <?= $date === $day ? 'aria-current="date"' : '' ?>><?php if ($had): ?><div class="plant" style="--value:<?= round($did / $had, 3) ?>;--i:<?= $i ?>"><?php foreach (range(1, 12) as $leaf): ?><i style="--at:<?= $leaf * .075 ?>"></i><?php endforeach ?><u></u></div><?php endif ?><span><b><?= $text ?></b><?= $had ? "$did of $had, " : '' ?><?= date('D j M', strtotime($date)) ?></span><small><?= date('j', strtotime($date)) ?></small></a>
+                    <?php endforeach ?>
+                </div>
             </div>
         </section>
 

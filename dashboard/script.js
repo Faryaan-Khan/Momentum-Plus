@@ -200,9 +200,16 @@ addEventListener('click', (event) => {
     refresh(++latest).catch(() => location.reload());
 });
 
-// Runs the sky on the page's own clock, so it does not jump back when a save swaps the page
+// Runs the sky and the garden on the page's own clock, so they do not jump back when a save swaps the page
 function sky() {
-    document.querySelector('.sky')?.getAnimations({ subtree: true }).forEach((move) => { if (move.animationName) move.startTime = 0; });
+    document.querySelectorAll('.sky, .garden').forEach((scene) => scene.getAnimations({ subtree: true }).forEach((move) => { if (move.animationName) move.startTime = 0; }));
+    // The plants grow the first time you see them
+    const plants = document.querySelector('.garden .plot');
+    if (plants && !body.classList.contains('grown')) new IntersectionObserver(([seen], eye) => {
+        if (!seen.isIntersecting) return;
+        body.classList.add('grown');
+        eye.disconnect();
+    }, { threshold: .4 }).observe(plants);
 }
 sky();
 
@@ -252,7 +259,7 @@ function show(page) {
     const focused = document.activeElement;
     // Someone is still typing: their own save refreshes the page next
     if (focused.matches('main input:not([type=checkbox])') && focused.value !== focused.defaultValue) return;
-    const rings = [...document.querySelectorAll('.ring')].map((ring) => ring.style.getPropertyValue('--value'));
+    const rings = [...document.querySelectorAll('.ring, .plant')].map((ring) => ring.matches('.plant') ? getComputedStyle(ring).getPropertyValue('--v') : ring.style.getPropertyValue('--value'));
     for (const part of document.querySelectorAll('[data-live]')) {
         const next = page.getElementById(part.id);
         next.open = part.open;
@@ -260,14 +267,16 @@ function show(page) {
     }
     // Before anything looks at the new page, so the arrow does not turn again
     nights();
-    sky();
-    // Rings move from the old value to the new one
-    document.querySelectorAll('.ring').forEach((ring, i) => {
+    // Rings and plants move from the old value to the new one
+    const news = [...document.querySelectorAll('.ring, .plant')].map((ring, i) => {
         const value = ring.style.getPropertyValue('--value');
         ring.style.setProperty('--value', rings[i] ?? 0);
-        ring.getBoundingClientRect();
-        ring.style.setProperty('--value', value);
+        ring.style.transitionDelay = '0s';
+        return [ring, value];
     });
+    body.getBoundingClientRect();
+    news.forEach(([ring, value]) => ring.style.setProperty('--value', value));
+    sky();
     filter();
     if (wheel !== null) turn(wheel);
     if (focused.id) document.getElementById(focused.id)?.focus({ preventScroll: true });
