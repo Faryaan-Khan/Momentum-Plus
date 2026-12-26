@@ -583,7 +583,8 @@ main > .road { height: auto; width: 100%; max-width: 1350px; justify-self: cente
    Once scrolled they fade at the top too (a browser without scroll timelines leaves that out) */
 @property --up { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @keyframes fade-up { to { --up: 34px; } }
-:is(.todos, .goals, .timeline) { margin-bottom: -24px; padding-bottom: 40px; overflow-y: auto; scrollbar-width: none; -webkit-mask: linear-gradient(transparent, #000 var(--up), #000 calc(100% - 56px), transparent); mask: linear-gradient(transparent, #000 var(--up), #000 calc(100% - 56px), transparent); animation: fade-up linear both; animation-timeline: scroll(self); animation-range: 0 40px; }
+:is(.todos, .goals, .timeline) { margin-bottom: -24px; padding-bottom: 40px; overflow-y: auto; scrollbar-width: none; -webkit-mask: linear-gradient(transparent, #000 var(--up), #000 calc(100% - var(--fade, 56px)), transparent); mask: linear-gradient(transparent, #000 var(--up), #000 calc(100% - var(--fade, 56px)), transparent); animation: fade-up linear both; animation-timeline: scroll(self); animation-range: 0 40px; }
+.todos { animation: none; }
 /* As tall as the boxes beside it */
 .card:has(> .goals) { display: flex; flex-direction: column; }
 .goals { flex: 1 1 0; min-height: 420px; }
@@ -610,8 +611,9 @@ main > .road { height: auto; width: 100%; max-width: 1350px; justify-self: cente
 .todo-head .round { width: 44px; height: 44px; border: 0; background: linear-gradient(var(--deep), var(--deep)) center / 16px 2px no-repeat, linear-gradient(var(--deep), var(--deep)) center / 2px 16px no-repeat, var(--bg); transition: all .3s ease; }
 .todo-head button:hover { transform: translateY(-2px); box-shadow: var(--lifted); }
 .todo-head button:active { transform: scale(.95); box-shadow: var(--pressed); }
-/* Two in a line. The third line shows halfway */
-.todos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; max-height: 238px; margin-top: 14px; padding-top: 4px; }
+/* One line of two shows, and the edge of the next. Scrolling stops on a whole line */
+.todos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; --fade: 26px; max-height: 116px; margin-top: 14px; padding-top: 4px; scroll-snap-type: y mandatory; scroll-padding-top: 4px; }
+.habit { scroll-snap-align: start; }
 .habit { display: flex; align-items: center; gap: 14px; padding: 14px 22px; border-radius: 16px; box-shadow: var(--pressed); color: #111; transition: transform .3s ease; }
 .habit:only-child { grid-column: 1 / -1; }
 .habit:hover { transform: translateY(-2px); }
@@ -845,7 +847,7 @@ dialog select, .fields select { appearance: none; padding-right: 48px; backgroun
     a.award p { font-size: 15px; }
     .card.achievement strong { font-size: 36px; }
     main > .metric { grid-column: 1 / -1; }
-    .todos { grid-template-columns: minmax(0, 1fr); max-height: 380px; }
+    .todos { grid-template-columns: minmax(0, 1fr); max-height: 204px; }
     .goals { flex: none; min-height: 0; max-height: 560px; }
     .pair, .trio { grid-template-columns: 1fr; gap: 22px; }
     .plot span { font-size: 11px; }
