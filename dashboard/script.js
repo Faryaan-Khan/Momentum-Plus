@@ -41,12 +41,25 @@ addEventListener('click', (event) => {
 });
 addEventListener('keydown', (event) => { if (event.key === 'Escape') { closeDropdowns(); closePopups(); document.activeElement.closest('.achievement button')?.blur(); } });
 
-// The highlight in the Daily Log follows the mouse, also when the page scrolls under it
+// The highlight in the Daily Log follows the mouse, also when the page scrolls under it.
+// When the rows rush past it lets go, and it comes back on the right row once they slow down
 let mouse;
+let seen = { y: 0, time: 0, speed: 0, fast: false };
+let settle;
+function follow() {
+    if (!document.querySelector('.glide')) return;
+    clearTimeout(settle);
+    const [y, time] = [mouse ? mouse[1] + scrollY : seen.y, performance.now()];
+    // In pixels per millisecond, evened out over a few events. A row is about 53 pixels high
+    const speed = seen.speed * .6 + Math.abs(y - seen.y) / Math.max(time - seen.time, 8) * .4;
+    seen = { y, time, speed, fast: speed > (seen.fast ? .6 : 1.4) };
+    glide();
+    settle = setTimeout(() => { seen.speed = 0; seen.fast = false; glide(); }, 90);
+}
 function glide() {
     const bar = document.querySelector('.glide');
     if (!bar) return;
-    const row = mouse && document.elementFromPoint(...mouse)?.closest('tbody tr');
+    const row = mouse && !seen.fast && document.elementFromPoint(...mouse)?.closest('tbody tr');
     const old = document.querySelector('tr.over');
     if (row === old) return;
     old?.classList.remove('over');
@@ -58,8 +71,8 @@ function glide() {
     Object.assign(bar.style, { width: `${row.offsetWidth}px`, height: `${row.offsetHeight}px`, transform: `translateY(${row.offsetTop}px)` });
     if (!old) { bar.getBoundingClientRect(); bar.style.transition = ''; }
 }
-addEventListener('pointermove', (event) => { mouse = event.pointerType === 'mouse' && [event.clientX, event.clientY]; glide(); });
-addEventListener('scroll', glide, { passive: true });
+addEventListener('pointermove', (event) => { mouse = event.pointerType === 'mouse' && [event.clientX, event.clientY]; follow(); });
+addEventListener('scroll', follow, { passive: true });
 document.documentElement.addEventListener('pointerleave', () => { mouse = null; glide(); });
 
 // A clicked day stays pressed in until another one, or itself, is clicked
