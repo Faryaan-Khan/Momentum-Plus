@@ -288,7 +288,7 @@ for (const visit of ['pointerover', 'focusin']) addEventListener(visit, ({ targe
 let typing = false;
 let moving = false;
 function sky() {
-    document.querySelectorAll('.sky, .garden, .alps').forEach((scene) => scene.getAnimations({ subtree: true }).forEach((move) => { if (move.animationName) move.startTime = 0; }));
+    document.querySelectorAll('.night, .garden, .alps').forEach((scene) => scene.getAnimations({ subtree: true }).forEach((move) => { if (move.animationName) move.startTime = 0; }));
     place();
     trees();
     // The trees grow once the garden is open and you see them

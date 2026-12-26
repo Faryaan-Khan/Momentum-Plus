@@ -120,7 +120,7 @@ include 'top.php';
 
         <?php $when = $day < add_days($today, -1) ? 'on ' . day_name($day, $today) : strtolower(day_name($day, $today)) ?>
         <?php opened('nights') ?>
-        <section class="card full sky" id="nights">
+        <section class="card full night" id="nights">
             <div class="heaven" aria-hidden="true"><div><?php readfile('shimmer.html') ?></div><b></b></div>
             <div class="row"><h2>Hours Slept</h2>
                 <nav class="ranges" aria-label="Days to show">
