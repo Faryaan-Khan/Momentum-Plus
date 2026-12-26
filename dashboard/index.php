@@ -227,15 +227,20 @@ include 'top.php';
         <div class="column half">
             <section class="card">
                 <h2>Upcoming Badges</h2>
-                <?php foreach (array_slice($goals, 0, 3) as $goal): ?>
+                <?php if ($goals): ?>
+                <div class="goals" tabindex="0" role="region" aria-label="Upcoming badges">
+                <?php foreach ($goals as $goal): $metal = strtolower($goal['badge']) ?>
                 <article class="goal">
-                    <span class="tag"><?= $goal['badge'] ?></span>
+                    <span class="tag <?= $metal ?>"><?= $goal['badge'] ?></span>
                     <h3><?= e($goal['habit']['Name']) ?></h3>
                     <p><?= icon('calendar') . $goal['left'] . ($goal['left'] === 1 ? ' day' : ' days') ?> to go</p>
-                    <div><span class="bolt"><?= icon('bolt') ?></span><p>Yours by<b><?= date('j F', strtotime($goal['date'])) ?></b></p></div>
+                    <div><img src="medal-<?= $metal ?>.svg" alt=""><p>Yours by<b><?= date('j F', strtotime($goal['date'])) ?></b></p></div>
                 </article>
                 <?php endforeach ?>
-                <?php if (!$goals): ?><p class="empty">Your next badges will show here.</p><?php endif ?>
+                </div>
+                <?php else: ?>
+                <p class="empty">Your next badges will show here.</p>
+                <?php endif ?>
             </section>
             <section class="card">
                 <h2>Recent Activity</h2>

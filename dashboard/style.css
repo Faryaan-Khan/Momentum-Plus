@@ -579,6 +579,9 @@ main > .road { height: auto; width: 100%; max-width: 1350px; justify-self: cente
 .embers i:nth-child(14) { --n: 2; }
 .embers i:nth-child(15) { --n: 9; }
 .embers i:nth-child(16) { --n: 0; }
+/* Lists that scroll fade out at the bottom, as a hint that there is more. The last one stops above the fade */
+:is(.goals, .timeline) { margin-bottom: -24px; padding-bottom: 40px; overflow-y: auto; scrollbar-width: none; -webkit-mask: linear-gradient(#000 calc(100% - 56px), transparent); mask: linear-gradient(#000 calc(100% - 56px), transparent); }
+.goals { max-height: 560px; }
 .goal { padding: 24px 0; border-bottom: 1px solid #d5dae2; }
 .goal:last-child { border: 0; padding-bottom: 0; }
 .goal h3 { font-size: 19px; font-weight: 500; }
@@ -586,9 +589,12 @@ main > .road { height: auto; width: 100%; max-width: 1350px; justify-self: cente
 .goal > p .icon { width: 18px; }
 .goal > div { display: flex; align-items: center; gap: 16px; }
 .goal b { display: block; font-weight: 600; color: #111; }
-.tag { color: #8a00b8; font-weight: 500; }
-.bolt { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, #7a18d6, var(--purple)); color: #fff; box-shadow: var(--raised); }
-.timeline { position: relative; max-height: 360px; margin-top: 20px; overflow-y: auto; }
+.tag { display: block; width: fit-content; font-weight: 600; background: linear-gradient(90deg, #7a4019, #b0662f); background-clip: text; color: transparent; }
+.tag.silver { background-image: linear-gradient(90deg, #4f596c, #7c879b); }
+.tag.gold { background-image: linear-gradient(90deg, #7d5200, #b07c0c); }
+/* The badge is grey until it is earned, as on the Rewards page */
+.goal img { width: 62px; margin-left: -9px; filter: grayscale(.7); opacity: .45; }
+.timeline { position: relative; max-height: 376px; margin-top: 20px; }
 .timeline li { position: relative; margin: 0 0 14px 34px; padding: 14px 18px; border-radius: 8px; background: color-mix(in srgb, var(--c) 9%, #fff); }
 .timeline li::before { content: ''; position: absolute; left: -31px; top: 16px; width: 18px; height: 18px; border-radius: 50%; background: var(--c); border: 4px solid #fff; z-index: 1; }
 .timeline li::after { content: ''; position: absolute; left: -23px; top: 20px; bottom: -34px; width: 2px; background: #dde1e7; }
