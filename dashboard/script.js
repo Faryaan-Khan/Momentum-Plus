@@ -51,10 +51,10 @@ function follow() {
     clearTimeout(settle);
     const [y, time] = [mouse ? mouse[1] + scrollY : seen.y, performance.now()];
     // In pixels per millisecond, evened out over a few events. A row is about 53 pixels high
-    const speed = seen.speed * .6 + Math.abs(y - seen.y) / Math.max(time - seen.time, 8) * .4;
-    seen = { y, time, speed, fast: speed > (seen.fast ? .6 : 1.4) };
+    const speed = seen.speed * .4 + Math.abs(y - seen.y) / Math.max(time - seen.time, 8) * .6;
+    seen = { y, time, speed, fast: speed > (seen.fast ? .25 : .5) };
     glide();
-    settle = setTimeout(() => { seen.speed = 0; seen.fast = false; glide(); }, 90);
+    settle = setTimeout(() => { seen.speed = 0; seen.fast = false; glide(); }, 140);
 }
 function glide() {
     const bar = document.querySelector('.glide');
