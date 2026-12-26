@@ -607,8 +607,10 @@ main > .road { height: auto; width: 100%; max-width: 1350px; justify-self: cente
 .timeline h3:first-child { margin-top: 4px; }
 .timeline ul { border-radius: 18px; background: #fbfcfd; }
 .timeline li { position: relative; display: flex; align-items: center; gap: 14px; padding: 10px 16px; }
-.timeline li + li::before { content: ''; position: absolute; left: 66px; right: 0; top: 0; height: 1px; background: rgba(60, 60, 90, .12); }
-.timeline .icon { width: 36px; height: 36px; padding: 7px; border-radius: 9px; background: linear-gradient(color-mix(in srgb, var(--c) 66%, #a9adbd), color-mix(in srgb, var(--c) 72%, #2c2c44)); color: #fff; stroke-width: 2.2; }
+.timeline li + li::before { content: ''; position: absolute; left: 74px; right: 0; top: 0; height: 1px; background: rgba(60, 60, 90, .12); }
+/* Small blocks of the same crystal as mood, sleep, water and steps, with a frosted picture inside */
+.timeline .icon { width: 44px; height: 44px; padding: 8px; border-radius: 13px; color: #fff; stroke-width: 1.5; background: linear-gradient(122deg, rgba(255, 255, 255, .34), rgba(255, 255, 255, .08) 38%, transparent 38.5%), radial-gradient(circle at 78% 88%, color-mix(in srgb, var(--c) 50%, #d9b3bd), transparent 62%), linear-gradient(150deg, color-mix(in srgb, var(--c) 52%, #1d1950), color-mix(in srgb, var(--c) 62%, #5f5480)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5), inset 0 0 0 3px rgba(255, 255, 255, .16), inset 0 -6px 8px -4px rgba(255, 255, 255, .35), 0 6px 9px -4px color-mix(in srgb, var(--c) 60%, #1d1950); }
+.timeline use { filter: drop-shadow(0 1.5px 1px rgba(0, 0, 0, .35)); }
 .timeline p { flex: 1; min-width: 0; line-height: 1.35; overflow-wrap: anywhere; }
 .timeline b { display: block; font-weight: 500; color: #111; }
 .timeline small, .timeline span { font-size: 13px; color: var(--muted); }

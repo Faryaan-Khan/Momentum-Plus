@@ -18,7 +18,7 @@ const FIRES = ['Spark' => 1, 'Flame' => 7, 'Blaze' => 30, 'Inferno' => 100, 'Nov
 const LATE_DAYS = 3;
 const CATEGORIES = ['Fitness' => 'amber', 'Study' => 'purple', 'Sleep' => 'red', 'Nutrition' => 'blue', 'Mindfulness' => 'pink', 'Productivity' => 'green'];
 // The small pictures in Recent Activity. An exercise that is not here gets a heart
-const CATEGORY_ICONS = ['Fitness' => 'weights', 'Study' => 'book', 'Sleep' => 'moon', 'Nutrition' => 'food', 'Mindfulness' => 'lotus', 'Productivity' => 'list'];
+const CATEGORY_ICONS = ['Fitness' => 'weights', 'Study' => 'book', 'Sleep' => 'moon', 'Nutrition' => 'food', 'Mindfulness' => 'lotus', 'Productivity' => 'tasks'];
 const EXERCISE_ICONS = ['running' => 'run', 'walking' => 'walk', 'cycling' => 'cycle', 'swimming' => 'swim', 'yoga' => 'yoga', 'gym' => 'weights', 'football' => 'ball'];
 const MOODS = [1 => 'Awful', 'Bad', 'Okay', 'Good', 'Great'];
 // The most a day can hold, and how many decimals the database keeps
