@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Momentum+ components</title>
-<meta name="description" content="Try the Momentum+ dashboard, fitness boxes, calendar, fires, medals, roads, badges, buttons and form boxes.">
+<meta name="description" content="Try the Momentum+ dashboard, fitness boxes, smartwatch, calendar, fires, medals, roads, badges, buttons and form boxes.">
 <link rel="icon" href="../dashboard/logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <!-- The site's own styles, so this page always matches the real one -->
@@ -39,7 +39,7 @@
     <section id="dashboard">
         <h2>Dashboard</h2>
         <div class="roads">
-            <a href="dashboard.html" style="grid-column: 1 / -1; background-image: url(../dashboard/glass-target.svg); background-position: 50% 62%; background-size: 100% 318%">Try the dashboard: moods, a blossom globe, a stadium and their graphs</a>
+            <a href="dashboard.html" style="grid-column: 1 / -1; background-image: url(../dashboard/glass-target.svg); background-position: 50% 62%; background-size: 100% 318%">Try the dashboard: moods, a lagoon, a walk over the dunes and more graphs</a>
         </div>
     </section>
 
@@ -66,27 +66,80 @@
                 <section class="card award sky"><svg class="frame pulse" aria-hidden="true"><defs><linearGradient id="pu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:#9ad4ff"/><stop offset="0.5" style="stop-color:#3f9be8"/><stop offset="1" style="stop-color:#1d6fb8"/></linearGradient></defs><svg x="0" y="0" overflow="visible"><g transform="scale(1 -1)"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="#1d6fb8" stroke-opacity=".16" stroke-width="6" d="M170 -11H132L128 -14L124 -11H116L112 -8L105 -25L97 -5L92 -11H62L58 -15L54 -11H38Q11 -11 11 -38V-66L15 -70L11 -74V-82L8 -86L25 -93L5 -101L11 -106V-132L16 -136L11 -140V-174"/><path stroke="url(#pu)" stroke-width="2.400" d="M170 -11H132L128 -14L124 -11H116L112 -8L105 -25L97 -5L92 -11H62L58 -15L54 -11H38Q11 -11 11 -38V-66L15 -70L11 -74V-82L8 -86L25 -93L5 -101L11 -106V-132L16 -136L11 -140V-174"/><path class="glint" pathLength="1" stroke="#fff" stroke-width="3" d="M170 -11H132L128 -14L124 -11H116L112 -8L105 -25L97 -5L92 -11H62L58 -15L54 -11H38Q11 -11 11 -38V-66L15 -70L11 -74V-82L8 -86L25 -93L5 -101L11 -106V-132L16 -136L11 -140V-174"/></g></g></svg><svg x="100%" y="100%" overflow="visible"><g transform="scale(-1 1)"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="#1d6fb8" stroke-opacity=".16" stroke-width="6" d="M170 -11H132L128 -14L124 -11H116L112 -8L105 -25L97 -5L92 -11H62L58 -15L54 -11H38Q11 -11 11 -38V-66L15 -70L11 -74V-82L8 -86L25 -93L5 -101L11 -106V-132L16 -136L11 -140V-174"/><path stroke="url(#pu)" stroke-width="2.400" d="M170 -11H132L128 -14L124 -11H116L112 -8L105 -25L97 -5L92 -11H62L58 -15L54 -11H38Q11 -11 11 -38V-66L15 -70L11 -74V-82L8 -86L25 -93L5 -101L11 -106V-132L16 -136L11 -140V-174"/><path class="glint" pathLength="1" stroke="#fff" stroke-width="3" d="M170 -11H132L128 -14L124 -11H116L112 -8L105 -25L97 -5L92 -11H62L58 -15L54 -11H38Q11 -11 11 -38V-66L15 -70L11 -74V-82L8 -86L25 -93L5 -101L11 -106V-132L16 -136L11 -140V-174"/></g></g></svg></svg>
 <span class="emblem"><img src="../dashboard/fit-gauge.svg" alt=""></span><strong data-count >8150</strong><p>Steps a day</p></section>
         </div>
+        <section class="card wide wrist" style="margin-top: 30px">
+            <div class="orbit" aria-hidden="true"></div>
+            <h2>Activity Minutes</h2>
+            <div class="tally">
+                <p>This week</p>
+                <div class="digits" role="img" aria-label="270"><span><i style="--d:2;--i:0">0 1 2 3 4 5 6 7 8 9</i></span><span><i style="--d:7;--i:1">0 1 2 3 4 5 6 7 8 9</i></span><span><i style="--d:0;--i:2">0 1 2 3 4 5 6 7 8 9</i></span></div>
+                <p><b>minutes</b></p>
+            </div>
+            <div class="watch">
+                <button type="button" class="crown" aria-label="Show 30 days"></button>
+                <p><b>Last 7 days</b><time></time></p>
+                <ul>
+                                        <li class="heat0" ><i style="--value:0"></i><b >0</b><small>Sat 28</small></li>
+                                        <li class="heat0" ><i style="--value:0"></i><b >0</b><small>Sun 29</small></li>
+                                        <li class="heat0" ><i style="--value:0.75"></i><b >45</b><small>Mon 30</small></li>
+                                        <li class="heat0" ><i style="--value:0"></i><b >0</b><small>Tue 1</small></li>
+                                        <li class="heat0" ><i style="--value:0"></i><b >0</b><small>Wed 2</small></li>
+                                        <li class="heat1" ><i style="--value:0.25"></i><b >75</b><small>Thu 3</small></li>
+                                        <li class="heat0" ><i style="--value:0"></i><b >0</b><small>Fri 4</small></li>
+                                        <li class="heat0" ><i style="--value:0.667"></i><b >40</b><small>Sat 5</small></li>
+                                        <li class="heat0" ><i style="--value:0"></i><b >0</b><small>Sun 6</small></li>
+                                        <li class="heat0" ><i style="--value:0"></i><b >0</b><small>Mon 7</small></li>
+                                        <li class="heat1" ><i style="--value:0.5"></i><b >90</b><small>Tue 8</small></li>
+                                        <li class="heat0" ><i style="--value:0"></i><b >0</b><small>Wed 9</small></li>
+                                        <li class="heat0" ><i style="--value:0"></i><b >0</b><small>Thu 10</small></li>
+                                        <li class="heat0" ><i style="--value:0.417"></i><b >25</b><small>Fri 11</small></li>
+                                        <li class="heat0" ><i style="--value:0.5"></i><b >30</b><small>Sat 12</small></li>
+                                        <li class="heat0" ><i style="--value:0"></i><b >0</b><small>Sun 13</small></li>
+                                        <li class="heat0" ><i style="--value:1"></i><b >60</b><small>Mon 14</small></li>
+                                        <li class="heat0" ><i style="--value:0"></i><b >0</b><small>Tue 15</small></li>
+                                        <li class="heat0" ><i style="--value:0.833"></i><b >50</b><small>Wed 16</small></li>
+                                        <li class="heat0" ><i style="--value:0"></i><b >0</b><small>Thu 17</small></li>
+                                        <li class="heat0" ><i style="--value:0.667"></i><b >40</b><small>Fri 18</small></li>
+                                        <li class="heat0" ><i style="--value:0"></i><b >0</b><small>Sat 19</small></li>
+                                        <li class="heat0" ><i style="--value:0.5"></i><b >30</b><small>Sun 20</small></li>
+                                        <li class="heat0" ><i style="--value:1"></i><b >60</b><small>Mon 21</small></li>
+                                        <li class="heat0" ><i style="--value:0"></i><b >0</b><small>Tue 22</small></li>
+                                        <li class="heat0" ><i style="--value:0.5"></i><b >30</b><small>Wed 23</small></li>
+                                        <li class="heat0" ><i style="--value:0.75"></i><b >45</b><small>Thu 24</small></li>
+                                        <li class="heat0" ><i style="--value:1"></i><b >60</b><small>Fri 25</small></li>
+                                        <li class="heat0" ><i style="--value:0.75"></i><b >45</b><small>Sat 26</small></li>
+                                        <li class="heat0" aria-current="date"><i style="--value:0.5"></i><b >30</b><small>Sun 27</small></li>
+                                    </ul>
+            </div>
+            <div class="tally">
+                <div >
+                    <p>Most active</p>
+                    <div class="digits when"><span>Fri</span><span>25</span></div>
+                    <p><b>60 min</b></p>
+                </div>
+                <p hidden>Log an activity to start your first circle.</p>
+            </div>
+        </section>
         <div class="card" style="margin-top: 30px">
             <h2>Pick an activity and a day</h2>
-            <div class="fields">
+            <form class="fields" onsubmit="return false">
                 <div class="pick">
-                    <label>Activity<input name="name" required maxlength="50" placeholder="Pick one or type your own" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="names"></label>
+                    <label>Activity<input name="name" required pattern=".*\S.*" maxlength="50" placeholder="Pick one or type your own" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="names"></label>
                     <div class="pop"><ul id="names" role="listbox" aria-label="Activities">
-                                                <li class="clay" id="name-099410f601830a2873dd98ea0acf711d" role="option"><svg class="icon" aria-hidden="true"><use href="#icon-walk"/></svg><b>Walking</b></li>
-                                                <li class="teal" id="name-190e678e13b41dd6757f4de34946ff87" role="option"><svg class="icon" aria-hidden="true"><use href="#icon-cycle"/></svg><b>Cycling</b></li>
-                                                <li class="sky" id="name-f853b10af73a04a4c8b35b2ade1f40b9" role="option"><svg class="icon" aria-hidden="true"><use href="#icon-swim"/></svg><b>Swimming</b></li>
-                                                <li class="lime" id="name-37b4e2d82900d5e94b8da524fbeb33c0" role="option"><svg class="icon" aria-hidden="true"><use href="#icon-ball"/></svg><b>Football</b></li>
-                                                <li class="coral" id="name-75101dcdfc88455bcafc9e53e0b06689" role="option"><svg class="icon" aria-hidden="true"><use href="#icon-run"/></svg><b>Running</b></li>
-                                                <li class="iris" id="name-807659cd883fc0a63f6ce615893b3558" role="option"><svg class="icon" aria-hidden="true"><use href="#icon-yoga"/></svg><b>Yoga</b></li>
-                                                <li class="slate" id="name-e4d81f13f96fb9bc905f4ad89615032b" role="option"><svg class="icon" aria-hidden="true"><use href="#icon-kettlebell"/></svg><b>Gym</b></li>
-                                                <li class="rose" id="name-4684c60ddc71bc393a1bf007f5452372" role="option"><svg class="icon" aria-hidden="true"><use href="#icon-heart"/></svg><b>Boxing</b></li>
+                                                <li class="coral" id="name-75101dcdfc88455bcafc9e53e0b06689" role="option" data-minutes="30"><svg class="icon" aria-hidden="true"><use href="#icon-run"/></svg><b>Running</b></li>
+                                                <li class="clay" id="name-099410f601830a2873dd98ea0acf711d" role="option" data-minutes="50"><svg class="icon" aria-hidden="true"><use href="#icon-walk"/></svg><b>Walking</b></li>
+                                                <li class="teal" id="name-190e678e13b41dd6757f4de34946ff87" role="option" data-minutes="60"><svg class="icon" aria-hidden="true"><use href="#icon-cycle"/></svg><b>Cycling</b></li>
+                                                <li class="sky" id="name-f853b10af73a04a4c8b35b2ade1f40b9" role="option" data-minutes="30"><svg class="icon" aria-hidden="true"><use href="#icon-swim"/></svg><b>Swimming</b></li>
+                                                <li class="lime" id="name-37b4e2d82900d5e94b8da524fbeb33c0" role="option" data-minutes="60"><svg class="icon" aria-hidden="true"><use href="#icon-ball"/></svg><b>Football</b></li>
+                                                <li class="iris" id="name-807659cd883fc0a63f6ce615893b3558" role="option" data-minutes="45"><svg class="icon" aria-hidden="true"><use href="#icon-yoga"/></svg><b>Yoga</b></li>
+                                                <li class="slate" id="name-e4d81f13f96fb9bc905f4ad89615032b" role="option" data-minutes="45"><svg class="icon" aria-hidden="true"><use href="#icon-kettlebell"/></svg><b>Gym</b></li>
+                                                <li class="rose" id="name-4684c60ddc71bc393a1bf007f5452372" role="option" data-minutes="30"><svg class="icon" aria-hidden="true"><use href="#icon-heart"/></svg><b>Boxing</b></li>
                                             </ul></div>
                 </div>
                 <div class="pick">
-                    <label>Day<input type="date" name="day" readonly aria-expanded="false" min="2000-01-01" max="2026-12-27" value="2026-12-27"></label>
+                    <label>Day<input type="date" name="day" readonly aria-expanded="false" min="2026-11-28" max="2026-12-27" value="2026-12-27"></label>
                     <div class="pop calendar" role="group" aria-label="Choose a day"></div>
                 </div>
-            </div>
+            </form>
         </div>
     </section>
     <!-- /fitness -->

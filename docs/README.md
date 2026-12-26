@@ -1,6 +1,6 @@
 # Gallery
 
-Every page and component of Momentum+ v0.7. The data comes from a demo account.
+Every page and component of Momentum+ v0.8. The data comes from a demo account.
 
 **[Try the components yourself](https://faryaan-khan.github.io/Momentum-Plus/demo/)**: hover, press and type in your browser. Nothing to install.
 
@@ -10,9 +10,21 @@ Every page and component of Momentum+ v0.7. The data comes from a demo account.
 
 ![Four glass boxes: a pink sky for mood, a night sky for sleep, the sea for water and a sunset for steps](gallery/day-cards.png)
 
+### How You Felt
+
+![Every day is a paper lantern in the evening sky, higher on better days](gallery/mood.png)
+
 ### Hours Slept
 
 ![Nights as stars on a dusk sky, joined by a line](gallery/sleep.png)
+
+### Water Drunk
+
+![An underwater lagoon where every day is a glowing jellyfish, higher with more water](gallery/water.png)
+
+### Daily Steps
+
+![Footprints walk over desert dunes from day to day, with faint tracks of others around them](gallery/steps.png)
 
 ### Today's Target
 
@@ -41,6 +53,10 @@ Every page and component of Momentum+ v0.7. The data comes from a demo account.
 ### Fitness boxes
 
 ![A stopwatch, a kettlebell, a running shoe and a gauge, each with its own edge](gallery/fitness-boxes.png)
+
+### Smartwatch
+
+![Every day is a circle on a smartwatch: a full circle is 60 minutes](gallery/watch.png)
 
 ### List of activities
 

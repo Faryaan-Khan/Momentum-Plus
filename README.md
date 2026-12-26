@@ -19,6 +19,10 @@ A habit tracker with a soft, neumorphic interface, built with PHP and MySQL.
 
 ![Active Minutes: every day is a mountain, higher with more minutes](docs/gallery/mountains.png)
 
+![Water Drunk: an underwater lagoon where every day is a jellyfish, higher with more water](docs/gallery/water.png)
+
+![Daily Steps: footprints walk over desert dunes from day to day](docs/gallery/steps.png)
+
 ![The Streak Journey, with the user's picture just past Inferno](docs/fire-road.png)
 
 ## Features
@@ -28,13 +32,14 @@ A habit tracker with a soft, neumorphic interface, built with PHP and MySQL.
 | Sign-up, login and logout | Ready |
 | Google login | Built, needs its keys (see [Google login](#google-login)) |
 | Setup for hosting on Render | Ready, [not online yet](https://github.com/Faryaan-Khan/Momentum-Plus/issues/5) |
-| Dashboard with a glass globe for today, a stadium for your week, and a garden, mountains and a night sky as graphs | Ready |
+| Dashboard with a glass globe for today, a stadium for your week, and a graph for everything: a garden, mountains, a night sky, lanterns, a lagoon and a walk over the dunes | Ready |
 | Notifications for habits, badges and weekly results | Ready |
 | Profile with 16 pictures or your own, details, email and password | Ready |
 | Habits: add, edit, delete, tick off or skip | Ready |
 | Mood, sleep, water and steps, saved in one tap | Ready |
 | Filling in days you forgot (habits up to 3 days back) | Ready |
-| Fitness log with its own calendar and a list that remembers your activities | Ready |
+| Fitness log with a smartwatch for your minutes, its own calendar and a list that remembers your activities | Ready |
+| What you do most comes first in your lists | Ready |
 | Streaks, and Bronze, Silver and Gold badges | Ready |
 | Six streak fires and four medals, each with a journey that shows how far you are | Ready |
 
@@ -124,13 +129,14 @@ sh tests/login.sh http://localhost/momentum-plus
 | December 2026 | Streak fires, medals and their roads: [v0.5](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.5) |
 | December 2026 | A living dashboard: [v0.6](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.6) |
 | December 2026 | A stadium, mountains and a new Fitness page: [v0.7](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.7) |
+| December 2026 | A lagoon, a desert walk, lanterns and a smartwatch: [v0.8](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.8) |
 | Next | v1.0: all design changes and the live site |
 
 ### Versions
 
-| [v0.0.1](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.0.1): first prototype | [v0.1.0](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.1.0): the habit tracker | [v0.2](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.2): better login | [v0.3](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.3): profile | [v0.4](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.4): metal badges | [v0.5](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.5): fires and roads | [v0.6](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.6): living dashboard | [v0.7](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.7): stadium and mountains |
-|---|---|---|---|---|---|---|---|
-| <img src="https://github.com/Faryaan-Khan/Momentum-Plus/raw/v0.0.1/docs/v0.0.1-prototype-login.png" alt="The orange login page of v0.0.1" width="400"> | <img src="https://github.com/Faryaan-Khan/Momentum-Plus/raw/v0.1.0/docs/dashboard.png" alt="The purple dashboard of v0.1.0" width="400"> | <img src="https://github.com/Faryaan-Khan/Momentum-Plus/raw/v0.2/docs/login.png" alt="The login and sign-up pages of v0.2" width="400"> | <img src="https://github.com/Faryaan-Khan/Momentum-Plus/raw/v0.3/docs/profile.png" alt="The profile page of v0.3" width="400"> | <img src="https://github.com/Faryaan-Khan/Momentum-Plus/raw/v0.4/docs/rewards.png" alt="The Rewards page of v0.4" width="400"> | <img src="https://github.com/Faryaan-Khan/Momentum-Plus/raw/v0.5/docs/dashboard.png" alt="The dashboard of v0.5 with a purple fire and a silver medal" width="400"> | <img src="https://github.com/Faryaan-Khan/Momentum-Plus/raw/v0.6/docs/dashboard.png" alt="The dashboard of v0.6 with glass boxes and a globe of blossom" width="400"> | <img src="https://github.com/Faryaan-Khan/Momentum-Plus/raw/v0.7/docs/gallery/dashboard.png" alt="The dashboard of v0.7 with a globe of blossom next to a stadium" width="400"> |
+| [v0.0.1](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.0.1): first prototype | [v0.1.0](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.1.0): the habit tracker | [v0.2](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.2): better login | [v0.3](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.3): profile | [v0.4](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.4): metal badges | [v0.5](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.5): fires and roads | [v0.6](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.6): living dashboard | [v0.7](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.7): stadium and mountains | [v0.8](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.8): lagoon and desert |
+|---|---|---|---|---|---|---|---|---|
+| <img src="https://github.com/Faryaan-Khan/Momentum-Plus/raw/v0.0.1/docs/v0.0.1-prototype-login.png" alt="The orange login page of v0.0.1" width="400"> | <img src="https://github.com/Faryaan-Khan/Momentum-Plus/raw/v0.1.0/docs/dashboard.png" alt="The purple dashboard of v0.1.0" width="400"> | <img src="https://github.com/Faryaan-Khan/Momentum-Plus/raw/v0.2/docs/login.png" alt="The login and sign-up pages of v0.2" width="400"> | <img src="https://github.com/Faryaan-Khan/Momentum-Plus/raw/v0.3/docs/profile.png" alt="The profile page of v0.3" width="400"> | <img src="https://github.com/Faryaan-Khan/Momentum-Plus/raw/v0.4/docs/rewards.png" alt="The Rewards page of v0.4" width="400"> | <img src="https://github.com/Faryaan-Khan/Momentum-Plus/raw/v0.5/docs/dashboard.png" alt="The dashboard of v0.5 with a purple fire and a silver medal" width="400"> | <img src="https://github.com/Faryaan-Khan/Momentum-Plus/raw/v0.6/docs/dashboard.png" alt="The dashboard of v0.6 with glass boxes and a globe of blossom" width="400"> | <img src="https://github.com/Faryaan-Khan/Momentum-Plus/raw/v0.7/docs/gallery/dashboard.png" alt="The dashboard of v0.7 with a globe of blossom next to a stadium" width="400"> | <img src="https://github.com/Faryaan-Khan/Momentum-Plus/raw/v0.8/docs/gallery/water.png" alt="The water graph of v0.8: jellyfish in a lagoon" width="400"> |
 
 ## Credits
 
