@@ -66,7 +66,7 @@ function medal_card(array $habits) {
 
 // The two boxes on top of the dashboard. A click opens their road
 function road_box($link, $class, $frame, $picture, $name, $count, $text, $bar) { ?>
-        <a class="card award achievement <?= $class ?>" href="<?= $link ?>"><?= $frame ?><?= $picture ?><h3><?= $name ?></h3><p><strong data-count><?= $count ?></strong> <?= $text ?></p><div class="bar <?= $class ?>" style="--value:<?= $bar ?>"></div></a>
+        <a class="card award achievement <?= $class ?>" id="box-<?= basename($link, '.php') ?>" href="<?= $link ?>"><?= $frame ?><?= $picture ?><h3><?= $name ?></h3><p><strong data-count><?= $count ?></strong> <?= $text ?></p><div class="bar <?= $class ?>" style="--value:<?= $bar ?>"></div></a>
 <?php }
 
 function fire_box($streak) {

@@ -161,12 +161,6 @@ function say(message, good) {
     hideToast = setTimeout(() => { toast.className = ''; }, 4000);
 }
 
-function filter() {
-    const query = search.value.trim().toLowerCase();
-    for (const item of document.querySelectorAll('[data-search]')) item.hidden = !item.textContent.toLowerCase().includes(query);
-}
-search.addEventListener('input', filter);
-
 // Saves, then swaps in the page the server now shows, so every number stays correct
 async function save(values, form) {
     const turn = ++latest;
@@ -818,7 +812,7 @@ function show(page) {
     place(lefts);
     for (const [id, top] of tops) if (document.getElementById(id)) document.getElementById(id).scrollTop = top;
     sky();
-    filter();
+    if (search.closest('.open')) find();
     if (wheel !== null) turn(wheel);
     if (focused.id) document.getElementById(focused.id)?.focus({ preventScroll: true });
 }
@@ -1059,10 +1053,10 @@ addEventListener('click', (event) => {
 });
 
 // A number that is too high turns red, and in a form also a box that is empty or not right
-const wrong = (input) => Boolean((input.form && !input.validity.valid) || (input.dataset.max && !(Number(input.value.replace(',', '.')) <= input.dataset.max)));
+const wrong = (input) => Boolean((input === search && lost) || (input.form && !input.validity.valid) || (input.dataset.max && !(Number(input.value.replace(',', '.')) <= input.dataset.max)));
 function shake(input) {
     input.setAttribute('aria-invalid', true);
-    input.animate(calm ? [] : { transform: [0, -7, 7, -5, 5, -2, 0].map((x) => `translateX(${x}px)`) }, 450)
+    (input.closest('.search') ?? input).animate(calm ? [] : { transform: [0, -7, 7, -5, 5, -2, 0].map((x) => `translateX(${x}px)`) }, 450)
         .onfinish = () => input.setAttribute('aria-invalid', wrong(input));
 }
 // The whole number is picked on every visit, so typing starts a new one and the cursor never lands in the middle.
@@ -1128,6 +1122,7 @@ function openPick(pick) {
     if (pick.classList.contains('open')) return;
     const input = pick.querySelector('input');
     if (input.type === 'date') month(pick, input.value);
+    else if (input === search) find();
     else if (!narrow(pick, '')) return;
     pick.classList.add('open');
     input.setAttribute('aria-expanded', true);
@@ -1141,7 +1136,7 @@ function narrow(pick, text) {
     return [...pick.querySelectorAll('li')].filter((li) => !(li.hidden = !li.textContent.toLowerCase().includes(text.trim().toLowerCase()))).length;
 }
 function choose(pick, li) {
-    pick.querySelectorAll('li').forEach((other) => other.setAttribute('aria-selected', other === li));
+    pick.querySelectorAll('[role=option]').forEach((other) => other.setAttribute('aria-selected', other === li));
     pick.querySelector('input').setAttribute('aria-activedescendant', li?.id ?? '');
     li?.scrollIntoView({ block: 'nearest' });
 }
@@ -1187,9 +1182,10 @@ addEventListener('mousedown', (event) => { if (event.target.closest('.pick ul'))
 addEventListener('click', ({ target }) => {
     const pick = target.closest('.pick');
     if (!pick) return;
-    const li = target.closest('li');
+    const li = target.closest('[role=option]');
     const { date, month: to } = target.dataset;
     if (target.matches('input')) openPick(pick);
+    else if (li?.dataset.link) go(li);
     else if (li) take(pick, li.textContent.trim());
     else if (date) take(pick, date);
     else if (to) {
@@ -1204,6 +1200,7 @@ addEventListener('input', ({ target }) => {
     const pick = target.closest('.pick');
     if (!pick || target.type === 'date') return;
     openPick(pick);
+    if (target === search) return find();
     fillMinutes(pick, target.value);
     if (!narrow(pick, target.value)) closePicks();
 });
@@ -1215,6 +1212,7 @@ addEventListener('keydown', (event) => {
     if (key === 'Escape' && open) {
         // Closes the list, not the form around it
         event.preventDefault();
+        if (target === search) return closePicks();
         return take(pick, pick.querySelector('input').value);
     }
     if (target.type === 'date') {
@@ -1234,7 +1232,7 @@ addEventListener('keydown', (event) => {
         return pick.querySelector(`[data-date="${day}"]`).focus();
     }
     if (!target.matches('input')) return;
-    const shown = [...pick.querySelectorAll('li:not([hidden])')];
+    const shown = [...pick.querySelectorAll('[role=option]:not([hidden])')];
     const now = shown.findIndex((li) => li.getAttribute('aria-selected') === 'true');
     if (key === 'ArrowDown' || key === 'ArrowUp') {
         event.preventDefault();
@@ -1243,10 +1241,100 @@ addEventListener('keydown', (event) => {
     } else if (key === ' ' && target.readOnly && !open) {
         event.preventDefault();
         openPick(pick);
+    } else if (key === 'Enter' && target === search) {
+        if (open && now >= 0) go(shown[now]);
+        else if (lost) shake(search);
     } else if ((key === 'Enter' || (key === ' ' && target.readOnly)) && open && now >= 0) {
         event.preventDefault();
         take(pick, shown[now].textContent.trim());
     }
+});
+
+// The search looks through every page. find.php writes the list, and it opens below the box like the others
+let lost = false;
+const recentKey = `recent${document.getElementById('finds')?.dataset.user}`;
+const recent = () => JSON.parse(localStorage.getItem(recentKey) ?? '[]');
+const plain = (text) => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’]/g, '');
+// How many letters differ between what was typed and the start of a word
+function slips(typed, word) {
+    let row = Array.from({ length: word.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= typed.length; i++) {
+        const next = [i];
+        for (let j = 1; j <= word.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (typed[i - 1] !== word[j - 1]));
+        row = next;
+    }
+    return Math.min(...row);
+}
+function find() {
+    const pick = search.closest('.pick');
+    const list = pick.querySelector('ul');
+    list.querySelectorAll('.about').forEach((about) => about.remove());
+    const all = [...list.children].sort((a, b) => a.id.slice(4) - b.id.slice(4));
+    const typed = plain(search.value).split(/\s+/).filter(Boolean);
+    const groups = [];
+    if (!typed.length) {
+        const last = recent().map((link) => all.find((li) => li.dataset.link === link)).filter(Boolean);
+        groups.push(['Recent', last], ['Suggested', all.slice(0, 10).filter((li) => !last.includes(li))]);
+    } else {
+        // The title counts most, then where it is, then the other words
+        const scores = new Map(all.map((li) => {
+            const [title, where, more] = [li.querySelector('b').textContent, li.querySelector('small').textContent, li.dataset.words].map(plain);
+            const query = typed.join(' ');
+            const has = typed.every((word) => `${title} ${where} ${more}`.includes(word));
+            return [li, !has ? 0 : title === query ? 6 : title.startsWith(query) ? 5 : typed.every((word) => ` ${title}`.includes(` ${word}`)) ? 4 : typed.every((word) => title.includes(word)) ? 3 : typed.every((word) => ` ${title} ${where}`.includes(` ${word}`)) ? 2 : 1];
+        }));
+        const found = all.filter((li) => scores.get(li)).sort((a, b) => scores.get(b) - scores.get(a));
+        // A small typing mistake: one wrong letter, or two in a long word
+        const close = found.length ? [] : all.filter((li) => {
+            const words = plain(`${li.querySelector('b').textContent} ${li.dataset.words}`).split(/\s+/);
+            return typed.every((one) => words.some((word) => slips(one, word) <= (one.length > 6 ? 2 : one.length > 3 ? 1 : 0)));
+        });
+        groups.push(['', found], ['Did you mean', close]);
+    }
+    const shown = groups.flatMap(([, part]) => part);
+    lost = !shown.length;
+    search.setAttribute('aria-invalid', lost);
+    all.forEach((li) => { li.hidden = !shown.includes(li); });
+    list.append(...groups.flatMap(([name, part]) => {
+        const about = Object.assign(document.createElement('li'), { className: 'about', textContent: name, role: 'presentation' });
+        if (name === 'Recent') about.append(Object.assign(document.createElement('button'), { type: 'button', textContent: 'Clear', onclick: () => { localStorage.removeItem(recentKey); find(); } }));
+        return name && part.length ? [about, ...part] : part;
+    }), ...all.filter((li) => li.hidden));
+    if (lost) list.prepend(Object.assign(document.createElement('li'), { className: 'about', role: 'status', textContent: 'Nothing found. Try another word.' }));
+    list.scrollTop = 0;
+    choose(pick, typed.length ? shown[0] : null);
+}
+function go(li) {
+    const { link } = li.dataset;
+    localStorage.setItem(recentKey, JSON.stringify([link, ...recent().filter((other) => other !== link)].slice(0, 5)));
+    search.value = '';
+    closePicks();
+    search.blur();
+    const to = new URL(link, location.href);
+    const page = (path) => path.replace(/index\.php$/, '');
+    if (link[0] !== '#' && (page(to.pathname) !== page(location.pathname) || to.search)) location.href = to;
+    else if (to.hash) reveal(to.hash.slice(1));
+    else scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+}
+// Scrolls to a part of the page and lights its edge up for a moment
+async function reveal(id) {
+    if (id === 'habit-form') return document.querySelector('.sidebar [data-habit]').click();
+    // A graph has to open first
+    if (rows.flat().includes(id) && !body.classList.contains(id)) await toggleGraph(document.querySelector(`[aria-controls=${id}]`).closest('section'));
+    const part = document.getElementById(id) ?? document.querySelector(`#main [name="${CSS.escape(id)}"]`);
+    const spot = part?.closest('.metric, .achievement, li, .fields label, .card');
+    if (!spot) return;
+    // The pop-up of a fire or medal opens too
+    spot.querySelector(':scope > [aria-expanded=false]:not(.peek)')?.setAttribute('aria-expanded', true);
+    const tall = spot.offsetHeight > innerHeight * .8;
+    (tall ? part : spot).scrollIntoView({ block: tall && part === spot ? 'start' : 'center', behavior: calm ? 'auto' : 'smooth' });
+    spot.animate({ outline: ['transparent', '#8a00b8', '#8a00b8', 'transparent'].map((color) => `3px solid ${color}`), outlineOffset: ['0px', spot.matches('li') ? '-3px' : '4px'], offset: [0, .15, .6, 1] }, 2600);
+}
+// Links from another page end in # and the part. It is taken off, so a refresh does not jump there again
+if (location.hash.length > 1) addEventListener('load', () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    history.replaceState(null, '', location.pathname + location.search);
+    reveal(id);
 });
 
 // Crops to a small square here, so a big photo never has to be uploaded or stored

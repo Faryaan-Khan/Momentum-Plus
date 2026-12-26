@@ -108,6 +108,17 @@ SESSION=$OWNER
 expect 'All done' "$(page '')"
 expect '&lt;i&gt;Run' "$(page habits.php)"
 expect 'Yoga' "$(page fitness.php)"
+# Everything the search offers must exist on its page
+LINKS=$(page '' | grep -o 'data-link="[^"]*#[^"]*"' | sed 's/.*="//; s/"$//')
+expect 'habits.php#manage1' "$LINKS"
+expect 'fitness.php#activity' "$LINKS"
+for file in $(echo "$LINKS" | sed 's/#.*//' | sort -u); do
+    HTML=$(page "$file")
+    for part in $(echo "$LINKS" | grep "^$file#" | sed 's/.*#//'); do
+        case "$HTML" in *"id=\"$part\""* | *"name=\"$part\""*) ;; *) expect "$part" "nothing with this name on $file" ;; esac
+    done
+    echo "ok: search finds its way in $file"
+done
 save 'action=delete_habit&id=1'
 expect 'Start with one' "$(page habits.php)"
 

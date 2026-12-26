@@ -16,7 +16,7 @@ include 'top.php';
                 <?php fire_card('Streak', $streak, $today) ?>
                 <?php medal_card($habits) ?>
             </div>
-            <h3 class="pick-title">Choose your picture</h3>
+            <h3 class="pick-title" id="picture">Choose your picture</h3>
             <div class="picks">
                 <?php foreach (AVATARS as $choice => $label): ?>
                 <?= $choice === 'boy' ? '<div class="strip">' : '' ?>
@@ -27,7 +27,7 @@ include 'top.php';
             </div>
         </section>
 
-        <section class="card wide">
+        <section class="card wide" id="details">
             <h2>Your Details</h2>
             <form class="fields even" novalidate data-done="Your details are saved.">
                 <input type="hidden" name="action" value="profile">
@@ -39,7 +39,7 @@ include 'top.php';
             </form>
         </section>
 
-        <section class="card wide half">
+        <section class="card wide half" id="email-box">
             <h2>Email</h2>
             <?php if ($user['HasPassword']): ?>
             <form class="fields even" novalidate data-done="Your email is changed.">
@@ -53,7 +53,7 @@ include 'top.php';
             <?php endif ?>
         </section>
 
-        <section class="card wide half">
+        <section class="card wide half" id="password-box">
             <h2>Password</h2>
             <form class="fields even" novalidate data-done="Your password is changed.">
                 <input type="hidden" name="action" value="password">

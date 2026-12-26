@@ -10,7 +10,7 @@ else { ?>
         <button type="button" class="card wide add" data-habit="{}"><span></span><b>Add a habit</b></button>
 <?php } ?>
         <?php foreach (often_first($habits, $today) as $id => $habit): $score = percent([$habit], last_days($today, 30)); ?>
-        <section class="card wide manage <?= CATEGORIES[$habit['Category']] ?>" id="manage<?= $id ?>" data-search>
+        <section class="card wide manage <?= CATEGORIES[$habit['Category']] ?>" id="manage<?= $id ?>">
             <div class="row">
                 <div><small><?= $habit['Category'] ?></small><h2><?= e($habit['Name']) ?></h2></div>
                 <p class="right"><b class="big"><?= $habit['streak'] ?></b><br>day streak</p>
