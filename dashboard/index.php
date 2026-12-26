@@ -60,7 +60,7 @@ foreach ($habits as $habit) {
 }
 usort($goals, fn($a, $b) => $a['left'] <=> $b['left']);
 
-$events = array_map(fn($activity) => [$activity['Day'], $activity['Name'], 'Exercise', $activity['Minutes'] . ' min', 'sky', EXERCISE_ICONS[strtolower($activity['Name'])] ?? 'heart'], $activities);
+$events = array_map(fn($activity) => [$activity['Day'], $activity['Name'], 'Exercise', $activity['Minutes'] . ' min', ...EXERCISE_ICONS[strtolower($activity['Name'])] ?? ['rose', 'heart']], $activities);
 foreach ($habits as $habit) {
     foreach (array_slice(array_keys($habit['log'], 'done'), -5) as $date) {
         $events[] = [$date, $habit['Name'], $habit['Category'], 'Done', CATEGORIES[$habit['Category']], CATEGORY_ICONS[$habit['Category']]];

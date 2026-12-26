@@ -19,7 +19,7 @@ const LATE_DAYS = 3;
 const CATEGORIES = ['Fitness' => 'amber', 'Study' => 'purple', 'Sleep' => 'red', 'Nutrition' => 'blue', 'Mindfulness' => 'pink', 'Productivity' => 'green'];
 // The small pictures in Recent Activity. An exercise that is not here gets a heart
 const CATEGORY_ICONS = ['Fitness' => 'weights', 'Study' => 'book', 'Sleep' => 'moon', 'Nutrition' => 'food', 'Mindfulness' => 'lotus', 'Productivity' => 'tasks'];
-const EXERCISE_ICONS = ['running' => 'run', 'walking' => 'walk', 'cycling' => 'cycle', 'swimming' => 'swim', 'yoga' => 'yoga', 'gym' => 'kettlebell', 'football' => 'ball'];
+const EXERCISE_ICONS = ['running' => ['coral', 'run'], 'walking' => ['clay', 'walk'], 'cycling' => ['teal', 'cycle'], 'swimming' => ['sky', 'swim'], 'yoga' => ['iris', 'yoga'], 'gym' => ['slate', 'kettlebell'], 'football' => ['lime', 'ball']];
 const MOODS = [1 => 'Awful', 'Bad', 'Okay', 'Good', 'Great'];
 // The most a day can hold, and how many decimals the database keeps
 const DAY_LIMITS = ['SleepHours' => [24, 1, 'hours of sleep'], 'WaterLitres' => [10, 2, 'litres of water'], 'Steps' => [100000, 0, 'steps']];
