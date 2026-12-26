@@ -565,7 +565,7 @@ addEventListener('click', (event) => {
         form.name.removeAttribute('aria-invalid');
         form.id.value = habit.id ?? '';
         form.name.value = habit.name ?? '';
-        if (habit.category) form.category.value = habit.category;
+        form.category.value = habit.category ?? form.querySelector('li').textContent.trim();
         document.getElementById('habit-title').textContent = habit.id ? 'Edit Habit' : 'New Habit';
         dialog.showModal();
         form.name.focus();
@@ -662,7 +662,8 @@ function openPick(pick) {
 }
 // Shows the activities with these letters in them, and says how many
 function narrow(pick, text) {
-    choose(pick, null);
+    const input = pick.querySelector('input');
+    choose(pick, input.readOnly ? [...pick.querySelectorAll('li')].find((li) => li.textContent.trim() === input.value) : null);
     pick.querySelector('ul').scrollTop = 0;
     return [...pick.querySelectorAll('li')].filter((li) => !(li.hidden = !li.textContent.toLowerCase().includes(text.trim().toLowerCase()))).length;
 }
@@ -729,7 +730,11 @@ addEventListener('keydown', (event) => {
     const pick = target.closest('.pick');
     if (!pick) return;
     const open = pick.classList.contains('open');
-    if (key === 'Escape' && open) return take(pick, pick.querySelector('input').value);
+    if (key === 'Escape' && open) {
+        // Closes the list, not the form around it
+        event.preventDefault();
+        return take(pick, pick.querySelector('input').value);
+    }
     if (target.type === 'date') {
         if (!['Enter', ' ', 'ArrowDown'].includes(key)) return;
         event.preventDefault();
@@ -753,7 +758,10 @@ addEventListener('keydown', (event) => {
         event.preventDefault();
         openPick(pick);
         if (shown.length) choose(pick, shown[(now + (key === 'ArrowDown' ? 1 : now < 0 ? 0 : -1) + shown.length) % shown.length]);
-    } else if (key === 'Enter' && open && now >= 0) {
+    } else if (key === ' ' && target.readOnly && !open) {
+        event.preventDefault();
+        openPick(pick);
+    } else if ((key === 'Enter' || (key === ' ' && target.readOnly)) && open && now >= 0) {
         event.preventDefault();
         take(pick, shown[now].textContent.trim());
     }

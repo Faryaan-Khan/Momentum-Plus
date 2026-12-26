@@ -742,6 +742,11 @@ h2 + .bars { margin-top: 24px; }
 .fields.even label:not(.across) { flex-basis: 200px; }
 .half .fields.even label:not(.across) { flex-basis: 40%; min-width: 200px; }
 .fields .btn { min-height: 52px; }
+/* The categories of a habit: two in a row, all in view, over the edge of the form */
+#habit-form { overflow: visible; }
+dialog .pick ul { --fade: 0px; display: grid; grid-template-columns: 1fr 1fr; max-height: none; padding: 10px; }
+@media (max-width: 480px) { #habit-form { padding: 24px; } dialog .pick ul { padding: 10px 7px; } dialog .pick li { gap: 8px; padding: 7px 4px; font-size: 13px; } dialog .pick li .icon { width: 30px; height: 30px; } }
+@media (max-height: 560px) { #habit-form { overflow: auto; } }
 /* A number with our own two arrows, like the one on a dropdown */
 .count { position: relative; }
 .count button { position: absolute; right: 8px; bottom: 2px; width: 36px; height: 24px; border: 0; border-radius: 8px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%233d4468' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E") no-repeat center / 12px 8px; cursor: pointer; opacity: .7; transition: opacity .2s ease, transform .2s ease; }
@@ -872,7 +877,7 @@ dialog input:not([type=hidden]), dialog select, .fields input:not([type=hidden])
 /* The box being typed in glows like the green and red ones; the clear outline still shows in high contrast mode */
 dialog :is(input, select):focus, .fields :is(input, select):focus, .stepper input:focus { box-shadow: var(--glow); outline-color: transparent; }
 /* Browsers push their own arrow against the edge, so draw one as far in as the text */
-dialog select, .fields select { appearance: none; padding-right: 48px; background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%233d4468' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 20px center / 12px 8px; cursor: pointer; }
+.fields select, .pick input[readonly][role] { appearance: none; caret-color: transparent; padding-right: 48px; background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%233d4468' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 20px center / 12px 8px; cursor: pointer; }
 
 /* What moves on hover would slip off the cursor at its edge and jump back, over and over. This invisible edge, in the same shape, keeps hold of it */
 .metric:hover > :last-child::after, .target:hover > p::after, .card.award:hover > p::after, .habit:hover::after, :is(.moods, .stepper, .week, .stop, .todo-head) button:hover::after { content: ''; position: absolute; inset: 0 0 -3px; border-radius: inherit; }
