@@ -371,17 +371,21 @@ function walk(from) {
             print(...way[k], [b[0] - a[0], b[1] - a[1]], !n, !n && day.lit);
         }
     });
-    // Someone else was here before: short tracks across the dune, half blown away by the wind. Never on top of the walk
+    // Others were here before: tracks across the dune, half blown away by the wind, some older than others.
+    // Never on top of the walk or of each other
     const main = [...steps];
     const old = [];
-    for (let track = 0; track < Math.max(wide / 260, 2); track++) {
-        let [x, y, way] = [(track + .5 + chance(track + 300) * .4) / Math.max(wide / 260, 2) * wide, high * (.5 + chance(track + 340) * .45), chance(track + 380) * 3];
-        for (let n = 0; n < 9; n++) {
+    const tracks = Math.max(Math.round(wide / 95 / size ** 2), 5);
+    for (let track = 0; track < tracks; track++) {
+        let [x, y, way] = [(track + .5 + chance(track + 300) * .4) / tracks * wide, high * (.5 + chance(track + 340) * .5), chance(track + 380) * 3];
+        for (let n = 0; n < 14; n++) {
             way += chance(track * 20 + n + 400) * .3;
+            // Turns back before it leaves the graph
+            if (Math.sin(way) > 0 ? y > high - 20 : y < 14) way = -way;
             const to = [Math.cos(way), Math.sin(way) * .66];
             x += to[0] * 27 * size;
             y += to[1] * 27 * size;
-            if (x > 0 && x < wide && y > 4 && y < high && main.every((step) => Math.hypot(step.x - x, (step.y - y) / .66) > 38 * size)) old.push([x, y, to, .5 - .035 * n]);
+            if (x > 0 && x < wide && y > -14 && y < high + 8 && main.every((step) => Math.hypot(step.x - x, (step.y - y) / .66) > 36 * size) && old.every(([a, b, , , other]) => other === track || Math.hypot(a - x, (b - y) / .66) > 34 * size)) old.push([x, y, to, (.44 + chance(track + 420) * .12) * (1 - n / 18), track]);
         }
     }
     old.forEach(([x, y, to, worn]) => print(x, y, to, false, false, worn));
