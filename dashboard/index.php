@@ -102,7 +102,13 @@ include 'top.php';
         </section>
         <?php endforeach ?>
 
-        <?php // Opens with a click on the sleep box ?>
+        <?php // Opens with a click on the sleep box. Left open, it is there again when you come back, before the page is drawn ?>
+        <script>
+            if (sessionStorage.getItem('nights')) {
+                document.body.classList.add('nights');
+                document.getElementById('peek').setAttribute('aria-expanded', 'true');
+            }
+        </script>
         <section class="card full sky" id="nights">
             <div class="heaven" aria-hidden="true"><div><?php readfile('shimmer.html') ?></div><b></b></div>
             <div class="row"><h2>Hours Slept</h2>

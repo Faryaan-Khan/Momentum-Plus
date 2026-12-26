@@ -214,6 +214,7 @@ async function toggleNights() {
     const panel = document.getElementById('nights');
     if (moving) return;
     const open = !body.classList.contains('nights');
+    sessionStorage.setItem('nights', open ? 'open' : '');
     const below = [...panel.parentElement.children].filter((part) => part !== panel && !part.matches('.day, .metric'));
     const tops = (shown) => { body.classList.toggle('nights', shown); return below.map((part) => part.getBoundingClientRect().top); };
     const [shut, wide] = [tops(false), tops(true)];
