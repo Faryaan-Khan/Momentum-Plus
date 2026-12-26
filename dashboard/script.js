@@ -296,11 +296,13 @@ for (const visit of ['pointerover', 'focusin']) addEventListener(visit, ({ targe
 
 // Runs the sky and the garden on the page's own clock, so they do not jump back when a save swaps the page
 // The steps graph: one person walking from day to day over the dune, seen from low at the side. The step on a day is a bigger one.
+// The pictures lie next to this script, also for the demo page in another folder
+const folder = document.currentScript.src.replace(/[^/]*$/, '');
 // prints.webp has a left and a right foot from above, then the same two lit up for the chosen day
-const prints = Object.assign(new Image(), { src: 'prints.webp', onload: () => walk() });
+const prints = Object.assign(new Image(), { src: folder + 'prints.webp', onload: () => walk() });
 // relief.png tells for every 8 pixels of the sand: red its slope to the side, green how flat it looks from here, blue how high it lies
 let relief;
-const land = Object.assign(new Image(), { src: 'relief.png', onload: () => {
+const land = Object.assign(new Image(), { src: folder + 'relief.png', onload: () => {
     const canvas = Object.assign(document.createElement('canvas'), { width: land.width, height: land.height });
     const pen = canvas.getContext('2d');
     pen.drawImage(land, 0, 0);
@@ -457,7 +459,7 @@ addEventListener('resize', () => walk());
 
 // The water graph: a jellyfish for every day, in a lagoon. The more you drank, the higher it swims; the chosen day glows gold.
 // jelly.webp has one beat in 32 pictures of 200 x 330, 8 in a row. lagoon.mp4 is the water around it, and lagoon.webp its first picture
-const jelly = Object.assign(new Image(), { src: 'jelly.webp', onload: () => {
+const jelly = Object.assign(new Image(), { src: folder + 'jelly.webp', onload: () => {
     const gold = Object.assign(document.createElement('canvas'), { width: jelly.width, height: jelly.height });
     const pen = gold.getContext('2d');
     pen.drawImage(jelly, 0, 0);
@@ -501,7 +503,7 @@ function swim(from) {
         if (!lagoon) {
             lagoon = Object.assign(document.createElement('video'), { muted: true, loop: true, playsInline: true });
             // As a whole, so it never has to wait when it starts over
-            fetch('lagoon.mp4').then((film) => film.ok ? film.blob() : Promise.reject()).then((film) => { lagoon.src = URL.createObjectURL(film); }).catch(() => {});
+            fetch(folder + 'lagoon.mp4').then((film) => film.ok ? film.blob() : Promise.reject()).then((film) => { lagoon.src = URL.createObjectURL(film); }).catch(() => {});
         }
         if (lagoon.src && lagoon.paused) lagoon.play().catch(() => {});
         swimming = requestAnimationFrame(() => swim());
