@@ -244,7 +244,7 @@ async function toggleNights() {
 // A click that only leaves a number box does not open it
 addEventListener('pointerdown', () => { typing = Boolean(document.activeElement.dataset.max); });
 addEventListener('click', (event) => {
-    if (event.target.closest('.sleep-glass') && !event.target.closest('.stepper button, label') && !typing) toggleNights();
+    if (event.target.closest('.sleep-glass') && !event.target.closest('.stepper :is(button, input)') && !typing) toggleNights();
 });
 
 function show(page) {

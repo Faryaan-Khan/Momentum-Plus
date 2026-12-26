@@ -517,10 +517,13 @@ main > .road { height: auto; }
 /* As wide as the longest word, so the faces stand in one column */
 .mood { display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 71px; }
 .mood .icon { width: 18px; height: 18px; padding: 1px; border: 1.5px solid; border-radius: 50%; stroke-width: 2.6; }
-.stepper label { flex: 1; min-width: 0; font-size: 13px; text-shadow: 0 2px 4px rgba(0, 0, 0, .4); }
-.stepper input { display: block; width: 100%; border: 0; border-radius: 8px; background: none; text-align: center; font: inherit; font-size: 26px; font-weight: 600; line-height: 1.4; color: #fff; text-shadow: 0 0 12px rgba(255, 255, 255, .4), 0 5px 6px rgba(0, 0, 0, .4); transition: box-shadow .3s ease; }
+/* Only the number itself starts typing, not the space around it */
+.stepper label { flex: 1; min-width: 0; pointer-events: none; font-size: 13px; text-shadow: 0 2px 4px rgba(0, 0, 0, .4); }
+.stepper input { display: block; width: 76px; max-width: 100%; margin: 0 auto; padding: 0; pointer-events: auto; border: 0; border-radius: 8px; background: none; text-align: center; font: inherit; font-size: 26px; font-weight: 600; line-height: 1.4; color: #fff; text-shadow: 0 0 12px rgba(255, 255, 255, .4), 0 5px 6px rgba(0, 0, 0, .4); transition: box-shadow .3s ease; }
 /* A narrow card still fits 100000 steps */
 @container (max-width: 240px) { .metric .stepper { gap: 4px; padding-inline: 13px; } .metric .stepper button { width: 34px; height: 34px; padding: 0; } .metric .stepper input { font-size: 21px; } }
+/* Room for 100000 */
+#Steps { width: 112px; }
 .stepper input::placeholder { color: rgba(255, 255, 255, .75); }
 .stepper input:focus::placeholder { color: transparent; }
 .stepper input::selection { background: #dccdf5; color: #111; }
