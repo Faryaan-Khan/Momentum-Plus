@@ -28,7 +28,8 @@ $before = percent($habits, last_days(add_days($today, -13), 13));
 [$done, $due] = day_score($habits, $day);
 
 $week = last_days($today, 7);
-$range = ($_GET['sleep'] ?? '') === '30' ? 30 : 7;
+// The choice stays until you log out
+$range = $_SESSION['sleep'] = ($_GET['sleep'] ?? $_SESSION['sleep'] ?? 7) == 30 ? 30 : 7;
 $nights = last_days($today, $range);
 $slept = [];
 foreach ($nights as $date) {
