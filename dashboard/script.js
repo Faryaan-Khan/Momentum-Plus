@@ -257,8 +257,9 @@ function show(page) {
         next.open = part.open;
         part.replaceWith(next);
     }
-    sky();
+    // Before anything looks at the new page, so the arrow does not turn again
     nights();
+    sky();
     // Rings move from the old value to the new one
     document.querySelectorAll('.ring').forEach((ring, i) => {
         const value = ring.style.getPropertyValue('--value');

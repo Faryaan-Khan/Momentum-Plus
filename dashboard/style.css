@@ -491,7 +491,7 @@ main > .road { height: auto; }
 .sleep-glass { --scene: url(glass-sleep.svg); --cast: #4a45ac; cursor: pointer; }
 .peek { position: absolute; top: 18px; right: 18px; z-index: 1; width: 28px; height: 28px; border: 0; border-radius: 50%; background: #5a4db4; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5); cursor: pointer; transition: background .3s ease; }
 .peek::before { content: ''; position: absolute; left: 10px; top: 8px; width: 7px; height: 7px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .5s ease, top .5s ease; }
-.nights .peek::before { top: 12px; transform: rotate(225deg); }
+.peek[aria-expanded=true]::before { top: 12px; transform: rotate(225deg); }
 .sleep-glass:hover .peek { background: #7a6cd6; }
 .water-glass { --scene: url(glass-water.svg); --cast: #1c93bd; }
 .steps-glass { --scene: url(glass-steps.svg); --cast: #d9743c; }
