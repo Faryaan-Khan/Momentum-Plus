@@ -33,7 +33,7 @@ A habit tracker with a soft, neumorphic interface, built with PHP and MySQL.
 | Mood, sleep, water and steps, saved in one tap | Ready |
 | Filling in days you forgot (habits up to 3 days back) | Ready |
 | Fitness log | Ready |
-| Streaks, tips, and Bronze, Silver and Gold badges | Ready |
+| Streaks, and Bronze, Silver and Gold badges | Ready |
 | Six streak fires and four medals, each with a journey that shows how far you are | Ready |
 
 ### Account security

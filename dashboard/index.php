@@ -60,11 +60,6 @@ foreach ($habits as $habit) {
 }
 usort($goals, fn($a, $b) => $a['left'] <=> $b['left']);
 
-// Tips for the categories that need them most
-$weak = $habits;
-usort($weak, fn($a, $b) => percent([$a], $week) <=> percent([$b], $week));
-$tips = array_slice(array_unique(array_column($weak, 'Category')), 0, 5);
-
 $events = array_map(fn($activity) => [$activity['Day'], $activity['Name'], $activity['Minutes'] . ' minutes', 'sky'], $activities);
 foreach ($habits as $habit) {
     foreach (array_slice(array_keys($habit['log'], 'done'), -5) as $date) {
@@ -226,13 +221,6 @@ include 'top.php';
                 <?php fire_card('Best streak', $streak, $today, $best) ?>
                 <?php medal_card($habits) ?>
                 </div>
-            </section>
-            <section class="card">
-                <h2>Recommendations</h2>
-                <?php foreach ($tips as $category): ?>
-                <article class="tip"><span class="round"><?= icon('star') ?></span><div><h3><?= $category ?></h3><p><?= e(TIPS[$category][date('z') % 2]) ?></p></div></article>
-                <?php endforeach ?>
-                <?php if (!$tips): ?><p class="empty">Tips that match your habits will show here.</p><?php endif ?>
             </section>
         </div>
 

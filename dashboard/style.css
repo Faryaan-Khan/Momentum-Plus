@@ -579,8 +579,6 @@ main > .road { height: auto; width: 100%; max-width: 1350px; justify-self: cente
 .embers i:nth-child(14) { --n: 2; }
 .embers i:nth-child(15) { --n: 9; }
 .embers i:nth-child(16) { --n: 0; }
-.tip { display: flex; gap: 22px; margin-top: 26px; }
-.tip .icon { color: #8a00b8; }
 .goal { padding: 24px 0; border-bottom: 1px solid #d5dae2; }
 .goal:last-child { border: 0; padding-bottom: 0; }
 .goal h3 { font-size: 19px; font-weight: 500; }

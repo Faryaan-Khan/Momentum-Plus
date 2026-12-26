@@ -25,14 +25,6 @@ const GENDERS = ['Female', 'Male', 'Other'];
 const AVATARS = ['default' => 'Simple', 'boy' => 'Leo', 'girl' => 'Mia', 'omar' => 'Omar', 'amara' => 'Amara', 'kenji' => 'Kenji', 'sofia' => 'Sofia', 'walter' => 'Walter', 'rose' => 'Rose', 'bruno' => 'Bruno', 'priya' => 'Priya', 'finn' => 'Finn', 'layla' => 'Layla', 'diego' => 'Diego', 'grace' => 'Grace', 'zoe' => 'Zoe', 'nora' => 'Nora'];
 const PHOTO_SIZE = 256;
 const STARTERS = ['Drink 2 litres of water' => 'Nutrition', 'Read 10 pages' => 'Study', 'Walk for 30 minutes' => 'Fitness', 'In bed by 11 pm' => 'Sleep', 'Meditate for 10 minutes' => 'Mindfulness', 'Plan tomorrow' => 'Productivity'];
-const TIPS = [
-    'Fitness' => ['Lay out your shoes the night before, so starting is easier.', 'On a low day, do five minutes. It still counts.'],
-    'Study' => ['Study at the same time every day. The time becomes your reminder.', 'Put your phone in another room while you study.'],
-    'Sleep' => ['Put your phone away 30 minutes before bed.', 'Get up at the same time every day, even on weekends.'],
-    'Nutrition' => ['Keep a full water bottle where you can see it.', 'Prepare tomorrow\'s food tonight.'],
-    'Mindfulness' => ['Start with two minutes. A short session still counts.', 'Do it right after something you already do, like brushing your teeth.'],
-    'Productivity' => ['Pick one thing that must get done today, and do it first.', 'Work for 25 minutes, then take a 5 minute break.'],
-];
 
 function e($text) {
     return htmlspecialchars($text, ENT_QUOTES);
