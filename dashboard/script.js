@@ -366,6 +366,8 @@ function show(page) {
     const rings = [...document.querySelectorAll('.ring, .tree, .lap')].map((ring) => getComputedStyle(ring).getPropertyValue('--v'));
     const lefts = {};
     document.querySelectorAll('.reel').forEach((reel) => { if (placed.has(reel)) lefts[reel.id] = reel.scrollLeft; });
+    // Ticking a habit further down does not throw its list back to the top
+    const tops = [...document.querySelectorAll('.todos, .goals, .timeline')].map((list) => [list.id, list.scrollTop]);
     for (const part of document.querySelectorAll('[data-live]')) {
         const next = page.getElementById(part.id);
         next.open = part.open;
@@ -384,6 +386,7 @@ function show(page) {
     news.forEach(([ring, value]) => ring.style.setProperty('--value', value));
     // Only now: measuring earlier would make them jump
     place(lefts);
+    for (const [id, top] of tops) if (document.getElementById(id)) document.getElementById(id).scrollTop = top;
     sky();
     filter();
     if (wheel !== null) turn(wheel);
