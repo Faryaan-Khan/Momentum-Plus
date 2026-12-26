@@ -160,7 +160,7 @@ addEventListener('click', (event) => {
 
 // Runs the sky on the page's own clock, so it does not jump back when a save swaps the page
 function sky() {
-    document.querySelector('.heaven')?.getAnimations({ subtree: true }).forEach((move) => { move.startTime = 0; });
+    document.querySelector('.sky')?.getAnimations({ subtree: true }).forEach((move) => { if (move.animationName) move.startTime = 0; });
 }
 sky();
 
