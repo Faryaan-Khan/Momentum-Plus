@@ -87,7 +87,7 @@ foreach ($stats as [$label, $value, $color, $picture, $frame]): ?>
                 <h3><?= $when = day_name($day, $today) ?></h3>
                 <ul>
                     <?php foreach ($activities as $activity): if ($activity['Day'] !== $day) continue; [$color, $picture] = EXERCISE_ICONS[mb_strtolower($activity['Name'])] ?? ['rose', 'heart'] ?>
-                    <li class="<?= $color ?>" data-search><?= icon($picture) ?><p><b><?= e($activity['Name']) ?></b><small><?= $activity['Minutes'] ?> min</small></p>
+                    <li class="<?= $color ?>" id="activity<?= $activity['ActivityID'] ?>" data-search><?= icon($picture) ?><p><b><?= e($activity['Name']) ?></b><small><?= $activity['Minutes'] ?> min</small></p>
                     <button class="text danger" type="button" aria-label="Delete <?= e($activity['Name']) ?>" data-confirm="Delete this activity?" data-about="<?= e("$activity[Name] · $activity[Minutes] min · $when") ?>" <?= saves(['action' => 'delete_activity', 'id' => $activity['ActivityID']]) ?>>Delete</button></li>
                     <?php endforeach ?>
                 </ul>
