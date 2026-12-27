@@ -12,13 +12,17 @@ function refuse($message, $field = '') {
 if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !isset($_SERVER['HTTP_X_MOMENTUM'])) {
     refuse('Not allowed.');
 }
+if (!onlyText($_POST)) {
+    refuse('That did not save. Please try again.');
+}
 
 // The same check as login, so guessing here locks the account too
 function check_password($user) {
-    if (tooManyFailedLogins($user['Email'])) {
+    $found = loginUser($user['Email'], $_POST['password'] ?? '');
+    if ($found === null) {
         refuse('Too many wrong passwords. Try again in 15 minutes.', 'password');
     }
-    if (!loginUser($user['Email'], $_POST['password'] ?? '')) {
+    if (!$found) {
         refuse('Your current password is not right.', 'password');
     }
 }
@@ -40,6 +44,9 @@ switch ($_POST['action'] ?? '') {
         if ($id) {
             query('UPDATE Habits SET Name = ?, Category = ? WHERE HabitID = ? AND UserID = ?', $name, $category, $id, $userID);
         } else {
+            if (query('SELECT COUNT(*) FROM Habits WHERE UserID = ?', $userID)->fetch_column() >= MOST_HABITS) {
+                refuse('You have ' . MOST_HABITS . ' habits. Delete one to add another.');
+            }
             query('INSERT INTO Habits (UserID, Name, Category, CreatedOn) VALUES (?, ?, ?, ?)', $userID, $name, $category, $today);
         }
         break;
@@ -52,9 +59,10 @@ switch ($_POST['action'] ?? '') {
         if (!valid_day($day, $today, add_days($today, -LATE_DAYS))) {
             refuse('Habits can only be changed for the last ' . LATE_DAYS . ' days.');
         }
-        query('DELETE l FROM HabitLogs l JOIN Habits h USING (HabitID) WHERE l.HabitID = ? AND l.Day = ? AND h.UserID = ?', $id, $day, $userID);
         if (in_array($value, ['done', 'skipped'], true)) {
-            query('INSERT INTO HabitLogs (HabitID, Day, Status) SELECT HabitID, ?, ? FROM Habits WHERE HabitID = ? AND UserID = ?', $day, $value, $id, $userID);
+            query('INSERT INTO HabitLogs (HabitID, Day, Status) SELECT HabitID, ?, ? FROM Habits WHERE HabitID = ? AND UserID = ? ON DUPLICATE KEY UPDATE Status = ?', $day, $value, $id, $userID, $value);
+        } else {
+            query('DELETE l FROM HabitLogs l JOIN Habits h USING (HabitID) WHERE l.HabitID = ? AND l.Day = ? AND h.UserID = ?', $id, $day, $userID);
         }
         break;
 
@@ -102,7 +110,7 @@ switch ($_POST['action'] ?? '') {
         break;
 
     case 'email':
-        $email = trim($_POST['email'] ?? '');
+        $email = cleanEmail($_POST['email'] ?? '');
         if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 100) {
             refuse('Please enter a valid email.', 'email');
         }
@@ -115,8 +123,8 @@ switch ($_POST['action'] ?? '') {
 
     case 'password':
         $new = $_POST['new'] ?? '';
-        if (strlen($new) < 6 || str_contains($new, ' ')) {
-            refuse('Use at least 6 characters and no spaces.', 'new');
+        if ($problem = passwordProblem($new)) {
+            refuse($problem, 'new');
         }
         if ($new !== ($_POST['repeat'] ?? '')) {
             refuse('The new passwords do not match.', 'repeat');
@@ -126,6 +134,7 @@ switch ($_POST['action'] ?? '') {
         }
         query('UPDATE Users SET Password = ? WHERE UserID = ?', hashPassword($new), $userID);
         session_regenerate_id(true);
+        rememberPassword($userID);
         break;
 
     case 'avatar':

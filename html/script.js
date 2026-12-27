@@ -7,7 +7,7 @@ class NeumorphismLoginForm {
         this.passwordToggle = document.getElementById('passwordToggle');
         this.submitButton = this.form.querySelector('.login-btn');
         this.successMessage = document.getElementById('successMessage');
-        this.socialButtons = document.querySelectorAll('.neu-social');
+        this.socialButtons = document.querySelectorAll('.neu-social:enabled');
         // Add these two lines
         this.firstNameInput = document.getElementById('firstName');
         this.lastNameInput = document.getElementById('lastName');
@@ -23,14 +23,6 @@ class NeumorphismLoginForm {
      initCheckboxSync() {
         if (!this.termsCheckbox) return;
         
-        const visibleBox = this.termsCheckbox.closest('.checkbox-label')?.querySelector('.neu-checkbox');
-        if (!visibleBox) return;
-        
-        visibleBox.addEventListener('click', () => {
-            this.termsCheckbox.checked = !this.termsCheckbox.checked;
-            this.validateTerms();
-        });
-        
         this.termsCheckbox.addEventListener('change', () => {
             this.validateTerms();
         });
@@ -43,6 +35,7 @@ class NeumorphismLoginForm {
         // ADD THIS:
         this.initCheckboxSync();
         this.showGoogleResult();
+        document.getElementById('forgot')?.addEventListener('click', () => this.showError('password', 'Resetting a password is coming soon'));
     }
 
     // google.php sends people back here with ?google=... when it could not log them in
@@ -113,34 +106,22 @@ class NeumorphismLoginForm {
             button.addEventListener('click', (e) => {
                 this.animateSoftPress(button);
                 
-                // Determine which social platform based on SVG content
-                const svgPath = button.querySelector('svg path').getAttribute('d');
-                let provider = 'Social';
-                if (svgPath.includes('22.56')) provider = 'Google';
-                else if (svgPath.includes('github')) provider = 'GitHub';
-                else if (svgPath.includes('23.953')) provider = 'Twitter';
-                
-                this.handleSocialLogin(provider, button);
+                window.location.href = '../php/google.php';
             });
         });
     }
     
     setupNeumorphicEffects() {
-        // Add hover effects to all neumorphic elements
-        const neuElements = document.querySelectorAll('.neu-icon, .neu-checkbox, .neu-social');
-        neuElements.forEach(element => {
-            element.addEventListener('mouseenter', () => {
-                element.style.transform = 'scale(1.05)';
-            });
-            
-            element.addEventListener('mouseleave', () => {
-                element.style.transform = 'scale(1)';
-            });
-        });
-        
         // Add ambient light effect on mouse move
+        // Once per picture on the screen: a mouse can move many times in between
+        let waiting = false;
         document.addEventListener('mousemove', (e) => {
-            this.updateAmbientLight(e);
+            if (waiting) return;
+            waiting = true;
+            requestAnimationFrame(() => {
+                waiting = false;
+                this.updateAmbientLight(e);
+            });
         });
     }
     
@@ -184,7 +165,6 @@ class NeumorphismLoginForm {
     }
     
     async validateEmail() {
-        console.log("validateEmail() called");
         const email = this.emailInput.value.trim();
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         
@@ -206,24 +186,19 @@ class NeumorphismLoginForm {
                 body: JSON.stringify({ email: email })
             });
             
-            console.log("Response status:", response.status);
             const result = await response.json();
-            console.log("Database result:", result);
     
             if (!this.firstNameInput && result.exists === false) {
                 this.showError('email', 'No account found');
                 return false;
             }
             if (this.firstNameInput && result.exists) {
-                console.log("EMAIL EXISTS - returning false");
                 this.showError('email', 'Email already registered. Please login instead.');
                 return false;
             }
-            console.log("Email available");
             // Green means "free to use", so only on sign-up and only if it was not edited meanwhile
             if (this.firstNameInput && this.emailInput.value.trim() === email) this.showSuccess('email');
         } catch (error) {
-            console.log('Email check failed (continuing):', error);
             // Don't block the form if the check fails
         }
         
@@ -276,21 +251,16 @@ class NeumorphismLoginForm {
         return true; // Optional field
     }
     validateTerms() {
-        console.log("=== validateTerms() called ===");
-        console.log("this.termsCheckbox exists?", !!this.termsCheckbox);
         
         if (!this.termsCheckbox) {
-            console.log("No checkbox - must be login page, returning true");
             return true; 
         }
         
-        console.log("Checkbox checked?", this.termsCheckbox.checked);
         
         const label = this.termsCheckbox.closest('.checkbox-label');
         const termsErrorMsg = document.getElementById('termsErrorMsg'); // Get error message element
         
         if (!this.termsCheckbox.checked) {
-            console.log("❌ NOT checked - should return FALSE");
             if (label) {
                 label.classList.add('error');
             }
@@ -305,7 +275,6 @@ class NeumorphismLoginForm {
             return false;
         }
         
-        console.log("✅ IS checked - returning TRUE");
         if (label) {
             label.classList.remove('error');
         }
@@ -338,7 +307,8 @@ class NeumorphismLoginForm {
         const selectedDate = new Date(year, month - 1, day);
         const today = new Date();
 
-        if (selectedDate > today) {
+        // JavaScript turns 31/02 into 02/03
+        if (selectedDate > today || selectedDate.getDate() !== day || selectedDate.getMonth() !== month - 1) {
             this.showError('dob', 'Please enter a valid date');
             return false;
         }
@@ -431,9 +401,8 @@ clearError(field) {
     
     
     async handleSubmit(e) { 
-        console.log("🚨 handleSubmit STARTED");
         e.preventDefault();
-        console.log("Form submission prevented");
+        if (this.submitButton.disabled) return;
             
         // Add firstName validation for register page only
         let isFirstNameValid = true;
@@ -442,9 +411,7 @@ clearError(field) {
         let isConfirmPasswordValid = true; // Add this
 
 
-        console.log("Checking if register page...");
         if (this.firstNameInput) { // Only check if element exists (register page)
-            console.log("✓ Register page detected");
             isFirstNameValid = this.validateFirstName();
             this.validateLastName(); // Optional - just for styling
             isTermsValid = this.validateTerms();
@@ -452,26 +419,20 @@ clearError(field) {
             isConfirmPasswordValid = this.validateConfirmPassword(); // Add this
         }
         
-        console.log("Calling validateEmail from handleSubmit...");
+        // From here on, so a second Enter does not send everything twice
+        this.setLoading(true);
         const isEmailValid = await this.validateEmail();
-        console.log("validateEmail result:", isEmailValid);
         const isPasswordValid = this.validatePassword();
-        // Debug: console.log values
-        console.log('Terms valid:', isTermsValid, 'First name valid:', isFirstNameValid);
 
         
         // Include firstName in validation for register page
         if (!isEmailValid || !isPasswordValid || !isFirstNameValid|| !isTermsValid || !isDOBValid || !isConfirmPasswordValid) {
+            this.setLoading(false);
             this.animateSoftPress(this.submitButton);
             return;
         }
         
-            this.setLoading(true);
-            
             try {
-                // Simulate soft authentication
-                await new Promise(resolve => setTimeout(resolve, 2000));
-
                 // Send data to PHP via AJAX
                 const formData = new FormData(this.form);
                 const phpFile = this.firstNameInput ? '../php/register.php' : '../php/login.php';
@@ -481,22 +442,17 @@ clearError(field) {
                     body: formData
                 });
 
-                console.log("Response status:", response.status);
-                console.log("Response ok?", response.ok);
 
                 const result = await response.json();
-                console.log("PHP result:", result);
 
                 if (result.success) {
-                    console.log("✅ PHP says SUCCESS");
                     // === ONLY SHOW SUCCESS IF PHP SAYS SUCCESS ===
                     this.showNeumorphicSuccess();
                     // PHP success - redirect after delay
                     setTimeout(() => {
                         window.location.href = result.redirect;
-                    }, 2500);
+                    }, 900);
                 } else {
-                    console.log("❌ PHP says ERROR:", result.error);
                     // === DETERMINE ERROR TYPE ===
                     const isLoginFailure = result.error.includes('Invalid') || 
                                         result.error.includes('not registered');
@@ -530,29 +486,6 @@ clearError(field) {
             } finally {
                 this.setLoading(false);
             }
-    }
-    
-    async handleSocialLogin(provider, button) {
-        if (provider === 'Google') {
-            window.location.href = '../php/google.php';
-            return;
-        }
-        console.log(`Initiating ${provider} login...`);
-        
-        // Add loading state to button
-        button.style.pointerEvents = 'none';
-        button.style.opacity = '0.7';
-        
-        try {
-            await new Promise(resolve => setTimeout(resolve, 1500));
-            console.log(`Redirecting to ${provider} authentication...`);
-            // window.location.href = `/auth/${provider.toLowerCase()}`;
-        } catch (error) {
-            console.error(`${provider} authentication failed: ${error.message}`);
-        } finally {
-            button.style.pointerEvents = 'auto';
-            button.style.opacity = '1';
-        }
     }
     
     setLoading(loading) {
@@ -653,7 +586,24 @@ if (!document.querySelector('#neu-keyframes')) {
     document.head.appendChild(style);
 }
 
+// The dashboard needs the time zone. Sent along with the login, it does not have to load twice
+document.cookie = `tz=${Intl.DateTimeFormat().resolvedOptions().timeZone}; path=/; max-age=31536000; samesite=lax`;
+
 // Initialize the form when DOM is loaded
 document.addEventListener('DOMContentLoaded', () => {
     new NeumorphismLoginForm();
 });
+
+// The calendar of the sign-up page
+if (window.jQuery) {
+    jQuery('#dob').datepicker({
+        // On a phone it is all taps: first the decade, then the year, the month and the day
+        disableTouchKeyboard: true,
+        startView: 'decades',
+        defaultViewDate: { year: 2000, month: 0, day: 1 },
+        startDate: '-150y',
+        endDate: '0d',
+        autoclose: true,
+        format: 'dd/mm/yyyy'
+    });
+}

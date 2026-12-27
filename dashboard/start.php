@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/../config/session.php';
 if (!isset($_SESSION['userID'])) {
     header('Location: ../html/login.html');
     exit;
@@ -14,7 +14,8 @@ if (in_array($_COOKIE['tz'] ?? '', timezone_identifiers_list(DateTimeZone::ALL_W
 $today = date('Y-m-d');
 $userID = $_SESSION['userID'];
 $user = getUserByID($userID);
-if (!$user) {
+// Also when the password was changed on another device
+if (!$user || ($_SESSION['passwordKey'] ?? '') !== $user['PasswordKey']) {
     header('Location: ../php/logout.php');
     exit;
 }

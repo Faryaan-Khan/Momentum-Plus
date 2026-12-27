@@ -54,3 +54,19 @@ CREATE TABLE IF NOT EXISTS Activities (
     Minutes SMALLINT NOT NULL,
     FOREIGN KEY (UserID) REFERENCES Users(UserID) ON DELETE CASCADE
 );
+
+-- Who is logged in. SessionID is a hash, LastSeen is a Unix time
+CREATE TABLE IF NOT EXISTS Sessions (
+    SessionID CHAR(64) PRIMARY KEY,
+    Data BLOB NOT NULL,
+    LastSeen INT NOT NULL,
+    INDEX (LastSeen)
+);
+
+-- How often one address tried something in the last minutes. Who is a hash, Ends is a Unix time
+CREATE TABLE IF NOT EXISTS Tries (
+    Who CHAR(64) PRIMARY KEY,
+    Count INT NOT NULL,
+    Ends INT NOT NULL,
+    INDEX (Ends)
+);

@@ -16,6 +16,8 @@ const FIRE_STOPS = [1, 2, 3, 4, 5, 6, 7, 10, 14, 21, 30, 45, 60, 80, 100, 150, 2
 const FIRES = ['Spark' => 1, 'Flame' => 7, 'Blaze' => 30, 'Inferno' => 100, 'Nova' => 250, 'Eternal' => 500];
 // Habits can be ticked today and this many days back. Below 7, or Bronze could be earned in one go
 const LATE_DAYS = 3;
+// More than anyone needs. It stops one account from filling the database
+const MOST_HABITS = 100;
 // Category => its class in style.css, which holds its colours and photo. The photos are CC0, from stocksnap.io
 const CATEGORIES = ['Fitness' => 'fitness', 'Study' => 'study', 'Sleep' => 'sleep', 'Nutrition' => 'nutrition', 'Mindfulness' => 'mindfulness', 'Productivity' => 'productivity'];
 // The small pictures in Recent Activity and the notifications. An exercise that is not here gets a heart
@@ -77,6 +79,11 @@ function note(array $note) {
     return "<a class=\"note $color\" href=\"$link\">" . icon($icon) . '<span>' . e($text) . '<small>' . e($detail) . '</small></span></a>';
 }
 
+// The address of a style or script changes when the file does, so browsers can keep it for good
+function fresh($file) {
+    return "$file?v=" . filemtime(__DIR__ . "/$file");
+}
+
 // Clicking an element with this attribute sends the values to save.php
 function saves(array $values) {
     return 'data-save="' . e(json_encode($values)) . '"';
@@ -87,7 +94,7 @@ function add_days($day, $days) {
 }
 
 function valid_day($day, $today, $from = '2000-01-01') {
-    $date = DateTime::createFromFormat('!Y-m-d', (string) $day);
+    $date = is_string($day) && !str_contains($day, "\0") ? DateTime::createFromFormat('!Y-m-d', $day) : false;
     return $date && $date->format('Y-m-d') === $day && $day >= $from && $day <= $today;
 }
 
@@ -117,7 +124,10 @@ function day_name($day, $today) {
 function streaks(array $log, $today) {
     $run = $best = 0;
     $earned = [];
-    for ($day = $log ? min(array_keys($log)) : $today; $day <= $today; $day = add_days($day, 1)) {
+    // Counted in UTC seconds, which is much faster than working with dates. This runs for every day of every habit
+    $last = strtotime("$today UTC");
+    for ($time = $log ? strtotime(min(array_keys($log)) . ' UTC') : $last; $time <= $last; $time += 86400) {
+        $day = gmdate('Y-m-d', $time);
         $status = $log[$day] ?? null;
         if ($status === 'done') {
             $best = max($best, ++$run);

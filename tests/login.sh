@@ -49,7 +49,7 @@ expect '0 to 60,000 steps' "$(save 'action=day&field=Steps&value=abc')"
 expect '0 to 60,000 steps' "$(save 'action=day&field=Steps&value=60001')"
 expect '0 to 60,000 steps' "$(save 'action=day&field=Steps&value=12.5')"
 expect '0 to 60,000 steps' "$(save 'action=day&field=Steps&value=1e3')"
-expect '0 to 60,000 steps' "$(save 'action=day&field=Steps&value[]=5')"
+expect 'did not save' "$(save 'action=day&field=Steps&value[]=5')"
 expect 'five moods' "$(save 'action=day&field=Mood&value=0')"
 expect '7.5 h' "$(page log.php)"
 save 'action=activity&name=Yoga&minutes=45'

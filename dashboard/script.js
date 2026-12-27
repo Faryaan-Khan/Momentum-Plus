@@ -233,7 +233,8 @@ async function save(values, form) {
     const turn = ++latest;
     let saved = false;
     try {
-        const answer = await fetch('save.php', { method: 'POST', headers: { 'X-Momentum': '1' }, body: values instanceof FormData ? values : new URLSearchParams(values) });
+        // keepalive: still saved when the page is left right after. Browsers allow it up to 64 KB, so not for photos
+        const answer = await fetch('save.php', { method: 'POST', keepalive: !(values instanceof FormData), headers: { 'X-Momentum': '1' }, body: values instanceof FormData ? values : new URLSearchParams(values) });
         if (answer.redirected) return location.reload();
         saved = answer.ok;
         const field = form?.elements[answer.headers.get('X-Field')];
@@ -356,23 +357,32 @@ for (const visit of ['pointerover', 'focusin']) addEventListener(visit, ({ targe
 // The pictures lie next to this script, also for the demo page in another folder
 const folder = document.currentScript.src.replace(/[^/]*$/, '');
 // prints.webp has a left and a right foot from above, then the same two lit up for the chosen day
-const prints = Object.assign(new Image(), { src: folder + 'prints.webp', onload: () => walk() });
+// The pictures of the steps and water graphs load once someone goes to their box, so other pages do not wait for them
+const prints = Object.assign(new Image(), { onload: () => walk() });
 // relief.png tells for every 8 pixels of the sand: red its slope to the side, green how flat it looks from here, blue how high it lies
 let relief;
-const land = Object.assign(new Image(), { src: folder + 'relief.png', onload: () => {
+const land = Object.assign(new Image(), { onload: () => {
     const canvas = Object.assign(document.createElement('canvas'), { width: land.width, height: land.height });
     const pen = canvas.getContext('2d');
     pen.drawImage(land, 0, 0);
     relief = pen.getImageData(0, 0, land.width, land.height).data;
     walk();
 } });
+const load = (picture, file) => { if (!picture.src) picture.src = folder + file; };
+const fetchSteps = () => { load(prints, 'prints.webp'); load(land, 'relief.png'); };
+for (const visit of ['pointerover', 'focusin']) addEventListener(visit, ({ target }) => {
+    if (target.closest?.('.steps-glass')) fetchSteps();
+    if (target.closest?.('.water-glass')) load(jelly, 'jelly.webp');
+}, { passive: true });
 let walked = 0;
 let wandering;
 // from: when a new walk starts, so the prints appear one after the other
 function walk(from) {
     // The tracks of others lie below the walk
     const [below, canvas] = document.querySelectorAll('.steps-vista .plot canvas');
-    if (!canvas?.parentElement.clientWidth || !prints.complete || !prints.naturalWidth || !relief) return;
+    if (!canvas?.parentElement.clientWidth) return;
+    fetchSteps();
+    if (!prints.complete || !prints.naturalWidth || !relief) return;
     if (from) walked = from;
     const plot = canvas.parentElement;
     const edge = 30;
@@ -516,7 +526,7 @@ addEventListener('resize', () => walk());
 
 // The water graph: a jellyfish for every day, in a lagoon. The more you drank, the higher it swims; the chosen day glows gold.
 // jelly.webp has one beat in 32 pictures of 200 x 330, 8 in a row. lagoon.mp4 is the water around it, and lagoon.webp its first picture
-const jelly = Object.assign(new Image(), { src: folder + 'jelly.webp', onload: () => {
+const jelly = Object.assign(new Image(), { onload: () => {
     const gold = Object.assign(document.createElement('canvas'), { width: jelly.width, height: jelly.height });
     const pen = gold.getContext('2d');
     pen.drawImage(jelly, 0, 0);
@@ -555,6 +565,7 @@ function swim(from) {
     const panel = document.querySelector('.water-vista');
     const canvas = panel?.querySelector('canvas');
     const plot = panel?.querySelector('.plot');
+    if (canvas?.clientWidth) load(jelly, 'jelly.webp');
     if (!canvas?.clientWidth || !plot || !jelly.gold) return void lagoon?.pause();
     if (!calm) {
         if (!lagoon) {
@@ -1011,7 +1022,10 @@ function tell() {
 }
 wind();
 tell();
-setInterval(tell, 1000);
+if (document.querySelector('.watch')) setInterval(tell, 1000);
+// Left open over midnight, the page would still show and save yesterday as today
+const opened = new Date().toDateString();
+addEventListener('visibilitychange', () => { if (!document.hidden && new Date().toDateString() !== opened) location.reload(); });
 
 // Profile pictures: an endless wheel that shows three people
 let wheel = null;
@@ -1293,7 +1307,7 @@ function month(pick, day) {
         + days.map((date) => `<button type="button" data-date="${date}" class="${date.slice(0, 7) === first.slice(0, 7) ? '' : 'other'}" aria-pressed="${date === value}" aria-label="${name(date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}" ${date < min || date > max ? 'disabled' : ''}>${Number(date.slice(8))}</button>`).join('') + '</div>';
 }
 addEventListener('focusin', ({ target }) => {
-    if (target.matches('.pick input')) openPick(target.closest('.pick'));
+    if (target.matches('.pick:has(.pop) input')) openPick(target.closest('.pick'));
     else closePicks(target.closest('.pick'));
 });
 addEventListener('pointerdown', (event) => {
@@ -1307,6 +1321,7 @@ addEventListener('click', ({ target }) => {
     if (!pick) return;
     const li = target.closest('[role=option]');
     const { date, month: to } = target.dataset;
+    if (target.matches('input[type=file]')) return;
     if (target.matches('input')) openPick(pick);
     else if (li?.dataset.link) go(li);
     else if (li) take(pick, li.textContent.trim());
@@ -1321,7 +1336,7 @@ addEventListener('click', ({ target }) => {
 });
 addEventListener('input', ({ target }) => {
     const pick = target.closest('.pick');
-    if (!pick || target.type === 'date') return;
+    if (!pick || target.matches('[type=date], [type=file]')) return;
     openPick(pick);
     if (target === search) return find();
     fillMinutes(pick, target.value);
@@ -1330,7 +1345,7 @@ addEventListener('input', ({ target }) => {
 addEventListener('keydown', (event) => {
     const { key, target } = event;
     const pick = target.closest('.pick');
-    if (!pick) return;
+    if (!pick || target.type === 'file') return;
     const open = pick.classList.contains('open');
     if (key === 'Escape' && open) {
         // Closes the list, not the form around it
@@ -1607,14 +1622,37 @@ function claw(button) {
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform2f(size, canvas.width, canvas.height);
     let open = 0, last = 0;
+    // Thirty pictures a second are plenty for this light, and none while the menu is closed
+    let seen = true;
+    new IntersectionObserver(([spot]) => { if (spot.isIntersecting && !seen) requestAnimationFrame(draw); seen = spot.isIntersecting; }).observe(canvas);
     const draw = (now) => {
+        if (!seen) return;
         open += (button.matches(':hover, :focus-visible') - open) * (1 - Math.exp((last - now) / 180));
         last = now;
         gl.uniform1f(time, now / 1000 % 160);
         gl.uniform1f(opening, calm ? 0 : open);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
-        if (!calm) requestAnimationFrame(draw);
+        if (!calm) setTimeout(requestAnimationFrame, 25, draw);
     };
     requestAnimationFrame(draw);
 }
 document.querySelectorAll('.sidebar .btn, .torn').forEach(claw);
+
+// The frames of the boxes have hundreds of small moving leaves. Left alone, they are drawn 60 times a second, which makes the whole
+// page lag. So their clocks are moved on from here, 20 times a second, and only for the boxes in sight
+const clocks = new WeakMap();
+function decorate() {
+    setTimeout(requestAnimationFrame, 45, decorate);
+    if (body.matches('.leaving, .growing')) return;
+    const now = performance.now();
+    for (const box of document.querySelectorAll('.frame, .emblem')) {
+        const { top, bottom, width } = box.getBoundingClientRect();
+        if (!width || bottom < 0 || top > innerHeight) continue;
+        if (!clocks.has(box)) clocks.set(box, box.getAnimations({ subtree: true }).filter((move) => move.effect.getTiming().iterations === Infinity).map((move) => {
+            move.pause();
+            return [move, (move.currentTime ?? 0) - now];
+        }));
+        for (const [move, start] of clocks.get(box)) move.currentTime = now + start;
+    }
+}
+if (!calm) requestAnimationFrame(decorate);

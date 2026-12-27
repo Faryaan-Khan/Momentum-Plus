@@ -1,7 +1,6 @@
 <?php
 // Google login: sends the user to Google, then Google sends them back here with a code
-session_start();
-include '../config/db.php';
+require_once __DIR__ . '/../config/session.php';
 include 'functions.php';
 
 function backToLogin($reason = '') {
@@ -20,6 +19,9 @@ $scheme = $_SERVER['HTTP_X_FORWARDED_PROTO'] ?? 'http';
 $here = "$scheme://{$_SERVER['HTTP_HOST']}{$_SERVER['SCRIPT_NAME']}";
 
 if (!isset($_GET['code']) && !isset($_GET['error'])) {
+    if (tooOften('google', 30)) {
+        backToLogin('failed');
+    }
     $_SESSION['googleState'] = bin2hex(random_bytes(16));
     header('Location: https://accounts.google.com/o/oauth2/v2/auth?' . http_build_query([
         'client_id' => $clientID,

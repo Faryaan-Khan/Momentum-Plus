@@ -40,6 +40,7 @@ small { font-size: 13px; color: var(--muted); }
 #preloader i { width: 20px; height: 20px; border-radius: 50%; background: var(--purple); animation: bounce 1.4s ease-in-out infinite both; }
 #preloader i:nth-child(2) { animation-delay: .16s; }
 #preloader i:nth-child(3) { animation-delay: .32s; }
+.ready #preloader i { animation-play-state: paused; }
 .ready #preloader { opacity: 0; visibility: hidden; pointer-events: none; }
 @keyframes bounce { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
 
@@ -651,7 +652,6 @@ a.award .bar::after { height: 2px; }
 .frame .glint { stroke-dasharray: .1 1.1; stroke-dashoffset: .1; animation: gild 5s ease-in-out infinite; }
 .frame .tick { animation: pop 5s ease-in-out infinite; }
 .frame .star { fill: var(--mid); transform-box: fill-box; transform-origin: center; animation: twinkle 4s ease-in-out infinite; }
-@keyframes sway { from { transform: rotate(-7deg); } to { transform: rotate(9deg); } }
 @keyframes sway { from { transform: scale(.8) rotate(-12deg); } to { transform: scale(1.1) rotate(12deg); } }
 @keyframes gleam { 12% { filter: brightness(1.25); transform: scale(1.12); } 26% { filter: none; transform: none; } }
 @keyframes gild { 60%, 100% { stroke-dashoffset: -1.1; } }
@@ -886,9 +886,9 @@ main > .road { height: auto; width: 100%; max-width: 1350px; justify-self: cente
 .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; margin-top: 24px; }
 a.btn { display: inline-block; margin-top: 18px; color: inherit; }
 /* Adding or changing a habit: pick a category, then its name and ideas fold open in that colour */
-.new { box-shadow: var(--pressed); }
+main > .new { box-shadow: var(--pressed); }
 main > .new { height: auto; }
-.new h2 { margin-bottom: 16px; }
+main > .new h2 { margin-bottom: 16px; }
 .cats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
 .cats label { --g: 56px; position: relative; display: grid; justify-items: center; gap: 9px; padding: 16px 4px 12px; border-radius: 20px; box-shadow: var(--raised); font-size: 14px; font-weight: 500; cursor: pointer; transition: box-shadow .25s ease, background .25s ease; }
 .cats input[type=radio] { appearance: none; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border-radius: inherit; background: none; box-shadow: none; cursor: pointer; }
@@ -1196,6 +1196,9 @@ dialog :is(input, select):focus, .fields :is(input, select):focus, .stepper inpu
     .menu-panel { position: fixed; left: 16px; right: 16px; top: 76px; width: auto !important; }
 }
 /* No room for one more button. The logo in the menu goes home too */
+/* An iPhone zooms in on a box with smaller letters, and stays zoomed in */
+@media (pointer: coarse) { #search, main .fields :is(input, select) { font-size: 16px; } .scroll th a { display: block; padding-block: 8px; margin-block: -8px; } }
+@media (max-width: 600px) { .page { overflow-x: clip; } }
 @media (max-width: 350px) { .home { display: none; } }
 /* A phone on its side has no room for a bar that stays */
 @media (max-height: 480px) { header { position: relative; } html { --bar-height: 0px; } }

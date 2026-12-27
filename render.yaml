@@ -3,6 +3,11 @@ services:
     name: momentum-plus
     runtime: docker
     plan: free
+    # Next to the database. Render cannot move a site to another region later
+    region: singapore
+    healthCheckPath: /html/login.html
+    # Only publish a change once its tests pass
+    autoDeployTrigger: checksPass
     envVars:
       - key: DB_HOST
         sync: false

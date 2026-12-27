@@ -53,7 +53,9 @@ A habit tracker with a soft, neumorphic interface, built with PHP and MySQL.
 - Passwords are stored as hashes, never as plain text.
 - Every query that takes user input is a prepared statement.
 - Five wrong passwords lock an account for 15 minutes.
-- The session ID is renewed at login.
+- The session ID is renewed at login, and a new password logs out every other device.
+- Trying many passwords or emails from one place is slowed down.
+- The live site tells browsers to run only its own scripts, so code that someone sneaks into a page does nothing.
 - Google login opens an existing password account only after its password was entered once.
 - Each user can only see and change their own data, and a test checks it.
 
@@ -110,14 +112,22 @@ ALTER TABLE Users MODIFY DOB DATE NULL, ADD COLUMN GoogleID VARCHAR(255) NULL UN
 ALTER TABLE Users ADD COLUMN Gender VARCHAR(20) NULL, ADD COLUMN Avatar VARCHAR(10) NOT NULL DEFAULT 'default', ADD COLUMN Photo MEDIUMBLOB NULL;
 ```
 
+For v0.10, run `database/schema.sql` again. It adds the new tables and leaves the ones you have alone. Everyone has to log in once more.
+
 ## Tests
 
-Every pull request builds the Docker image and tests sign-up, login, saving, privacy between users and the account lock against MySQL 8. To run the same tests against an empty database:
+Every pull request builds the Docker image and tests sign-up, login, saving, privacy between users, the account lock and common attacks against MySQL 8. To run the same tests against an empty database:
 
 ```sh
 php tests/streaks.php
 php tests/google.php
 sh tests/login.sh http://localhost/momentum-plus
+```
+
+`tests/security.sh` expects the settings of the live site, so run it against the Docker image:
+
+```sh
+sh tests/security.sh http://localhost:10000
 ```
 
 ## Project history

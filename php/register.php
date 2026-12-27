@@ -1,72 +1,50 @@
 <?php
-session_start();
-include '../config/db.php';
+require_once __DIR__ . '/../config/session.php';
 include 'functions.php';
 
-// Set JSON header
 header('Content-Type: application/json');
 
-if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-    $fname = $_POST['fname'] ?? null;
-    $lname = $_POST['lname'] ?? '';
-    $email = $_POST['email'] ?? null;
-    $pwd = $_POST['pwd'] ?? null;
-    $dob = $_POST['dob'] ?? null;
-    
-    // Validation - Last Name is OPTIONAL
-    if (!$fname || !$email || !$pwd || !$dob) {
-        echo json_encode(['success' => false, 'error' => 'First Name, Email, Password, and Date of Birth are required!']);
-        exit;
-    }
-    
-    if (strlen($pwd) < 6) {
-        echo json_encode(['success' => false, 'error' => 'Password must be at least 6 characters!']);
-        exit;
-    }
-
-    // Check if email exists
-    $checkEmail = $conn->prepare("SELECT UserID FROM Users WHERE Email = ?");
-    $checkEmail->bind_param("s", $email);
-    $checkEmail->execute();
-    $result = $checkEmail->get_result();
-    
-    if ($result->num_rows > 0) {
-        echo json_encode(['success' => false, 'error' => 'Email already registered!']);
-        exit;
-    }
-    // In register.php before calling registerUser(): date validation
-    $dateObj = DateTime::createFromFormat('d/m/Y', $dob);
-    $today = new DateTime();
-
-    if (!$dateObj) {
-        echo json_encode(['success' => false, 'error' => 'Invalid date format! Use MM/DD/YYYY']);
-        exit;
-    }
-    // Check if date is in future
-    if ($dateObj > $today) {
-        echo json_encode(['success' => false, 'error' => 'Date of Birth cannot be in the future!']);
-        exit;
-    }
-
-    // Optional: Check if too old (> 150 years)
-    $minDate = new DateTime();
-    $minDate->modify('-150 years');
-    if ($dateObj < $minDate) {
-        echo json_encode(['success' => false, 'error' => 'Please enter a valid date (not older than 150 years)']);
-        exit;
-    }
-
-    // Register user
-    if ($userID = registerUser($fname, $lname, $email, $pwd, $dob)) {
-        startUserSession($userID);
-        echo json_encode([
-            'success' => true, 
-            'redirect' => '../dashboard/'
-        ]);
-        exit;
-    } else {
-        echo json_encode(['success' => false, 'error' => 'Registration failed!']);
-        exit;
-    }
+function answer($values) {
+    exit(json_encode($values));
 }
-?>
+
+function refuse($error) {
+    answer(['success' => false, 'error' => $error]);
+}
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !onlyText($_POST) || !fromHere()) {
+    refuse('Not allowed!');
+}
+$fname = trim($_POST['fname'] ?? '');
+$lname = trim($_POST['lname'] ?? '');
+$email = trim($_POST['email'] ?? '');
+$pwd = $_POST['pwd'] ?? '';
+$dob = $_POST['dob'] ?? '';
+
+// Last Name is optional
+if ($fname === '' || $email === '' || $pwd === '' || $dob === '') {
+    refuse('First Name, Email, Password, and Date of Birth are required!');
+}
+if (mb_strlen($fname) > 50 || mb_strlen($lname) > 50) {
+    refuse('Names can have up to 50 letters.');
+}
+if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 100) {
+    refuse('Please enter a valid email.');
+}
+if ($problem = passwordProblem($pwd)) {
+    refuse($problem);
+}
+$birthday = cleanBirthday($dob);
+if (!$birthday || $birthday > date('Y-m-d') || $birthday < date('Y-m-d', strtotime('-150 years'))) {
+    refuse('Please enter a real date of birth, like 31/12/2000.');
+}
+if (tooOften('register', 30)) {
+    refuse('Too many new accounts from here. Try again in 15 minutes.');
+}
+
+$userID = registerUser($fname, $lname, $email, $pwd, $dob);
+if (!$userID) {
+    refuse('Email already registered!');
+}
+startUserSession($userID);
+answer(['success' => true, 'redirect' => '../dashboard/']);
