@@ -95,7 +95,6 @@ main :is(.card, .picked, a, button, input, select, summary):not(:is(.todos, .goa
     .theme-row .sky { width: 28px; height: 28px; margin: -2px; }
     .theme-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 6px; border: 0; background: none; color: var(--muted); }
 }
-.home[aria-current] { background: var(--bg); color: var(--deep); box-shadow: var(--pressed); }
 #bell-menu { margin-right: auto; }
 .menu { border: 0; background: none; width: 34px; height: 34px; display: grid; align-content: center; gap: 6px; flex: none; }
 .menu i { height: 3px; border-radius: 3px; background: #6a1bc2; transition: width .3s ease; width: 100%; }
