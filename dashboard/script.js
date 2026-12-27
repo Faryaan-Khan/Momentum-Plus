@@ -235,7 +235,7 @@ async function save(values, form) {
     try {
         // keepalive: still saved when the page is left right after. Browsers allow it up to 64 KB, so not for photos
         const answer = await fetch('save.php', { method: 'POST', keepalive: !(values instanceof FormData), headers: { 'X-Momentum': '1' }, body: values instanceof FormData ? values : new URLSearchParams(values) });
-        if (answer.redirected) return location.reload();
+        if (answer.redirected) return location.assign(answer.url);
         saved = answer.ok;
         const field = form?.elements[answer.headers.get('X-Field')];
         if (field) {
@@ -1141,6 +1141,13 @@ addEventListener('click', (event) => {
         if (next === old) return shake(input);
         input.value = next;
         input.dispatchEvent(new Event('change', { bubbles: true }));
+    } else if (button.dataset.opens) {
+        const box = document.getElementById(button.dataset.opens);
+        const input = box.querySelector('input:not([type=hidden])');
+        input.value = '';
+        mark(input, '');
+        popUp(box);
+        input.focus();
     } else if (button.dataset.confirm) {
         // Asks first. The Delete button in there does what this one would have done
         button.closest('dialog')?.close();

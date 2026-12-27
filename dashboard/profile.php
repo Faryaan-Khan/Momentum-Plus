@@ -66,4 +66,23 @@ include 'top.php';
                 <button class="btn" type="submit"><?= $user['HasPassword'] ? 'Change' : 'Set' ?> password</button>
             </form>
         </section>
+
+        <section class="card wide" id="leave">
+            <h2>Delete Account</h2>
+            <p class="empty">This removes your account and everything you logged. See what we save in the <a href="../html/privacy.html">terms and privacy policy</a>.</p>
+            <button class="btn danger" type="button" data-opens="goodbye">Delete account</button>
+        </section>
+        <dialog id="goodbye" role="alertdialog" aria-labelledby="goodbye-title" aria-describedby="goodbye-about">
+            <form class="even" novalidate>
+                <h2 id="goodbye-title">Delete your account?</h2>
+                <p id="goodbye-about">Your habits, streaks, badges and all your days will be gone for good. This cannot be undone.</p>
+                <input type="hidden" name="action" value="delete_account">
+                <?php if ($user['HasPassword']): ?>
+                <label>Current password<input type="password" name="password" required autocomplete="current-password"></label>
+                <?php else: ?>
+                <label>Type your email to confirm<input type="email" name="confirm" required autocomplete="off" placeholder="<?= e($user['Email']) ?>"></label>
+                <?php endif ?>
+                <div class="row"><button class="btn" type="button" data-close-dialog>Cancel</button><button class="btn danger" type="submit">Delete</button></div>
+            </form>
+        </dialog>
 <?php include 'bottom.php' ?>

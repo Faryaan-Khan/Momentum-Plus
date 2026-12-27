@@ -170,6 +170,12 @@ async function visit([engine, name, options]) {
         await look('profile');
         await page.setInputFiles('[data-photo]', `${SHOTS}/${file}-dashboard.png`);
         await page.locator('header .avatar img[src^="photo.php"]').first().waitFor();
+        await press('#leave .btn');
+        await page.fill('#goodbye [name=password]', 'not-the-password');
+        await press('#goodbye [type=submit]');
+        await page.locator('#goodbye .problem', { hasText: 'not right' }).waitFor();
+        await page.screenshot({ path: `${SHOTS}/${file}-goodbye.png` });
+        await press('#goodbye [data-close-dialog]');
     });
     for (const [title, address] of [['log', 'log.php'], ['rewards', 'rewards.php'], ['notifications', 'notifications.php'], ['habits', 'habits.php'], ['fires', 'fires.php'], ['medals', 'medals.php']]) {
         await step(title, async () => { await go(address); await look(title); });
@@ -178,7 +184,7 @@ async function visit([engine, name, options]) {
         await page.goto(`${BASE}/php/logout.php`);
         await page.waitForURL('**/login.html*');
         await look('login');
-        for (const [title, address] of [['forgot', 'forgot.html'], ['reset', 'reset.html#0'], ['confirm', 'confirm.html']]) {
+        for (const [title, address] of [['forgot', 'forgot.html'], ['reset', 'reset.html#0'], ['confirm', 'confirm.html'], ['privacy', 'privacy.html']]) {
             await page.goto(`${BASE}/html/${address}`);
             await look(title);
         }

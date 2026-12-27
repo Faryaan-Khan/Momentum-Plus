@@ -40,6 +40,45 @@ body {
     min-height: 0 !important;
 }
 
+/* The terms and privacy page is made for reading */
+.login-container.wide {
+    max-width: 760px;
+}
+
+.login-card.still {
+    transform: none;
+}
+
+.words {
+    color: #5a6080;
+    font-size: 15px;
+    margin-bottom: 30px;
+}
+
+.words h2 {
+    color: #3d4468;
+    font-size: 1.15rem;
+    margin: 32px 0 10px;
+}
+
+.words ul {
+    padding-left: 20px;
+}
+
+.words li {
+    margin: 8px 0;
+}
+
+.words b {
+    color: #3d4468;
+}
+
+.words a,
+.checkbox-label a {
+    color: #3d4468;
+    font-weight: 600;
+}
+
 /* What moves up on hover would slip off the cursor at its lower edge and jump back, over and over. This invisible edge keeps hold of it */
 .login-card:hover::after,
 .neu-button:hover::after {
@@ -98,7 +137,7 @@ body {
     height: 100%;
 }
 
-.login-header h2 {
+.login-header :is(h1, h2) {
     color: #3d4468;
     font-size: 2rem;
     font-weight: 600;
@@ -522,6 +561,10 @@ button.forgot-link {
     text-align: center;
 }
 
+.signup-link p + p {
+    margin-top: 12px;
+}
+
 .signup-link p {
     color: #9499b7;
     font-size: 14px;
@@ -673,7 +716,7 @@ button.forgot-link {
         border-radius: 20px;
     }
     
-    .login-header h2 {
+    .login-header :is(h1, h2) {
         font-size: 1.75rem;
     }
     
