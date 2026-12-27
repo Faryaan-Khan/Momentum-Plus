@@ -23,6 +23,8 @@ if (!isset($_GET['code']) && !isset($_GET['error'])) {
         backToLogin('failed');
     }
     $_SESSION['googleState'] = bin2hex(random_bytes(16));
+    // "Remember me" was off
+    $_SESSION['googleOnce'] = isset($_GET['once']);
     header('Location: https://accounts.google.com/o/oauth2/v2/auth?' . http_build_query([
         'client_id' => $clientID,
         'redirect_uri' => $here,
@@ -36,7 +38,8 @@ if (!isset($_GET['code']) && !isset($_GET['error'])) {
 
 // The state proves this reply belongs to a login started in this browser
 $state = $_SESSION['googleState'] ?? '';
-unset($_SESSION['googleState']);
+$once = !empty($_SESSION['googleOnce']);
+unset($_SESSION['googleState'], $_SESSION['googleOnce']);
 if (!$state || !hash_equals($state, (string) ($_GET['state'] ?? ''))) {
     backToLogin('failed');
 }
@@ -71,5 +74,5 @@ if (!$userID) {
     $_SESSION['googleLink'] = ['id' => $google['sub'], 'email' => $google['email']];
     backToLogin('link');
 }
-startUserSession($userID);
+startUserSession($userID, !$once);
 header('Location: ../dashboard/');
