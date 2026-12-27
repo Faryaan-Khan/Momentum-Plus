@@ -114,7 +114,6 @@ async function visit([engine, name, options]) {
         ]) await Promise.all([saved(), act()]);
         // The page refreshes after a save. A button that is held down at that moment still counts
         const more = page.locator('.water-glass [data-add]:not([data-add^="-"])').first();
-        await more.scrollIntoViewIfNeeded();
         await Promise.all([saved(), more.click()]);
         await Promise.all([saved(), more.click({ delay: 1200 })]);
         await page.reload();
