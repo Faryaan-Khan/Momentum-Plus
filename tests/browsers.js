@@ -178,6 +178,10 @@ async function visit([engine, name, options]) {
         await page.goto(`${BASE}/php/logout.php`);
         await page.waitForURL('**/login.html*');
         await look('login');
+        for (const [title, address] of [['forgot', 'forgot.html'], ['reset', 'reset.html#0'], ['confirm', 'confirm.html']]) {
+            await page.goto(`${BASE}/html/${address}`);
+            await look(title);
+        }
     });
     await browser.close();
     return [where, problems];

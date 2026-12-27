@@ -34,7 +34,7 @@ function cleanBirthday($dob) {
 // Forms only ever send plain text. Lists or broken letters come from someone poking at the site
 function onlyText(array $values) {
     foreach ($values as $value) {
-        if (!is_string($value) || !mb_check_encoding($value, 'UTF-8')) {
+        if (!is_string($value) || !mb_check_encoding($value, 'UTF-8') || str_contains($value, "\0")) {
             return false;
         }
     }
