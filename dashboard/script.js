@@ -1617,4 +1617,4 @@ function claw(button) {
     };
     requestAnimationFrame(draw);
 }
-claw(document.querySelector('.sidebar .btn'));
+document.querySelectorAll('.sidebar .btn, .torn').forEach(claw);
