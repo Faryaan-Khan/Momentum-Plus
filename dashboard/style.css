@@ -1196,7 +1196,9 @@ dialog :is(input, select):focus, .fields :is(input, select):focus, .stepper inpu
     .menu-panel { position: fixed; left: 16px; right: 16px; top: 76px; width: auto !important; }
 }
 /* No room for one more button. The logo in the menu goes home too */
-@media (max-width: 350px) { .home { display: none; } }
+/* An iPhone zooms in on a box with smaller letters, and stays zoomed in */
+@media (pointer: coarse) { #search, main .fields :is(input, select) { font-size: 16px; } .scroll th a { display: block; padding-block: 8px; margin-block: -8px; } }
+@media (max-width: 350px) { main { overflow-x: clip; } .home { display: none; } }
 /* A phone on its side has no room for a bar that stays */
 @media (max-height: 480px) { header { position: relative; } html { --bar-height: 0px; } }
 @media (prefers-reduced-motion: reduce) {

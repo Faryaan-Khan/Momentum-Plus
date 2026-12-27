@@ -89,9 +89,13 @@ function loginUser($email, $pwd) {
     $counted = $conn->affected_rows;
     $user = $conn->execute_query('SELECT UserID, Password FROM Users WHERE Email = ?', [$email])->fetch_assoc();
     if (!$user) {
+        // Takes as long as a wrong password, so the time does not tell whether the account exists
+        hashPassword($pwd);
         return false;
     }
     if (!$counted) {
+        // So an attack shows up in the log of the live site
+        error_log("Login refused: account $user[UserID] is locked after wrong passwords");
         return null;
     }
     if (!verifyPassword($pwd, $user['Password'])) {

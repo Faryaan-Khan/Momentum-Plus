@@ -27,3 +27,34 @@ jobs:
       - run: sh tests/security.sh http://localhost:10000
       - if: failure()
         run: docker logs app
+  # The engines of Safari, Firefox and Chrome at the sizes of phones, tablets and laptops
+  browsers:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [webkit, firefox, chromium]
+    services:
+      mysql:
+        image: mysql:8
+        env:
+          MYSQL_ROOT_PASSWORD: test
+        ports: ["3306:3306"]
+        options: --health-cmd "mysqladmin ping -h 127.0.0.1 -ptest" --health-interval 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: mysql -h 127.0.0.1 -u root -ptest < database/schema.sql
+      - run: docker build -t momentum .
+      # There is no https here, and Safari then refuses the secure cookie of the live site
+      - run: echo 'session.cookie_secure=0' > plain.ini
+      - run: docker run -d --name app --network host -v "$PWD/plain.ini:/usr/local/etc/php/conf.d/zz-plain.ini" -e DB_HOST=127.0.0.1 -e DB_USER=root -e DB_PASSWORD=test momentum
+      - run: npm install --no-save playwright && npx playwright install --with-deps ${{ matrix.engine }}
+      - run: node tests/browsers.js http://localhost:10000 ${{ matrix.engine }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-shots-${{ matrix.engine }}
+          path: browser-shots
+          retention-days: 7
+      - if: failure()
+        run: docker logs app

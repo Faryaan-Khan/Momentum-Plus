@@ -19,6 +19,9 @@ $scheme = $_SERVER['HTTP_X_FORWARDED_PROTO'] ?? 'http';
 $here = "$scheme://{$_SERVER['HTTP_HOST']}{$_SERVER['SCRIPT_NAME']}";
 
 if (!isset($_GET['code']) && !isset($_GET['error'])) {
+    if (tooOften('google', 30)) {
+        backToLogin('failed');
+    }
     $_SESSION['googleState'] = bin2hex(random_bytes(16));
     header('Location: https://accounts.google.com/o/oauth2/v2/auth?' . http_build_query([
         'client_id' => $clientID,

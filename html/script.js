@@ -597,8 +597,13 @@ document.addEventListener('DOMContentLoaded', () => {
 // The calendar of the sign-up page
 if (window.jQuery) {
     jQuery('#dob').datepicker({
+        // On a phone it is all taps: first the decade, then the year, the month and the day
         disableTouchKeyboard: true,
-        autoclose: false,
+        startView: 'decades',
+        defaultViewDate: { year: 2000, month: 0, day: 1 },
+        startDate: '-150y',
+        endDate: '0d',
+        autoclose: true,
         format: 'dd/mm/yyyy'
     });
 }

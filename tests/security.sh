@@ -36,6 +36,14 @@ save "$EVE" -d "action=delete_habit&id=$ID" >/dev/null
 yes 'Secret' "$(page "$A" habits.php)" 'nobody can rename or delete the habit of someone else'
 yes '0 of 1 habits done' "$(page "$A" '')" 'nobody can tick the habit of someone else'
 no 'Secret' "$(page "$EVE" '')" 'nobody can see the habit of someone else'
+save "$A" -d 'action=activity&name=Private run&minutes=5' >/dev/null
+RUN=$(page "$A" fitness.php | grep -o 'id="activity[0-9]*' | head -1 | tr -dc 0-9)
+save "$EVE" -d "action=delete_activity&id=$RUN" >/dev/null
+yes 'Private run' "$(page "$A" fitness.php)" 'nobody can delete the activity of someone else'
+save "$EVE" -d "action=profile&name=Eve&UserID=1&Email=x@example.com&Password=x" >/dev/null
+yes "eve$R@example.com" "$(page "$EVE" profile.php)" 'extra fields in a form change nothing'
+yes 'already uses' "$(save "$EVE" -d "action=email&email=ANN$R@example.com&password=123456")" 'nobody can take the email of someone else'
+yes 'Pick today' "$(save "$A" -d "action=day&field=Mood&value=5&day=2999-01-01")" 'a day in the future is refused'
 save "$A" --data-urlencode 'name="><script>alert(1)</script>' -d 'action=habit&category=Study' >/dev/null
 for p in '' habits.php rewards.php notifications.php; do no '<script>alert' "$(page "$A" "$p")" "code in a name is not run on /$p"; done
 yes 'did not save' "$(save "$A" --data-urlencode 'field=Mood=1,UserID' -d 'action=day&value=5')" 'SQL in a field name is refused'
@@ -67,6 +75,7 @@ rm -r "$OUT"
 H=$(curl -s -D - -o /dev/null "$BASE/html/login.html")
 for h in "script-src 'self'" "frame-ancestors 'none'" nosniff 'Strict-Transport-Security'; do yes "$h" "$H" "header $h"; done
 yes '403' "$(code "$BASE/config/db.php")" 'the settings are closed'
+for f in dashboard/top.php dashboard/data.php dashboard/start.php php/functions.php; do yes '403' "$(code "$BASE/$f")" "$f does not open on its own"; done
 no 'Index of' "$(curl -s "$BASE/dashboard/people/")" 'folders are not listed'
 C=$(code "$BASE/database/schema.sql"); [ "$C" = 404 ] || echo "note: database/ is served here ($C). The live image does not contain it"
 for i in $(seq 1 65); do C=$(code -d '{"email":"x@example.com"}' "$BASE/php/valmail.php"); done
