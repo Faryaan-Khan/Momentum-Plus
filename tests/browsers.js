@@ -33,7 +33,8 @@ async function visit([engine, name, options]) {
     const browser = await playwright[engine].launch();
     const context = await browser.newContext({ ...options, timezoneId: 'Asia/Kuala_Lumpur' });
     const page = await context.newPage();
-    page.setDefaultTimeout(10000);
+    // GitHub's machines have no graphics card, so the drawn effects are slow there
+    page.setDefaultTimeout(30000);
     page.on('pageerror', (error) => problems.push(`script error on ${page.url().replace(BASE, '')}: ${error.message}`));
     page.on('console', (line) => { if (line.type() === 'error') problems.push(`console on ${page.url().replace(BASE, '')}: ${line.text().slice(0, 200)}`); });
     const touch = Boolean(options.hasTouch);
@@ -83,7 +84,7 @@ async function visit([engine, name, options]) {
         ok(await page.inputValue('#dob') === '15/08/2000', 'date of birth', await page.inputValue('#dob'));
         await page.locator('.neu-checkbox, .checkbox-label').first().click();
         await press('button[type=submit]');
-        await page.waitForURL('**/dashboard/**', { timeout: 15000 });
+        await page.waitForURL('**/dashboard/**', { timeout: 30000 });
     });
     if (problems.some((problem) => problem.startsWith('sign up'))) { await browser.close(); return [where, problems]; }
     const go = (address) => page.goto(`${BASE}/dashboard/${address}`);
@@ -127,7 +128,8 @@ async function visit([engine, name, options]) {
                 return !all.length || all.some((canvas) => canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data.some((part) => part));
             }, graph, { polling: 300 });
             await pause(1700);
-            await page.locator(`#${graph}`).scrollIntoViewIfNeeded();
+            await page.evaluate((id) => document.getElementById(id).scrollIntoView({ block: 'center', behavior: 'instant' }), graph);
+            await pause(300);
             await page.screenshot({ path: `${SHOTS}/${file}-graph-${graph}.png` });
         });
     }
