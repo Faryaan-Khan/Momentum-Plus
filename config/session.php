@@ -3,7 +3,7 @@
 // which would log everyone out.
 require_once __DIR__ . '/db.php';
 
-class DatabaseSessions implements SessionHandlerInterface, SessionUpdateTimestampHandlerInterface
+class DatabaseSessions implements SessionHandlerInterface, SessionIdInterface, SessionUpdateTimestampHandlerInterface
 {
     // A login ends after this many seconds without a visit
     const LIFETIME = 30 * 24 * 3600;
@@ -42,6 +42,12 @@ class DatabaseSessions implements SessionHandlerInterface, SessionUpdateTimestam
             return $this->destroy($id);
         }
         return $this->conn->execute_query('INSERT INTO Sessions (SessionID, Data, LastSeen) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE Data = VALUES(Data), LastSeen = VALUES(LastSeen)', [$this->key($id), $data, time()]);
+    }
+
+    // Newer versions of PHP ask for this
+    public function create_sid(): string
+    {
+        return session_create_id();
     }
 
     // Only an ID that was given out here counts, so nobody can plant one
