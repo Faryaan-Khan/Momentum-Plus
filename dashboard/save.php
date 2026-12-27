@@ -1,5 +1,6 @@
 <?php
 include 'start.php';
+include '../php/mail.php';
 
 // $field is the box that turns red
 function refuse($message, $field = '') {
@@ -117,6 +118,15 @@ switch ($_POST['action'] ?? '') {
         check_password($user);
         if (query('SELECT 1 FROM Users WHERE Email = ? AND UserID <> ?', $email, $userID)->num_rows) {
             refuse('Another account already uses that email.', 'email');
+        }
+        if (canMail()) {
+            if (tooManyMails($email)) {
+                refuse('Too many emails. Try again in 15 minutes.', 'email');
+            }
+            if (!sendLink('email', $email, ['userID' => $userID, 'key' => accountKey($userID)], 'Confirm your new email', 'Confirm that this is your new email for Momentum+.', 'Confirm my email')) {
+                refuse('The email could not be sent. Please try again later.', 'email');
+            }
+            break;
         }
         query('UPDATE Users SET Email = ? WHERE UserID = ?', $email, $userID);
         break;

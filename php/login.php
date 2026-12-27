@@ -1,20 +1,8 @@
 <?php
 require_once __DIR__ . '/../config/session.php';
 include 'functions.php';
+include 'answers.php';
 
-header('Content-Type: application/json');
-
-function answer($values) {
-    exit(json_encode($values));
-}
-
-function refuse($error) {
-    answer(['success' => false, 'error' => $error]);
-}
-
-if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !onlyText($_POST) || !fromHere()) {
-    refuse('Not allowed!');
-}
 $email = $_POST['email'] ?? '';
 $pwd = $_POST['pwd'] ?? '';
 if ($email === '' || $pwd === '') {

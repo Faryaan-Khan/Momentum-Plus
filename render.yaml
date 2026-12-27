@@ -25,3 +25,8 @@ services:
         sync: false
       - key: GOOGLE_CLIENT_SECRET
         sync: false
+      # Emails for sign-up and forgotten passwords. Without these two, sign-up works without a confirmation
+      - key: BREVO_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false
