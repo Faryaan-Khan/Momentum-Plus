@@ -75,11 +75,24 @@ main :is(.card, .picked, a, button, input, select, summary):not(:is(.todos, .goa
 .side:last-child { justify-content: end; }
 .home { margin-left: auto; }
 :is(.home, .theme) { background: var(--surface); color: inherit; }
-:is(.theme, .theme-row) .icon + .icon, [data-theme=dark] :is(.theme, .theme-row) .icon:first-child { display: none; }
-[data-theme=dark] :is(.theme, .theme-row) .icon + .icon { display: block; }
+/* The sun of the day pulls in its rays, a shadow slides over it and it is the moon of the night. Back the other way round */
+.sky { width: 40px; height: 40px; flex: none; overflow: visible; filter: drop-shadow(0 2px 2px rgba(60, 40, 20, .28)); }
+.sky * { transform-origin: 20px 20px; transition: transform .6s cubic-bezier(.5, 0, .2, 1), opacity .4s ease; }
+.sky .rays { stroke: #ee920f; stroke-width: 2.6; stroke-linecap: round; transition: transform .55s cubic-bezier(.3, 1.5, .5, 1) .22s, opacity .2s ease .22s; }
+.sky .shadow { transform: translate(17px, -17px); }
+.sky .moon, .sky .stars path { opacity: 0; }
+.sky .stars path { transform-box: fill-box; transform-origin: center; transform: scale(0) rotate(-90deg); }
+[data-theme=dark] .sky { filter: drop-shadow(0 0 5px rgba(196, 190, 255, .35)); }
+[data-theme=dark] .sky .rays { opacity: 0; transform: rotate(70deg) scale(.4); transition: transform .4s ease-in, opacity .25s ease .12s; }
+[data-theme=dark] .sky .ball { transform: rotate(-20deg) scale(1.42); }
+[data-theme=dark] .sky .shadow { transform: none; }
+[data-theme=dark] .sky .moon { opacity: 1; }
+[data-theme=dark] .sky .stars path { opacity: 1; transform: none; transition: transform .45s cubic-bezier(.3, 1.8, .5, 1) .4s, opacity .2s ease .4s; }
+[data-theme=dark] .sky .stars path + path { transition-delay: .52s; }
 .theme-row { display: none; }
 @media (max-width: 600px) {
     header .theme { display: none; }
+    .theme-row .sky { width: 28px; height: 28px; margin: -2px; }
     .theme-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 6px; border: 0; background: none; color: var(--muted); }
 }
 .home[aria-current] { background: var(--bg); color: var(--deep); box-shadow: var(--pressed); }

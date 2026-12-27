@@ -38,8 +38,6 @@ include_once 'find.php';
 </script>
 <svg hidden>
     <symbol id="icon-home" viewBox="0 0 24 24"><path d="M3 11.500 12 4l9 7.500M5.500 9.500V20h13V9.500M10 20v-5.500h4V20"/></symbol>
-    <symbol id="icon-night" viewBox="0 0 24 24"><path d="M20.500 14.200A8.800 8.800 0 1 1 9.800 3.500a7 7 0 0 0 10.700 10.700z"/></symbol>
-    <symbol id="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/></symbol>
     <symbol id="icon-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/></symbol>
     <symbol id="icon-list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 6l1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"/></symbol>
     <symbol id="icon-calendar" viewBox="0 0 24 24"><rect style="fill: var(--frost, none)" x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 2v5M16 2v5"/></symbol>
@@ -103,7 +101,7 @@ include_once 'find.php';
         </div>
         <div class="side">
         <a class="round home" href="./" aria-label="Home, the dashboard" <?= $title === 'Dashboard' ? 'aria-current="page"' : '' ?>><?= icon('home') ?></a>
-        <button class="round theme" type="button" data-theme-switch aria-pressed="false" aria-label="Night mode"><?= icon('night') . icon('sun') ?></button>
+        <button class="round theme" type="button" data-theme-switch aria-pressed="false" aria-label="Night mode"><?php $sky = 'bar'; include 'sky.php' ?></button>
         <details class="dropdown" id="bell-menu" data-live>
             <summary aria-label="Notifications, <?= count($openNotes) ?> to do"><span class="round"><?= icon('bell') ?></span><?php if ($openNotes): ?><span class="count-badge"><?= count($openNotes) ?></span><?php endif ?></summary>
             <div class="menu-panel">
@@ -118,7 +116,7 @@ include_once 'find.php';
             <div class="menu-panel">
                 <a href="profile.php"><?= icon('user') ?>Profile</a>
                 <a href="notifications.php"><?= icon('bell') ?>Notifications</a>
-                <button class="theme-row" type="button" data-theme-switch aria-pressed="false"><?= icon('night') . icon('sun') ?>Night mode</button>
+                <button class="theme-row" type="button" data-theme-switch aria-pressed="false"><?php $sky = 'row'; include 'sky.php' ?>Night mode</button>
                 <a href="../php/logout.php"><?= icon('logout') ?>Log out</a>
             </div>
         </details>
