@@ -107,13 +107,20 @@ class NeumorphismLoginForm {
     }
     
     setupSocialButtons() {
+        const line = document.querySelector('.divider span');
+        const text = line.textContent;
         this.socialButtons.forEach(button => {
+            // The focus stays where it is. Leaving an empty box would say that it is required
+            button.addEventListener('mousedown', (e) => e.preventDefault());
             button.addEventListener('click', (e) => {
                 this.animateSoftPress(button);
-                
+                ['firstName', 'lastName', 'email', 'password', 'confirmPassword', 'dob'].forEach(field => { if (this[`${field}Input`]) this.clearError(field); });
+                line.textContent = 'Opening Google...';
                 window.location.href = '../php/google.php';
             });
         });
+        // Coming back with the back button can show this page as it was left
+        window.addEventListener('pageshow', () => { line.textContent = text; });
     }
     
     setupNeumorphicEffects() {
