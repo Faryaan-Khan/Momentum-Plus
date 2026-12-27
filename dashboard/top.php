@@ -101,8 +101,8 @@ include_once 'find.php';
             </ul></div>
         </div>
         <div class="side">
-        <a class="round home" href="./" aria-label="Home, the dashboard" <?= $title === 'Dashboard' ? 'aria-current="page"' : '' ?>><?= icon('home') ?></a>
-        <button class="round theme" type="button" data-theme-switch aria-pressed="false" aria-label="Night mode"><?php $sky = 'bar'; include 'sky.php' ?></button>
+        <a class="home" href="./" aria-label="Home, the dashboard" <?= $title === 'Dashboard' ? 'aria-current="page"' : '' ?>><span class="round"><?= icon('home') ?></span></a>
+        <button class="theme" type="button" data-theme-switch aria-pressed="false" aria-label="Night mode"><span class="round"><?php $sky = 'bar'; include 'sky.php' ?></span></button>
         <details class="dropdown" id="bell-menu" data-live>
             <summary aria-label="Notifications, <?= count($openNotes) ?> to do"><span class="round"><?= icon('bell') ?></span><?php if ($openNotes): ?><span class="count-badge"><?= count($openNotes) ?></span><?php endif ?></summary>
             <div class="menu-panel">

@@ -44,15 +44,16 @@ small { font-size: 13px; color: var(--muted); }
 @keyframes bounce { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
 
 /* Buttons: float up and shine on hover, sink when pressed */
-.btn, .home, .theme, summary .round { position: relative; overflow: hidden; background: var(--surface); border: 0; box-shadow: var(--raised); transition: all .3s ease; }
+.btn, :is(.home, .theme, summary) .round { position: relative; overflow: hidden; background: var(--surface); border: 0; box-shadow: var(--raised); transition: all .3s ease; }
 .btn { border-radius: 15px; padding: 14px 28px; min-width: 120px; font-weight: 600; }
-.btn::before, .home::before, .theme::before, summary .round::before { content: ''; position: absolute; inset: 0; left: -100%; width: 100%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .5), transparent); transition: left .5s ease; pointer-events: none; }
-.btn:hover, .home:hover, .theme:hover, summary:hover .round { box-shadow: var(--lifted); }
-.home:hover, .theme:hover, summary:hover .round { transform: translateY(-2px); }
-.btn:hover::before, .home:hover::before, .theme:hover::before, summary:hover .round::before { left: 100%; }
+.btn::before, :is(.home, .theme, summary) .round::before { content: ''; position: absolute; inset: 0; left: -100%; width: 100%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .5), transparent); transition: left .5s ease; pointer-events: none; }
+.btn:hover, :is(.home, .theme, summary):hover .round { box-shadow: var(--lifted); }
+/* The circle moves inside its button. If the button itself moved away from the cursor, it would flicker */
+:is(.home, .theme, summary):hover .round { transform: translateY(-2px); }
+.btn:hover::before, :is(.home, .theme, summary):hover .round::before { left: 100%; }
 .btn:active { transform: translateY(0); box-shadow: var(--pressed); }
-.btn:hover, .home:hover, .theme:hover, summary:hover .round, .week button:not(.done):hover { color: var(--violet); }
-.home:active, .theme:active, summary:active .round { transform: scale(.95); box-shadow: var(--pressed); }
+.btn:hover, :is(.home, .theme, summary):hover .round, .week button:not(.done):hover { color: var(--violet); }
+:is(.home, .theme, summary):active .round { transform: scale(.95); box-shadow: var(--pressed); }
 .round { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--bg); box-shadow: var(--raised); flex: none; }
 
 /* Sidebar */
@@ -79,15 +80,15 @@ main :is(.card, .picked, a, button, input, select, summary):not(:is(.todos, .goa
 .side { display: flex; align-items: center; gap: 22px; }
 .side:last-child { justify-content: end; }
 .home { margin-left: auto; }
-:is(.home, .theme) { background: var(--surface); color: inherit; }
-/* The moon leads to the night, the sun back to the day. The moon fills up and shrinks to the sun, then the rays come out. Back the other way round */
+:is(.home, .theme) { flex: none; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; }
+/* The sun of the day pulls in its rays, grows and opens into the moon of the night. Back the other way round */
 .daynight { overflow: visible; }
 .daynight * { transform-origin: 12px 12px; transition: transform .6s cubic-bezier(.5, 0, .2, 1), opacity .25s ease; }
-.daynight .ball { vector-effect: non-scaling-stroke; }
-.daynight .rays { opacity: 0; transform: rotate(-90deg) scale(.45); }
-[data-theme=dark] .daynight .ball { transform: scale(.477); }
-[data-theme=dark] .daynight .bite { transform: translate(13px, -13px); }
-[data-theme=dark] .daynight .rays { opacity: 1; transform: none; transition: transform .5s cubic-bezier(.3, 1.4, .5, 1) .28s, opacity .2s ease .28s; }
+.daynight .ball { vector-effect: non-scaling-stroke; transform: scale(.477); }
+.daynight .bite { transform: translate(13px, -13px); }
+.daynight .rays { transition: transform .5s cubic-bezier(.3, 1.4, .5, 1) .28s, opacity .2s ease .28s; }
+[data-theme=dark] .daynight :is(.ball, .bite) { transform: none; }
+[data-theme=dark] .daynight .rays { opacity: 0; transform: rotate(-90deg) scale(.45); transition: transform .6s cubic-bezier(.5, 0, .2, 1), opacity .25s ease; }
 .theme-row { display: none; }
 @media (max-width: 600px) {
     header .theme { display: none; }
@@ -1104,8 +1105,8 @@ dialog :is(input, select):focus, .fields :is(input, select):focus, .stepper inpu
 .fields select, .pick input[readonly][role] { appearance: none; caret-color: transparent; padding-right: 48px; background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%233d4468' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 20px center / 12px 8px; cursor: pointer; }
 
 /* What moves on hover would slip off the cursor at its edge and jump back, over and over. This invisible edge, in the same shape, keeps hold of it */
-.metric:hover > :last-child::after, .target:hover > p::after, .card.award:hover > p::after, .habit:hover::after, :is(.moods, .stepper, .week, .stop, .todo-head) button:hover::after { content: ''; position: absolute; inset: 0 0 -3px; border-radius: inherit; }
-.metric:hover > :last-child::after, .target:hover > p::after, .card.award:hover > p::after { inset: 0 0 -6px; z-index: -1; border-radius: 24px; }
+.metric:hover > :last-child::after, .target:hover > p::after, .run:hover > p::after, .manage:hover > .head::after, .card.award:hover > p::after, .habit:hover::after, :is(.moods, .stepper, .week, .stop, .todo-head) button:hover::after { content: ''; position: absolute; inset: 0 0 -3px; border-radius: inherit; }
+.metric:hover > :last-child::after, .target:hover > p::after, .run:hover > p::after, .manage:hover > .head::after, .card.award:hover > p::after { inset: 0 0 -6px; z-index: -1; border-radius: 24px; }
 .habit:hover::after { z-index: -1; }
 .habit { position: relative; isolation: isolate; }
 :is(.moods, .stepper, .week, .todo-head) button { position: relative; }
