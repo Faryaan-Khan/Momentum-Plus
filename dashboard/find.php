@@ -62,6 +62,7 @@ function finds(array $habits, array $activities, $today) {
         ['Gender', 'Profile', 'profile.php#gender', 'user', 'sky', ''],
         ['Email', 'Profile', 'profile.php#email-box', 'user', 'sky', 'mail address change'],
         ['Password', 'Profile', 'profile.php#password-box', 'user', 'sky', 'change security'],
+        ['Delete Account', 'Profile', 'profile.php#leave', 'user', 'sky', 'remove erase close data privacy terms'],
     ];
     foreach (BADGES as $badge => $days) $finds[] = ["$badge badge", 'Rewards', 'rewards.php#' . strtolower($badge), 'trophy', 'amber', "$days days in a row"];
     foreach (FIRES as $name => $days) $finds[] = [$name, 'Streak Journey', 'fires.php#stop' . array_search($days, FIRE_STOPS), 'flame', 'coral', "fire $days day streak"];

@@ -66,6 +66,20 @@ yes '302' "$(code -b "PHPSESSID=$B; tz=UTC" "$BASE/dashboard/")" 'a new password
 curl -s -b "PHPSESSID=$EVE" "$BASE/php/logout.php" >/dev/null
 yes '302' "$(code -b "PHPSESSID=$EVE" "$BASE/dashboard/")" 'after logging out the old cookie is worthless'
 
+# Deleting an account
+C=$(login "ann$R@example.com" 654321)
+yes 'not right' "$(save "$A" -d 'action=delete_account&password=wrong')" 'an account is not deleted without its password'
+yes 'not right' "$(save "$A" -d "action=delete_account&confirm=ann$R@example.com")" 'the email alone does not delete an account with a password'
+yes 'Not allowed' "$(curl -s -b "PHPSESSID=$A" -d 'action=delete_account&password=654321' "$BASE/dashboard/save.php")" 'another website cannot delete an account'
+yes 'Secret' "$(page "$A" habits.php)" 'and the habits are still there'
+yes 'login.html?deleted' "$(save "$A" -o /dev/null -w '%{redirect_url}' -d 'action=delete_account&password=654321')" 'with the password it is deleted'
+yes '302' "$(code -b "PHPSESSID=$A; tz=UTC" "$BASE/dashboard/")" 'which ends the login here'
+yes '302' "$(code -b "PHPSESSID=$C; tz=UTC" "$BASE/dashboard/")" 'and on the other devices'
+yes 'Invalid' "$(post login -d "email=ann$R@example.com&pwd=654321")" 'the account does not open anymore'
+yes 'true' "$(post register -d "$N&pwd=123456&email=ann$R@example.com")" 'the email can sign up again'
+A=$(login "ann$R@example.com" 123456)
+no 'Secret' "$(page "$A" habits.php)" 'and starts with nothing'
+
 # Twelve guesses at the same moment: only five are looked at
 OUT=$(mktemp -d)
 for i in 1 2 3 4 5 6 7 8 9 10 11 12; do post login -d "email=eve$R@example.com&pwd=wrong$i" > "$OUT/$i" & done; wait

@@ -40,7 +40,12 @@ class NeumorphismLoginForm {
 
     // google.php sends people back here with ?google=... when it could not log them in
     showGoogleResult() {
-        const result = new URLSearchParams(window.location.search).get('google');
+        const address = new URLSearchParams(window.location.search);
+        if (address.has('deleted')) {
+            document.querySelector('.login-header h2').textContent = 'Goodbye';
+            document.getElementById('hello').textContent = 'Your account and all its data are deleted';
+        }
+        const result = address.get('google');
         if (result === 'off') this.showError('email', 'Google login is not set up yet');
         if (result === 'failed') this.showError('email', 'Google login failed. Please try again.');
         if (result === 'link') this.showError('password', 'Enter your password once to connect Google');
@@ -268,7 +273,7 @@ class NeumorphismLoginForm {
             // SHOW ERROR MESSAGE
             if (termsErrorMsg) {
                 termsErrorMsg.style.color = '#ff3b5c';
-                termsErrorMsg.textContent = 'Please agree to Terms and Conditions';
+                termsErrorMsg.textContent = 'Please agree to the terms first';
                 termsErrorMsg.style.display = 'block';
             }
             

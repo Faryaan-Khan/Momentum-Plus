@@ -40,6 +40,87 @@ body {
     min-height: 0 !important;
 }
 
+/* The terms and privacy page fills the screen. The edge around the card grows with it, and the shadow with the edge, so it never gets cut off */
+.reading {
+    --edge: clamp(20px, 5vw, 110px);
+    --text: clamp(15px, 12px + .35vw, 22px);
+    padding: var(--edge);
+}
+
+.reading .login-container {
+    max-width: none;
+}
+
+.reading .login-card {
+    padding: clamp(35px, 4vw, 90px) clamp(25px, 5vw, 120px);
+    box-shadow:
+        calc(var(--edge) / 4) calc(var(--edge) / 4) calc(var(--edge) * .75) #bec3cf,
+        calc(var(--edge) / -4) calc(var(--edge) / -4) calc(var(--edge) * .75) #ffffff;
+}
+
+.reading .login-card:hover {
+    transform: none;
+}
+
+.reading :is(.login-header, .signup-link) p {
+    font-size: var(--text);
+}
+
+.reading .login-header h1 {
+    font-size: calc(var(--text) * 1.9);
+}
+
+.reading .neu-icon {
+    width: calc(var(--text) * 5);
+    height: calc(var(--text) * 5);
+}
+
+/* One to three columns, so no line gets too long to read */
+.words {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(25em, 28%)), 1fr));
+    gap: 2em 4em;
+    color: #5a6080;
+    font-size: var(--text);
+    margin-bottom: 40px;
+}
+
+.words > p,
+.words .ask {
+    grid-column: 1 / -1;
+    text-align: center;
+    text-wrap: balance;
+}
+
+.words h2 {
+    color: #3d4468;
+    font-size: 1.25em;
+    margin-bottom: 10px;
+}
+
+.words p + p,
+.words ul + p {
+    margin-top: 10px;
+}
+
+.words ul {
+    padding-left: 20px;
+}
+
+.words li {
+    margin: 8px 0;
+}
+
+.words b {
+    color: #3d4468;
+}
+
+.words a,
+.checkbox-label a {
+    color: #3d4468;
+    font-weight: 600;
+}
+
 /* What moves up on hover would slip off the cursor at its lower edge and jump back, over and over. This invisible edge keeps hold of it */
 .login-card:hover::after,
 .neu-button:hover::after {
@@ -98,7 +179,7 @@ body {
     height: 100%;
 }
 
-.login-header h2 {
+.login-header :is(h1, h2) {
     color: #3d4468;
     font-size: 2rem;
     font-weight: 600;
@@ -522,6 +603,10 @@ button.forgot-link {
     text-align: center;
 }
 
+.signup-link p + p {
+    margin-top: 12px;
+}
+
 .signup-link p {
     color: #9499b7;
     font-size: 14px;
@@ -673,7 +758,7 @@ button.forgot-link {
         border-radius: 20px;
     }
     
-    .login-header h2 {
+    .login-header :is(h1, h2) {
         font-size: 1.75rem;
     }
     

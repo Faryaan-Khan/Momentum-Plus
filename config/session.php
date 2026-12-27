@@ -72,6 +72,7 @@ class DatabaseSessions implements SessionHandlerInterface, SessionIdInterface, S
         $this->conn->execute_query('DELETE FROM Sessions WHERE LastSeen <= ?', [time() - self::LIFETIME]);
         $gone = $this->conn->affected_rows;
         $this->conn->execute_query('DELETE FROM Tries WHERE Ends <= ?', [time()]);
+        $this->conn->execute_query('DELETE FROM EmailLinks WHERE Ends <= ?', [time()]);
         return $gone;
     }
 }

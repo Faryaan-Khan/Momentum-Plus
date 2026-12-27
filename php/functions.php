@@ -161,6 +161,18 @@ function linkGoogle($userID) {
     }
 }
 
+// Removes someone and everything about them
+function deleteUser($user) {
+    global $conn;
+
+    // Links in emails that nobody clicked yet. Without JSON_UNQUOTE, MySQL and TiDB never see the number as equal
+    $conn->execute_query("DELETE FROM EmailLinks WHERE Email = ? OR JSON_UNQUOTE(JSON_EXTRACT(Data, '$.userID')) = ?", [$user['Email'], $user['UserID']]);
+    // Every device that is logged in
+    $conn->execute_query('DELETE FROM Sessions WHERE Data LIKE ?', ["%userID|i:$user[UserID];%"]);
+    // The database removes the habits, days and activities with it
+    $conn->execute_query('DELETE FROM Users WHERE UserID = ?', [$user['UserID']]);
+}
+
 function getUserByID($userID) {
     global $conn;
     $sql = "SELECT UserID, FirstName, LastName, Email, DOB, Gender, Avatar, CRC32(Photo) AS PhotoVersion, Password <> '' AS HasPassword, SHA2(Password, 256) AS PasswordKey FROM Users WHERE UserID = ?";

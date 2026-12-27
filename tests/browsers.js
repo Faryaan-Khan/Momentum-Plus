@@ -36,7 +36,9 @@ async function visit([engine, name, options]) {
     // GitHub's machines have no graphics card, so the drawn effects are slow there
     page.setDefaultTimeout(30000);
     page.on('pageerror', (error) => problems.push(`script error on ${page.url().replace(BASE, '')}: ${error.message}`));
-    page.on('console', (line) => { if (line.type() === 'error') problems.push(`console on ${page.url().replace(BASE, '')}: ${line.text().slice(0, 200)}`); });
+    // The wrong password on the profile page is refused on purpose
+    const refused = (line) => line.location().url.endsWith('/save.php') && line.text().includes('400');
+    page.on('console', (line) => { if (line.type() === 'error' && !refused(line)) problems.push(`console on ${page.url().replace(BASE, '')}: ${line.text().slice(0, 200)}`); });
     const touch = Boolean(options.hasTouch);
     const press = (place) => touch ? page.locator(place).first().tap() : page.locator(place).first().click();
     const pause = (ms) => page.waitForTimeout(ms);
@@ -82,7 +84,7 @@ async function visit([engine, name, options]) {
             await page.keyboard.press('Tab');
         }
         ok(await page.inputValue('#dob') === '15/08/2000', 'date of birth', await page.inputValue('#dob'));
-        await page.locator('.neu-checkbox, .checkbox-label').first().click();
+        await page.locator('.neu-checkbox').first().click();
         await press('button[type=submit]');
         await page.waitForURL('**/dashboard/**', { timeout: 30000 });
     });
@@ -170,6 +172,12 @@ async function visit([engine, name, options]) {
         await look('profile');
         await page.setInputFiles('[data-photo]', `${SHOTS}/${file}-dashboard.png`);
         await page.locator('header .avatar img[src^="photo.php"]').first().waitFor();
+        await press('#leave .btn');
+        await page.fill('#goodbye [name=password]', 'not-the-password');
+        await press('#goodbye [type=submit]');
+        await page.locator('#goodbye .problem', { hasText: 'not right' }).waitFor();
+        await page.screenshot({ path: `${SHOTS}/${file}-goodbye.png` });
+        await press('#goodbye [data-close-dialog]');
     });
     for (const [title, address] of [['log', 'log.php'], ['rewards', 'rewards.php'], ['notifications', 'notifications.php'], ['habits', 'habits.php'], ['fires', 'fires.php'], ['medals', 'medals.php']]) {
         await step(title, async () => { await go(address); await look(title); });
@@ -178,7 +186,7 @@ async function visit([engine, name, options]) {
         await page.goto(`${BASE}/php/logout.php`);
         await page.waitForURL('**/login.html*');
         await look('login');
-        for (const [title, address] of [['forgot', 'forgot.html'], ['reset', 'reset.html#0'], ['confirm', 'confirm.html']]) {
+        for (const [title, address] of [['forgot', 'forgot.html'], ['reset', 'reset.html#0'], ['confirm', 'confirm.html'], ['privacy', 'privacy.html']]) {
             await page.goto(`${BASE}/html/${address}`);
             await look(title);
         }

@@ -164,6 +164,20 @@ switch ($_POST['action'] ?? '') {
         query("UPDATE Users SET Avatar = 'photo', Photo = ? WHERE UserID = ?", file_get_contents($file), $userID);
         break;
 
+    case 'delete_account':
+        if ($user['HasPassword']) {
+            check_password($user);
+        } elseif (cleanEmail($_POST['confirm'] ?? '') !== $user['Email']) {
+            refuse('That is not the email of this account.', 'confirm');
+        }
+        $conn->begin_transaction();
+        deleteUser($user);
+        $conn->commit();
+        session_destroy();
+        setcookie(session_name(), '', ['expires' => 1, 'path' => '/']);
+        header('Location: ../html/login.html?deleted');
+        exit;
+
     default:
         refuse('Unknown action.');
 }
