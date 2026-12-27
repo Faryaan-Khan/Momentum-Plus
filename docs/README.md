@@ -1,6 +1,6 @@
 # Gallery
 
-Every page and component of Momentum+ v0.9. The data comes from a demo account.
+Every page and component of Momentum+ v0.10. The data comes from a demo account.
 
 **[Try the components yourself](https://faryaan-khan.github.io/Momentum-Plus/demo/)**: hover, press and type in your browser. Nothing to install.
 
