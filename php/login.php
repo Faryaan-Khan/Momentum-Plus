@@ -1,46 +1,36 @@
 <?php
-session_start();
-include '../config/db.php';
+require_once __DIR__ . '/../config/session.php';
 include 'functions.php';
 
-// Set JSON header
 header('Content-Type: application/json');
 
-if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-    $email = $_POST['email'] ?? null;
-    $pwd = $_POST['pwd'] ?? null;
-    
-    // Validation
-    if (!$email || !$pwd) {
-        echo json_encode(['success' => false, 'error' => 'Email and password required!']);
-        exit;
-    }
-    
-    if (tooManyFailedLogins($email)) {
-        echo json_encode(['success' => false, 'error' => 'Too many wrong passwords. Try again in 15 minutes.']);
-        exit;
-    }
-
-    // Login user
-    $userID = loginUser($email, $pwd);
-    
-    if ($userID) {
-        startUserSession($userID);
-        linkGoogle($userID);
-        
-        // Return success JSON
-        echo json_encode([
-            'success' => true, 
-            'redirect' => '../dashboard/'
-        ]);
-        exit;
-    } else {
-         // Return error JSON
-         echo json_encode([
-            'success' => false, 
-            'error' => 'Invalid email or password!'
-        ]);
-        exit;
-    }
+function answer($values) {
+    exit(json_encode($values));
 }
-?>
+
+function refuse($error) {
+    answer(['success' => false, 'error' => $error]);
+}
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !onlyText($_POST) || !fromHere()) {
+    refuse('Not allowed!');
+}
+$email = $_POST['email'] ?? '';
+$pwd = $_POST['pwd'] ?? '';
+if ($email === '' || $pwd === '') {
+    refuse('Email and password required!');
+}
+if (tooOften('login', 60)) {
+    refuse('Too many tries. Try again in 15 minutes.');
+}
+
+$userID = loginUser($email, $pwd);
+if ($userID === null) {
+    refuse('Too many wrong passwords. Try again in 15 minutes.');
+}
+if (!$userID) {
+    refuse('Invalid email or password!');
+}
+startUserSession($userID, isset($_POST['remember']));
+linkGoogle($userID);
+answer(['success' => true, 'redirect' => '../dashboard/']);

@@ -1,7 +1,6 @@
 <?php
 // Google login: sends the user to Google, then Google sends them back here with a code
-session_start();
-include '../config/db.php';
+require_once __DIR__ . '/../config/session.php';
 include 'functions.php';
 
 function backToLogin($reason = '') {

@@ -1,38 +1,17 @@
 <?php
-include '../config/db.php';
+// Says if an email already has an account, for the login, the sign-up and the profile page
+include 'functions.php';
 
-// Set JSON header
 header('Content-Type: application/json');
 
-// Only respond to POST requests
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    echo json_encode(['error' => 'Method not allowed']);
-    exit;
+$email = json_decode(file_get_contents('php://input'), true)['email'] ?? '';
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !is_string($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    exit(json_encode(['exists' => false]));
 }
-
-// Get email from JSON POST data
-$data = json_decode(file_get_contents('php://input'), true);
-$email = $data['email'] ?? '';
-
-// Basic validation
-if (empty($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-    echo json_encode(['exists' => false]);
-    exit;
+// The pages carry on without an answer, so this only stops someone who tries out a whole list
+if (tooOften('valmail', 60)) {
+    http_response_code(429);
+    exit('{}');
 }
-
-// Check database
-$stmt = $conn->prepare("SELECT UserID FROM Users WHERE Email = ?");
-$stmt->bind_param("s", $email);
-$stmt->execute();
-$result = $stmt->get_result();
-
-// Return result
-echo json_encode([
-    'exists' => $result->num_rows > 0,
-    'email' => $email
-]);
-
-$stmt->close();
-$conn->close();
-exit;
-?>
+$found = $conn->execute_query('SELECT 1 FROM Users WHERE Email = ?', [cleanEmail($email)])->num_rows > 0;
+echo json_encode(['exists' => $found, 'email' => $email]);

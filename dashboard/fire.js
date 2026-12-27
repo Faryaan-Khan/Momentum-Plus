@@ -86,16 +86,14 @@
     }
 
     // About 30 pictures a second. The box is looked up each time, because saving replaces it
-    let last = -99;
     function burn(now) {
-        if (now - last > (calm ? 500 : 30) && !document.body.matches('.leaving, .growing')) {
-            last = now;
+        if (!document.body.matches('.leaving, .growing')) {
             for (const canvas of document.querySelectorAll('canvas.flames')) {
                 const { top, bottom } = canvas.getBoundingClientRect();
                 if (bottom > 0 && top < innerHeight) draw(canvas, calm ? 9 : now / 1000 + 9);
             }
         }
-        requestAnimationFrame(burn);
+        setTimeout(requestAnimationFrame, calm ? 450 : 25, burn);
     }
     requestAnimationFrame(burn);
 })();

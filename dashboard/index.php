@@ -9,7 +9,8 @@ if (!valid_day($day, $today)) {
 $habits = load_habits($userID, $today);
 $log = load_days($userID, min($day, add_days($today, -29)));
 $activities = load_activities($userID, add_days($today, -29));
-$minutes = minutes_per_day($activities);
+// An older day needs its own minutes
+$minutes = minutes_per_day($day < add_days($today, -29) ? load_activities($userID, $day) : $activities);
 $entry = $log[$day] ?? [];
 
 $streak = $habits ? max(array_column($habits, 'streak')) : 0;
@@ -78,17 +79,9 @@ foreach (array_slice($events, 0, 20) as $event) {
     $feed[$event[0]][] = $event;
 }
 
-// A graph that opens with a click on its box. Left open, it is there again when you come back, before the page is drawn
+// A graph that opens with a click on its box. Left open, it is there again when you come back: first.js sees to that before the page is drawn
 function peek(string $graph, string $label): void { ?>
 <button type="button" class="peek" aria-label="<?= $label ?>" aria-expanded="false" aria-controls="<?= $graph ?>"></button>
-<?php }
-function opened(string $graph): void { ?>
-<script>
-    if (sessionStorage.getItem('<?= $graph ?>')) {
-        document.body.classList.add('<?= $graph ?>');
-        document.querySelector('[aria-controls=<?= $graph ?>]').setAttribute('aria-expanded', 'true');
-    }
-</script>
 <?php }
 
 include 'top.php';
@@ -125,7 +118,6 @@ include 'top.php';
         <?php endforeach ?>
 
         <?php $when = $day < add_days($today, -1) ? 'on ' . day_name($day, $today) : strtolower(day_name($day, $today)) ?>
-        <?php opened('nights') ?>
         <section class="card full night" id="nights">
             <button type="button" class="sideways back" aria-label="Show mood instead"></button>
             <button type="button" class="sideways" aria-label="Show water instead"></button>
@@ -158,7 +150,7 @@ include 'top.php';
             <?php endif ?>
         </section>
         <?php // --y is how high a day stands, from 0 to 1. Mood: a lantern that floats. Water: a jellyfish that swims in a lagoon, drawn by swim(). Steps: a walk over the dunes, drawn by walk() ?>
-        <?php foreach ($scenes as $id => [$field, $title, $kind, $format]): opened($id);
+        <?php foreach ($scenes as $id => [$field, $title, $kind, $format]):
             $range = $_SESSION[$kind] = ($_GET[$kind] ?? $_SESSION[$kind] ?? 7) == 30 ? 30 : 7;
             $dates = last_days($today, $range);
             $values = array_filter(array_map(fn($date) => $log[$date][$field] ?? null, array_combine($dates, $dates)), fn($value) => $value !== null);
@@ -227,7 +219,6 @@ include 'top.php';
                     <div class="ring" style="--value:<?= ($percent = percent($habits, [$day]) ?? 0) / 100 ?>"><canvas aria-hidden="true"></canvas><b><?= $percent ?>%</b></div>
                     <p><?= $due ? ($done === $due ? 'All done, well done!' : "$done of $due habits done") : 'Nothing due' ?></p>
                 </section>
-                <?php opened('blooms') ?>
                 <?php // Every day is a tree: --value is the part of that day's habits that is done. blossom.js draws it ?>
                 <section class="card full garden" id="blooms">
                     <button type="button" class="sideways" aria-label="Show active minutes instead"></button>
@@ -256,7 +247,6 @@ include 'top.php';
                     <div class="lap" style="--value:<?= round($active / WEEK_MINUTES, 3) ?>"><svg viewBox="0 0 800 510" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><path id="lane" pathLength="1" d="M508.9 317.4L527.1 317.4L540.8 316.9L554.1 315.3L566.8 312.7L578.7 309.2L589.5 304.8L599.2 299.6L607.5 293.7L614.5 287.2L620.0 280.2L623.9 272.9L626.4 265.3L627.4 257.6L626.9 249.9L625.0 242.2L621.7 234.8L617.2 227.5L611.6 220.7L604.9 214.2L597.2 208.2L588.7 202.7L579.4 197.7L569.6 193.4L559.2 189.7L548.4 186.6L537.4 184.2L526.1 182.4L514.7 181.4L503.4 181.0L296.6 181.0L285.3 181.4L273.9 182.4L262.6 184.2L251.6 186.6L240.8 189.7L230.4 193.4L220.6 197.7L211.3 202.7L202.8 208.2L195.1 214.2L188.4 220.7L182.8 227.5L178.3 234.8L175.0 242.2L173.1 249.9L172.6 257.6L173.6 265.3L176.1 272.9L180.0 280.2L185.5 287.2L192.5 293.7L200.8 299.6L210.5 304.8L221.3 309.2L233.2 312.7L245.9 315.3L259.2 316.9L272.9 317.4L508.9 317.4"/></defs><use href="#lane" class="glow"/><use href="#lane"/><use href="#lane" class="core"/><use href="#lane" class="glint"/><use href="#lane" class="head glow"/><use href="#lane" class="head"/></svg><b><?= $active ?><small>min</small></b></div>
                     <p><?php if (!$active): ?><a href="fitness.php">Log an activity</a><?php else: ?><?= $active < WEEK_MINUTES ? WEEK_MINUTES - $active . ' more for your weekly ' . WEEK_MINUTES : 'Weekly ' . WEEK_MINUTES . ' reached, well done!' ?><?php endif ?></p>
                 </section>
-                <?php opened('trail') ?>
                 <?php // Every day is a mountain: --y is how high it is, from 0 to 1 ?>
                 <section class="card full alps" id="trail">
                     <button type="button" class="sideways back" aria-label="Show habits completed instead"></button>

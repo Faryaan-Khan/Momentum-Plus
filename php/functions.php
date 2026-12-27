@@ -1,5 +1,5 @@
 <?php
-include '../config/db.php';
+require_once __DIR__ . '/../config/db.php';
 
 // ============ USER FUNCTIONS ============
 
@@ -11,81 +11,112 @@ function verifyPassword($pwd, $hash) {
     return password_verify($pwd, $hash);
 }
 
+// Emails are saved in small letters, because not every database sees A@x.com and a@x.com as the same
+function cleanEmail($email) {
+    return mb_strtolower(trim($email));
+}
+
+// Says what is wrong with a new password, or nothing
+function passwordProblem($pwd) {
+    if (strlen($pwd) < 6 || preg_match('/[\s\0]/', $pwd)) {
+        return 'Use at least 6 characters and no spaces.';
+    }
+    // The hash only looks at the first 72 bytes
+    return strlen($pwd) > 72 ? 'Use a shorter password, up to 72 characters.' : '';
+}
+
+// Turns 15/08/2000 into 2000-08-15, or false when that day does not exist
+function cleanBirthday($dob) {
+    $date = DateTime::createFromFormat('!d/m/Y', $dob);
+    return $date && $date->format('d/m/Y') === $dob ? $date->format('Y-m-d') : false;
+}
+
+// Forms only ever send plain text. Lists or broken letters come from someone poking at the site
+function onlyText(array $values) {
+    foreach ($values as $value) {
+        if (!is_string($value) || !mb_check_encoding($value, 'UTF-8')) {
+            return false;
+        }
+    }
+    return true;
+}
+
+// Another website cannot log someone in or sign them up here. Browsers that do not say where a request comes from are let through
+function fromHere() {
+    return in_array($_SERVER['HTTP_SEC_FETCH_SITE'] ?? 'same-origin', ['same-origin', 'none'], true);
+}
+
+// Counts how often this address did something in this quarter of an hour, and says when it is too often
+function tooOften($what, $most) {
+    global $conn;
+
+    // Render sits behind Cloudflare, which always writes this header itself
+    $address = $_SERVER['HTTP_CF_CONNECTING_IP'] ?? $_SERVER['REMOTE_ADDR'];
+    $quarter = intdiv(time(), 900);
+    $who = hash('sha256', "$what $address $quarter");
+    $conn->execute_query('INSERT INTO Tries (Who, Count, Ends) VALUES (?, 1, ?) ON DUPLICATE KEY UPDATE Count = Count + 1', [$who, ($quarter + 1) * 900]);
+    return $conn->execute_query('SELECT Count FROM Tries WHERE Who = ?', [$who])->fetch_column() > $most;
+}
+
+// Expects a day like 15/08/2000. Returns false when the day is wrong or the email is taken
 function registerUser($fname, $lname, $email, $pwd, $dob) {
     global $conn;
 
-    $hashedPwd = hashPassword($pwd);
-
-    // Check if $dob is empty
-    if (empty($dob) || $dob === '') {
-        error_log("ERROR: DOB is empty!");
+    $birthday = cleanBirthday($dob);
+    if (!$birthday) {
         return false;
     }
-    
-    // PROPER CONVERSION: MM/DD/YYYY → YYYY-MM-DD
-    $dateParts = explode('/', $dob);
-
-    if (count($dateParts) == 3) {
-        $day = $dateParts[0];
-        $month = $dateParts[1];
-        $year = $dateParts[2];
-
-        // Validate numbers
-        if (!is_numeric($month) || !is_numeric($day) || !is_numeric($year)) {
-            error_log("ERROR: Date parts not numeric!");
+    try {
+        $conn->execute_query('INSERT INTO Users (FirstName, LastName, Email, Password, DOB) VALUES (?, ?, ?, ?, ?)', [$fname, $lname, cleanEmail($email), hashPassword($pwd), $birthday]);
+    } catch (mysqli_sql_exception $problem) {
+        // Someone else just took this email
+        if ($problem->getCode() === 1062) {
             return false;
         }
-        $dobFormatted = sprintf('%04d-%02d-%02d', $year, $month, $day);
-    } else {
-        error_log("ERROR: Wrong date format, expected MM/DD/YYYY");
-        return false;
+        throw $problem;
     }
-    
-    
-    $sql = "INSERT INTO Users (FirstName, LastName, Email, Password, DOB) VALUES (?, ?, ?, ?, ?)";
-    $stmt = $conn->prepare($sql);
-    $stmt->bind_param("sssss", $fname, $lname, $email, $hashedPwd, $dobFormatted);
-
-    if ($stmt->execute()) {
-        return $conn->insert_id;
-    } else {
-        error_log("SQL Error: " . $stmt->error);
-        return false;
-    }
+    return $conn->insert_id;
 }
 
+// The UserID, false for a wrong password, or null after 5 wrong ones in 15 minutes
 function loginUser($email, $pwd) {
     global $conn;
 
-    $stmt = $conn->prepare("SELECT UserID, Password FROM Users WHERE Email = ?");
-    $stmt->bind_param("s", $email);
-    $stmt->execute();
-    $user = $stmt->get_result()->fetch_assoc();
-
-    $ok = $user && verifyPassword($pwd, $user['Password']);
-
-    $stmt = $conn->prepare($ok
-        ? "UPDATE Users SET FailedLogins = 0 WHERE Email = ?"
-        : "UPDATE Users SET FailedLogins = IF(LastFailedLogin > NOW() - INTERVAL 15 MINUTE, FailedLogins + 1, 1), LastFailedLogin = NOW() WHERE Email = ?");
-    $stmt->bind_param("s", $email);
-    $stmt->execute();
-
-    return $ok ? $user['UserID'] : false;
+    $email = cleanEmail($email);
+    // Counts first and checks after, so many guesses at the same moment do not slip through
+    $conn->execute_query('UPDATE Users SET FailedLogins = IF(LastFailedLogin > NOW() - INTERVAL 15 MINUTE, FailedLogins + 1, 1), LastFailedLogin = NOW()
+        WHERE Email = ? AND (FailedLogins < 5 OR LastFailedLogin IS NULL OR LastFailedLogin <= NOW() - INTERVAL 15 MINUTE)', [$email]);
+    $counted = $conn->affected_rows;
+    $user = $conn->execute_query('SELECT UserID, Password FROM Users WHERE Email = ?', [$email])->fetch_assoc();
+    if (!$user) {
+        return false;
+    }
+    if (!$counted) {
+        return null;
+    }
+    if (!verifyPassword($pwd, $user['Password'])) {
+        return false;
+    }
+    $conn->execute_query('UPDATE Users SET FailedLogins = 0 WHERE UserID = ?', [$user['UserID']]);
+    return $user['UserID'];
 }
 
-function tooManyFailedLogins($email) {
-    global $conn;
-
-    $stmt = $conn->prepare("SELECT 1 FROM Users WHERE Email = ? AND FailedLogins >= 5 AND LastFailedLogin > NOW() - INTERVAL 15 MINUTE");
-    $stmt->bind_param("s", $email);
-    $stmt->execute();
-    return $stmt->get_result()->num_rows > 0;
-}
-
-function startUserSession($userID) {
+function startUserSession($userID, $remember = false) {
     // A fresh ID stops a session planted before login from being reused
     session_regenerate_id(true);
     $_SESSION['userID'] = $userID;
+    rememberPassword($userID);
+    // Otherwise the login ends when the browser closes
+    if ($remember) {
+        $cookie = session_get_cookie_params();
+        unset($cookie['lifetime']);
+        setcookie(session_name(), session_id(), ['expires' => time() + DatabaseSessions::LIFETIME] + $cookie);
+    }
+}
+
+// A login belongs to the password it was made with. A new password ends all the others
+function rememberPassword($userID) {
+    $_SESSION['passwordKey'] = getUserByID($userID)['PasswordKey'];
 }
 
 // Returns the UserID for a Google account, making a new user if needed.
@@ -98,7 +129,7 @@ function googleUser($google) {
     if ($user) {
         return $user['UserID'];
     }
-    if ($conn->execute_query("SELECT 1 FROM Users WHERE Email = ?", [$google['email']])->num_rows > 0) {
+    if ($conn->execute_query("SELECT 1 FROM Users WHERE Email = ?", [cleanEmail($google['email'])])->num_rows > 0) {
         return false;
     }
 
@@ -106,7 +137,7 @@ function googleUser($google) {
     $conn->execute_query("INSERT INTO Users (FirstName, LastName, Email, Password, GoogleID) VALUES (?, ?, ?, ?, ?)", [
         mb_substr($google['given_name'] ?? strtok($google['email'], '@'), 0, 50),
         mb_substr($google['family_name'] ?? '', 0, 50),
-        $google['email'],
+        cleanEmail($google['email']),
         '',
         $google['sub'],
     ]);
@@ -118,14 +149,14 @@ function linkGoogle($userID) {
     global $conn;
 
     if ($link = $_SESSION['googleLink'] ?? null) {
-        $conn->execute_query("UPDATE Users SET GoogleID = ? WHERE UserID = ? AND Email = ?", [$link['id'], $userID, $link['email']]);
+        $conn->execute_query("UPDATE Users SET GoogleID = ? WHERE UserID = ? AND Email = ?", [$link['id'], $userID, cleanEmail($link['email'])]);
         unset($_SESSION['googleLink']);
     }
 }
 
 function getUserByID($userID) {
     global $conn;
-    $sql = "SELECT UserID, FirstName, LastName, Email, DOB, Gender, Avatar, CRC32(Photo) AS PhotoVersion, Password <> '' AS HasPassword FROM Users WHERE UserID = ?";
+    $sql = "SELECT UserID, FirstName, LastName, Email, DOB, Gender, Avatar, CRC32(Photo) AS PhotoVersion, Password <> '' AS HasPassword, SHA2(Password, 256) AS PasswordKey FROM Users WHERE UserID = ?";
     $stmt = $conn->prepare($sql);
     $stmt->bind_param("i", $userID);
     $stmt->execute();

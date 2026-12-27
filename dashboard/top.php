@@ -11,29 +11,19 @@ include_once 'find.php';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= $title ?> | Momentum+</title>
-    <script>
-        const zone = 'tz=' + Intl.DateTimeFormat().resolvedOptions().timeZone;
-        if (!document.cookie.split('; ').includes(zone)) {
-            document.cookie = zone + '; path=/; max-age=31536000; samesite=lax';
-            if (document.cookie.includes(zone)) location.reload();
-        }
-    </script>
     <?php // Night mode is off until its colours are redone, page by page. To switch it on again: delete the two "disabled" on its buttons below,
-          // and put this in a script here, before anything is drawn: if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark' ?>
+          // and put this in first.js: if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark' ?>
     <link rel="icon" href="logo.png">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Poppins:wght@400;500;600;700&display=swap">
-    <link rel="stylesheet" href="style.css">
-    <script src="blossom.js" defer></script>
-    <script src="script.js" defer></script>
-    <script src="fire.js" defer></script>
+    <link rel="stylesheet" href="<?= fresh('style.css') ?>">
+    <script src="<?= fresh('blossom.js') ?>" defer></script>
+    <script src="<?= fresh('script.js') ?>" defer></script>
+    <script src="<?= fresh('fire.js') ?>" defer></script>
     <noscript><style>#preloader { display: none !important; }</style></noscript>
 </head>
 <body>
-<?php // The side menu is open on the first page of a visit, then every page starts with it closed. The journeys and phones always do ?>
-<script>
-    if (matchMedia('(min-width: 901px)').matches && (<?= isset($road) ? 'true' : "sessionStorage.getItem('entered')" ?>)) document.body.classList.add('toggled');
-    sessionStorage.setItem('entered', 'yes');
-</script>
+<script src="<?= fresh('first.js') ?>"<?= isset($road) ? ' data-road' : '' ?><?= $title === 'Dashboard' ? ' data-graphs' : '' ?>></script>
 <svg hidden>
     <symbol id="icon-home" viewBox="0 0 24 24"><path d="M3 11.500 12 4l9 7.500M5.500 9.500V20h13V9.500M10 20v-5.500h4V20"/></symbol>
     <symbol id="icon-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/></symbol>
