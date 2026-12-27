@@ -120,12 +120,12 @@ async function visit([engine, name, options]) {
         await step(`graph ${graph}`, async () => {
             await press(`${box} .peek`);
             await page.locator(`#${graph}`).waitFor();
-            await pause(1700);
-            const drawn = await page.evaluate((id) => {
+            // The pictures of a graph load when it opens, so a slow computer gets some time
+            await page.waitForFunction((id) => {
                 const all = [...document.querySelectorAll(`#${id} canvas`)].filter((canvas) => canvas.width && canvas.clientWidth && canvas.getContext('2d'));
                 return !all.length || all.some((canvas) => canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data.some((part) => part));
-            }, graph);
-            ok(drawn, `graph ${graph} is empty`);
+            }, graph, { polling: 300 });
+            await pause(1700);
             await page.locator(`#${graph}`).scrollIntoViewIfNeeded();
             await page.screenshot({ path: `${SHOTS}/${file}-graph-${graph}.png` });
         });
@@ -160,8 +160,7 @@ async function visit([engine, name, options]) {
         await page.locator('.watch').screenshot({ path: `${SHOTS}/${file}-watch.png` });
         await press('#activities .danger');
         await press('#yes');
-        await pause(800);
-        ok(await page.locator('#activities li').count() === 0, 'the activity is deleted');
+        await page.locator('#activities li').waitFor({ state: 'detached' });
     });
     await step('profile', async () => {
         await go('profile.php');
