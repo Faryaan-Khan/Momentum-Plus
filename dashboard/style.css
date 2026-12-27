@@ -89,6 +89,11 @@ main :is(.card, .picked, a, button, input, select, summary):not(:is(.todos, .goa
 .daynight .rays { transition: transform .5s cubic-bezier(.3, 1.4, .5, 1) .28s, opacity .2s ease .28s; }
 [data-theme=dark] .daynight :is(.ball, .bite) { transform: none; }
 [data-theme=dark] .daynight .rays { opacity: 0; transform: rotate(-90deg) scale(.45); transition: transform .6s cubic-bezier(.5, 0, .2, 1), opacity .25s ease; }
+/* Switched off for now: it stays in its place, but nothing about it moves */
+[data-theme-switch]:disabled { cursor: default; }
+[data-theme-switch]:disabled .icon { opacity: .4; }
+.theme:disabled .round { transform: none; box-shadow: var(--raised); color: inherit; }
+.theme:disabled .round::before { display: none; }
 .theme-row { display: none; }
 @media (max-width: 600px) {
     header .theme { display: none; }

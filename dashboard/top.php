@@ -18,10 +18,8 @@ include_once 'find.php';
             if (document.cookie.includes(zone)) location.reload();
         }
     </script>
-    <script>
-        // Before anything is drawn, so a dark page never flashes white
-        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
-    </script>
+    <?php // Night mode is off until its colours are redone, page by page. To switch it on again: delete the two "disabled" on its buttons below,
+          // and put this in a script here, before anything is drawn: if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark' ?>
     <link rel="icon" href="logo.png">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Poppins:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="style.css">
@@ -102,7 +100,7 @@ include_once 'find.php';
         </div>
         <div class="side">
         <a class="home" href="./" aria-label="Home, the dashboard" <?= $title === 'Dashboard' ? 'aria-current="page"' : '' ?>><span class="round"><?= icon('home') ?></span></a>
-        <button class="theme" type="button" data-theme-switch aria-pressed="false" aria-label="Night mode"><span class="round"><?php $sky = 'bar'; include 'sky.php' ?></span></button>
+        <button class="theme" type="button" disabled title="Night mode is coming soon" data-theme-switch aria-pressed="false" aria-label="Night mode"><span class="round"><?php $sky = 'bar'; include 'sky.php' ?></span></button>
         <details class="dropdown" id="bell-menu" data-live>
             <summary aria-label="Notifications, <?= count($openNotes) ?> to do"><span class="round"><?= icon('bell') ?></span><?php if ($openNotes): ?><span class="count-badge"><?= count($openNotes) ?></span><?php endif ?></summary>
             <div class="menu-panel">
@@ -117,7 +115,7 @@ include_once 'find.php';
             <div class="menu-panel">
                 <a href="profile.php"><?= icon('user') ?>Profile</a>
                 <a href="notifications.php"><?= icon('bell') ?>Notifications</a>
-                <button class="theme-row" type="button" data-theme-switch aria-pressed="false"><?php $sky = 'row'; include 'sky.php' ?>Night mode</button>
+                <button class="theme-row" type="button" disabled title="Night mode is coming soon" data-theme-switch aria-pressed="false"><?php $sky = 'row'; include 'sky.php' ?>Night mode</button>
                 <a href="../php/logout.php"><?= icon('logout') ?>Log out</a>
             </div>
         </details>
