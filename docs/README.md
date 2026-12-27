@@ -1,6 +1,6 @@
 # Gallery
 
-Every page and component of Momentum+ v0.10. The data comes from a demo account.
+Every page and component of Momentum+ v1.0. The data comes from a demo account.
 
 **[Open the live site](https://momentum-plus.onrender.com)**
 

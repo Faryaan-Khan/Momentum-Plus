@@ -46,7 +46,7 @@ ALTER TABLE Users MODIFY DOB DATE NULL, ADD COLUMN GoogleID VARCHAR(255) NULL UN
 ALTER TABLE Users ADD COLUMN Gender VARCHAR(20) NULL, ADD COLUMN Avatar VARCHAR(10) NOT NULL DEFAULT 'default', ADD COLUMN Photo MEDIUMBLOB NULL;
 ```
 
-For v0.10, run `database/schema.sql` again. It adds the new tables and leaves the ones you have alone. Everyone has to log in once more.
+For v1.0, run `database/schema.sql` again. It adds the new tables and leaves the ones you have alone. Everyone has to log in once more.
 
 ## Tests
 
