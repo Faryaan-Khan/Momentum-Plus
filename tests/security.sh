@@ -19,6 +19,7 @@ yes 'no spaces' "$(post register -d "$N&pwd=12%2034567&email=a$R@example.com")" 
 yes 'shorter' "$(post register -d "$N&pwd=$(printf '%080d' 1)&email=a$R@example.com")" 'a password the hash would cut off is refused'
 yes 'required' "$(post register -d "fname=%20&dob=15/08/2000&pwd=123456&email=a$R@example.com")" 'an empty name is refused'
 yes 'Not allowed' "$(post register -d "$N&pwd[]=123456&email=a$R@example.com")" 'a list instead of a text is refused'
+yes 'Not allowed' "$(post register -d "$N%00&pwd=123456&email=a$R@example.com")" 'a hidden zero character is refused'
 yes 'Not allowed' "$(post login -d 'email[]=a&pwd[]=b')" 'a list at login is refused'
 yes 'Not allowed' "$(post login -H 'Sec-Fetch-Site: cross-site' -d 'email=a&pwd=b')" 'another website cannot log someone in'
 yes 'true' "$(post register -d "$N&pwd=123456&email=Ann$R@Example.com")" 'an account for the attacks'
@@ -75,7 +76,7 @@ rm -r "$OUT"
 H=$(curl -s -D - -o /dev/null "$BASE/html/login.html")
 for h in "script-src 'self'" "frame-ancestors 'none'" nosniff 'Strict-Transport-Security'; do yes "$h" "$H" "header $h"; done
 yes '403' "$(code "$BASE/config/db.php")" 'the settings are closed'
-for f in dashboard/top.php dashboard/data.php dashboard/start.php php/functions.php; do yes '403' "$(code "$BASE/$f")" "$f does not open on its own"; done
+for f in dashboard/top.php dashboard/data.php dashboard/start.php php/functions.php php/mail.php; do yes '403' "$(code "$BASE/$f")" "$f does not open on its own"; done
 no 'Index of' "$(curl -s "$BASE/dashboard/people/")" 'folders are not listed'
 C=$(code "$BASE/database/schema.sql"); [ "$C" = 404 ] || echo "note: database/ is served here ($C). The live image does not contain it"
 for i in $(seq 1 65); do C=$(code -d '{"email":"x@example.com"}' "$BASE/php/valmail.php"); done
