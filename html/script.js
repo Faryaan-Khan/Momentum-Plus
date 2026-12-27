@@ -35,7 +35,7 @@ class NeumorphismLoginForm {
         // ADD THIS:
         this.initCheckboxSync();
         this.showGoogleResult();
-        document.getElementById('forgot')?.addEventListener('click', () => this.showError('password', 'Resetting a password is coming soon'));
+        document.getElementById('forgot')?.addEventListener('click', () => { window.location.href = 'forgot.html'; });
     }
 
     // google.php sends people back here with ?google=... when it could not log them in
@@ -189,7 +189,7 @@ class NeumorphismLoginForm {
             const result = await response.json();
     
             if (!this.firstNameInput && result.exists === false) {
-                this.showError('email', 'No account found');
+                this.showError('email', result.waiting ? 'Open the link we emailed you first' : 'No account found');
                 return false;
             }
             if (this.firstNameInput && result.exists) {
@@ -447,6 +447,7 @@ clearError(field) {
 
                 if (result.success) {
                     // === ONLY SHOW SUCCESS IF PHP SAYS SUCCESS ===
+                    if (result.message) this.successMessage.querySelector('p').textContent = result.message;
                     this.showNeumorphicSuccess();
                     // PHP success - redirect after delay
                     setTimeout(() => {

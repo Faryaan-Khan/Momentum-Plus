@@ -47,27 +47,30 @@ function fromHere() {
 }
 
 // Counts how often this address did something in this quarter of an hour, and says when it is too often
-function tooOften($what, $most) {
+// $who can be something else than the address, such as an email
+function tooOften($what, $most, $who = null) {
     global $conn;
 
     // Render sits behind Cloudflare, which always writes this header itself
-    $address = $_SERVER['HTTP_CF_CONNECTING_IP'] ?? $_SERVER['REMOTE_ADDR'];
+    $who ??= $_SERVER['HTTP_CF_CONNECTING_IP'] ?? $_SERVER['REMOTE_ADDR'];
     $quarter = intdiv(time(), 900);
-    $who = hash('sha256', "$what $address $quarter");
+    $who = hash('sha256', "$what $who $quarter");
     $conn->execute_query('INSERT INTO Tries (Who, Count, Ends) VALUES (?, 1, ?) ON DUPLICATE KEY UPDATE Count = Count + 1', [$who, ($quarter + 1) * 900]);
     return $conn->execute_query('SELECT Count FROM Tries WHERE Who = ?', [$who])->fetch_column() > $most;
 }
 
 // Expects a day like 15/08/2000. Returns false when the day is wrong or the email is taken
 function registerUser($fname, $lname, $email, $pwd, $dob) {
+    $birthday = cleanBirthday($dob);
+    return $birthday ? addUser($fname, $lname, $email, hashPassword($pwd), $birthday) : false;
+}
+
+// Expects a hashed password and a day like 2000-08-15. Returns false when the email is taken
+function addUser($fname, $lname, $email, $hash, $birthday) {
     global $conn;
 
-    $birthday = cleanBirthday($dob);
-    if (!$birthday) {
-        return false;
-    }
     try {
-        $conn->execute_query('INSERT INTO Users (FirstName, LastName, Email, Password, DOB) VALUES (?, ?, ?, ?, ?)', [$fname, $lname, cleanEmail($email), hashPassword($pwd), $birthday]);
+        $conn->execute_query('INSERT INTO Users (FirstName, LastName, Email, Password, DOB) VALUES (?, ?, ?, ?, ?)', [$fname, $lname, cleanEmail($email), $hash, $birthday]);
     } catch (mysqli_sql_exception $problem) {
         // Someone else just took this email
         if ($problem->getCode() === 1062) {
