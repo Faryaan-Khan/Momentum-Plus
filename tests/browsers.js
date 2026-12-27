@@ -70,6 +70,15 @@ async function visit([engine, name, options]) {
     await step('sign up', async () => {
         await page.goto(`${BASE}/html/register.html`);
         await look('register');
+        // Google opens without complaining about the empty boxes, also from the keyboard
+        await page.route('**/php/google.php', (route) => route.fulfill({ status: 204 }));
+        for (const open of [() => press('[aria-label="Continue with Google"]'), () => page.locator('[aria-label="Continue with Google"]').press('Enter')]) {
+            await page.locator('#firstName').focus();
+            await Promise.all([page.waitForRequest('**/php/google.php'), open()]);
+            await pause(400);
+            ok(!await page.locator('.error-message.show').count(), 'Google opens without red messages');
+        }
+        await page.reload();
         await page.fill('#firstName', 'Ann');
         await page.fill('#lastName', 'Tester');
         await page.fill('input[type=email], #email', `${file}-${Date.now()}@example.com`.toLowerCase());
