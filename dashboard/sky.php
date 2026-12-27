@@ -1,5 +1,5 @@
 <?php // The sun and the moon of the night mode button, one drawing: style.css turns one into the other. $sky keeps the ids of two buttons apart ?>
-<svg class="sky" viewBox="0 0 40 40" aria-hidden="true">
+<svg class="daynight" viewBox="0 0 40 40" aria-hidden="true">
     <defs>
         <radialGradient id="sun-<?= $sky ?>" cx=".36" cy=".3" r=".8"><stop stop-color="#fff0a8"/><stop offset=".45" stop-color="#ffc13b"/><stop offset="1" stop-color="#ec7f0c"/></radialGradient>
         <radialGradient id="moon-<?= $sky ?>" cx=".3" cy=".4" r=".85"><stop stop-color="#fff"/><stop offset=".5" stop-color="#dcdcf4"/><stop offset="1" stop-color="#9a97cc"/></radialGradient>
