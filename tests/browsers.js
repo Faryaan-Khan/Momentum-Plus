@@ -36,7 +36,9 @@ async function visit([engine, name, options]) {
     // GitHub's machines have no graphics card, so the drawn effects are slow there
     page.setDefaultTimeout(30000);
     page.on('pageerror', (error) => problems.push(`script error on ${page.url().replace(BASE, '')}: ${error.message}`));
-    page.on('console', (line) => { if (line.type() === 'error') problems.push(`console on ${page.url().replace(BASE, '')}: ${line.text().slice(0, 200)}`); });
+    // The wrong password on the profile page is refused on purpose
+    const refused = (line) => line.location().url.endsWith('/save.php') && line.text().includes('400');
+    page.on('console', (line) => { if (line.type() === 'error' && !refused(line)) problems.push(`console on ${page.url().replace(BASE, '')}: ${line.text().slice(0, 200)}`); });
     const touch = Boolean(options.hasTouch);
     const press = (place) => touch ? page.locator(place).first().tap() : page.locator(place).first().click();
     const pause = (ms) => page.waitForTimeout(ms);
@@ -82,7 +84,7 @@ async function visit([engine, name, options]) {
             await page.keyboard.press('Tab');
         }
         ok(await page.inputValue('#dob') === '15/08/2000', 'date of birth', await page.inputValue('#dob'));
-        await page.locator('.neu-checkbox, .checkbox-label').first().click();
+        await page.locator('.neu-checkbox').first().click();
         await press('button[type=submit]');
         await page.waitForURL('**/dashboard/**', { timeout: 30000 });
     });
