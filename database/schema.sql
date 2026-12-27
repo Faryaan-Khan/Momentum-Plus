@@ -70,3 +70,15 @@ CREATE TABLE IF NOT EXISTS Tries (
     Ends INT NOT NULL,
     INDEX (Ends)
 );
+
+-- Links that were sent by email: confirming a sign-up, a new email address, or a forgotten password.
+-- Token is a hash, so a leaked table cannot be used. Data is JSON. Ends is a Unix time
+CREATE TABLE IF NOT EXISTS EmailLinks (
+    Token CHAR(64) PRIMARY KEY,
+    Purpose ENUM('signup', 'email', 'reset') NOT NULL,
+    Email VARCHAR(100) NOT NULL,
+    Data TEXT NOT NULL,
+    Ends INT NOT NULL,
+    INDEX (Email),
+    INDEX (Ends)
+);

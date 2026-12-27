@@ -35,6 +35,11 @@ body {
     overflow: visible !important;
 }
 
+/* The pages around emails have less on them */
+.login-card.short {
+    min-height: 0 !important;
+}
+
 /* What moves up on hover would slip off the cursor at its lower edge and jump back, over and over. This invisible edge keeps hold of it */
 .login-card:hover::after,
 .neu-button:hover::after {

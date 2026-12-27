@@ -1,6 +1,7 @@
 <?php
 include 'start.php';
 include 'awards.php';
+include '../php/mail.php';
 $title = 'Profile';
 $habits = load_habits($userID, $today);
 $age = $user['DOB'] ? date_diff(date_create($user['DOB']), date_create($today))->y : null;
@@ -42,7 +43,7 @@ include 'top.php';
         <section class="card wide half" id="email-box">
             <h2>Email</h2>
             <?php if ($user['HasPassword']): ?>
-            <form class="fields even" novalidate data-done="Your email is changed.">
+            <form class="fields even" novalidate data-done="<?= canMail() ? 'Open the link we sent to your new email.' : 'Your email is changed.' ?>">
                 <input type="hidden" name="action" value="email">
                 <label>Email address<input type="email" name="email" required maxlength="100" autocomplete="email" data-own="<?= e($user['Email']) ?>" value="<?= e($user['Email']) ?>"></label>
                 <label>Current password<input type="password" name="password" required autocomplete="current-password"></label>

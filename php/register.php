@@ -1,20 +1,9 @@
 <?php
 require_once __DIR__ . '/../config/session.php';
 include 'functions.php';
+include 'answers.php';
+include 'mail.php';
 
-header('Content-Type: application/json');
-
-function answer($values) {
-    exit(json_encode($values));
-}
-
-function refuse($error) {
-    answer(['success' => false, 'error' => $error]);
-}
-
-if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !onlyText($_POST) || !fromHere()) {
-    refuse('Not allowed!');
-}
 $fname = trim($_POST['fname'] ?? '');
 $lname = trim($_POST['lname'] ?? '');
 $email = trim($_POST['email'] ?? '');
@@ -40,6 +29,23 @@ if (!$birthday || $birthday > date('Y-m-d') || $birthday < date('Y-m-d', strtoti
 }
 if (tooOften('register', 30)) {
     refuse('Too many new accounts from here. Try again in 15 minutes.');
+}
+
+// With emails switched on, the account only opens after the link in the email was clicked
+if (canMail()) {
+    $email = cleanEmail($email);
+    if ($conn->execute_query('SELECT 1 FROM Users WHERE Email = ?', [$email])->num_rows) {
+        refuse('Email already registered!');
+    }
+    if (tooManyMails($email)) {
+        refuse('Too many emails. Try again in 15 minutes.');
+    }
+    $token = sendLink('signup', $email, ['fname' => $fname, 'lname' => $lname, 'password' => hashPassword($pwd), 'birthday' => $birthday], 'Confirm your email', 'Welcome to Momentum+! Confirm your email to open your account.', 'Confirm my email');
+    if (!$token) {
+        refuse('The email could not be sent. Please try again later.');
+    }
+    $_SESSION['signUp'] = hash('sha256', $token);
+    answer(['success' => true, 'redirect' => 'confirm.html', 'message' => 'One last step...']);
 }
 
 $userID = registerUser($fname, $lname, $email, $pwd, $dob);
