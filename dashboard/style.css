@@ -1216,7 +1216,9 @@ dialog :is(input, select):focus, .fields :is(input, select):focus, .stepper inpu
 [data-theme=dark] .week .done { background: linear-gradient(135deg, #5a17b5, #9d00d4); }
 [data-theme=dark] .moods [aria-pressed=true] { color: #4906a0; }
 [data-theme=dark] .plot span { background: #2f3447; }
+[data-theme=dark] .plot span b { color: #f1f2f7; }
 [data-theme=dark] :is(.problem, .text.danger:hover, .profile .menu-panel a:last-child .icon) { color: #ff8490; }
+[data-theme=dark] #sure .danger { color: #ff8490; }
 [data-theme=dark] .award strong { color: var(--ink); }
 [data-theme=dark] .cats label:has(:checked) { color: var(--l); }
 [data-theme=dark] .menu i { background: var(--deep); }
