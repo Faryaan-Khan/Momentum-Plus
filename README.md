@@ -9,7 +9,7 @@
 ![PHP 8.2 or newer](https://img.shields.io/badge/PHP-8.2+-777bb4?logo=php&logoColor=white)
 ![MySQL 8](https://img.shields.io/badge/MySQL-8-4479a1?logo=mysql&logoColor=white)
 
-**[Try the demo](https://faryaan-khan.github.io/Momentum-Plus/demo/)** · [Gallery](docs/README.md) · [Set it up](docs/setup.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md)
+**[Open Momentum+](https://momentum-plus.onrender.com)** · [Try the demo](https://faryaan-khan.github.io/Momentum-Plus/demo/) · [Gallery](docs/README.md) · [Set it up](docs/setup.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md)
 
 ![The Momentum+ dashboard](docs/dashboard.png)
 
