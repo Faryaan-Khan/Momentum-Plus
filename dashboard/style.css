@@ -80,24 +80,17 @@ main :is(.card, .picked, a, button, input, select, summary):not(:is(.todos, .goa
 .side:last-child { justify-content: end; }
 .home { margin-left: auto; }
 :is(.home, .theme) { background: var(--surface); color: inherit; }
-/* The sun of the day pulls in its rays, a shadow slides over it and it is the moon of the night. Back the other way round */
-.daynight { width: 40px; height: 40px; flex: none; overflow: visible; filter: drop-shadow(0 2px 2px rgba(60, 40, 20, .28)); }
-.daynight * { transform-origin: 20px 20px; transition: transform .6s cubic-bezier(.5, 0, .2, 1), opacity .4s ease; }
-.daynight .rays { stroke: #ee920f; stroke-width: 2.6; stroke-linecap: round; transition: transform .55s cubic-bezier(.3, 1.5, .5, 1) .22s, opacity .2s ease .22s; }
-.daynight .shadow { transform: translate(17px, -17px); }
-.daynight .moon, .daynight .stars path { opacity: 0; }
-.daynight .stars path { transform-box: fill-box; transform-origin: center; transform: scale(0) rotate(-90deg); }
-[data-theme=dark] .daynight { filter: drop-shadow(0 0 5px rgba(196, 190, 255, .35)); }
-[data-theme=dark] .daynight .rays { opacity: 0; transform: rotate(70deg) scale(.4); transition: transform .4s ease-in, opacity .25s ease .12s; }
-[data-theme=dark] .daynight .ball { transform: rotate(-20deg) scale(1.42); }
-[data-theme=dark] .daynight .shadow { transform: none; }
-[data-theme=dark] .daynight .moon { opacity: 1; }
-[data-theme=dark] .daynight .stars path { opacity: 1; transform: none; transition: transform .45s cubic-bezier(.3, 1.8, .5, 1) .4s, opacity .2s ease .4s; }
-[data-theme=dark] .daynight .stars path + path { transition-delay: .52s; }
+/* The moon leads to the night, the sun back to the day. The moon fills up and shrinks to the sun, then the rays come out. Back the other way round */
+.daynight { overflow: visible; }
+.daynight * { transform-origin: 12px 12px; transition: transform .6s cubic-bezier(.5, 0, .2, 1), opacity .25s ease; }
+.daynight .ball { vector-effect: non-scaling-stroke; }
+.daynight .rays { opacity: 0; transform: rotate(-90deg) scale(.45); }
+[data-theme=dark] .daynight .ball { transform: scale(.477); }
+[data-theme=dark] .daynight .bite { transform: translate(13px, -13px); }
+[data-theme=dark] .daynight .rays { opacity: 1; transform: none; transition: transform .5s cubic-bezier(.3, 1.4, .5, 1) .28s, opacity .2s ease .28s; }
 .theme-row { display: none; }
 @media (max-width: 600px) {
     header .theme { display: none; }
-    .theme-row .daynight { width: 28px; height: 28px; margin: -2px; }
     .theme-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 6px; border: 0; background: none; color: var(--muted); }
 }
 #bell-menu { margin-right: auto; }
