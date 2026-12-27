@@ -40,25 +40,67 @@ body {
     min-height: 0 !important;
 }
 
-/* The terms and privacy page is made for reading */
-.login-container.wide {
-    max-width: 760px;
+/* The terms and privacy page fills the screen. The edge around the card grows with it, and the shadow with the edge, so it never gets cut off */
+.reading {
+    --edge: clamp(20px, 5vw, 110px);
+    --text: clamp(15px, 12px + .35vw, 22px);
+    padding: var(--edge);
 }
 
-.login-card.still {
+.reading .login-container {
+    max-width: none;
+}
+
+.reading .login-card {
+    padding: clamp(35px, 4vw, 90px) clamp(25px, 5vw, 120px);
+    box-shadow:
+        calc(var(--edge) / 4) calc(var(--edge) / 4) calc(var(--edge) * .75) #bec3cf,
+        calc(var(--edge) / -4) calc(var(--edge) / -4) calc(var(--edge) * .75) #ffffff;
+}
+
+.reading .login-card:hover {
     transform: none;
 }
 
+.reading :is(.login-header, .signup-link) p {
+    font-size: var(--text);
+}
+
+.reading .login-header h1 {
+    font-size: calc(var(--text) * 1.9);
+}
+
+.reading .neu-icon {
+    width: calc(var(--text) * 5);
+    height: calc(var(--text) * 5);
+}
+
+/* One to three columns, so no line gets too long to read */
 .words {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(25em, 28%)), 1fr));
+    gap: 2em 4em;
     color: #5a6080;
-    font-size: 15px;
-    margin-bottom: 30px;
+    font-size: var(--text);
+    margin-bottom: 40px;
+}
+
+.words > p,
+.words .ask {
+    grid-column: 1 / -1;
+    text-align: center;
+    text-wrap: balance;
 }
 
 .words h2 {
     color: #3d4468;
-    font-size: 1.15rem;
-    margin: 32px 0 10px;
+    font-size: 1.25em;
+    margin-bottom: 10px;
+}
+
+.words p + p,
+.words ul + p {
+    margin-top: 10px;
 }
 
 .words ul {
