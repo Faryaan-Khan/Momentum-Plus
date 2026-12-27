@@ -252,8 +252,14 @@ async function save(values, form) {
     return saved;
 }
 
+// A button that gets replaced while a finger is on it loses its click, so the new page waits until the finger is up
+let released, release;
+addEventListener('pointerdown', () => { release?.(); released = new Promise((done) => { release = done; }); }, true);
+for (const end of ['pointerup', 'pointercancel']) addEventListener(end, () => setTimeout(release, 50), true);
+
 async function refresh(turn) {
     const html = await (await fetch(location.href)).text();
+    await released;
     if (turn === latest) show(new DOMParser().parseFromString(html, 'text/html'));
 }
 
