@@ -112,6 +112,11 @@ async function visit([engine, name, options]) {
             () => press('.water-glass [data-add]:not([data-add^="-"])'),
             async () => { await page.fill('#Steps', '6000'); await page.keyboard.press('Enter'); },
         ]) await Promise.all([saved(), act()]);
+        // The page refreshes after a save. A button that is held down at that moment still counts
+        const more = page.locator('.water-glass [data-add]:not([data-add^="-"])').first();
+        await more.scrollIntoViewIfNeeded();
+        await Promise.all([saved(), more.click()]);
+        await Promise.all([saved(), more.click({ delay: 1200 })]);
         await page.reload();
         await pause(900);
         ok(await page.inputValue('#SleepHours') === '7.5', 'sleep saved', await page.inputValue('#SleepHours'));
