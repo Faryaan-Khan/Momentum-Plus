@@ -24,6 +24,11 @@ h2 { font-size: 20px; font-weight: 500; color: var(--ink); }
 h3 { font-size: 16px; font-weight: 600; color: var(--ink); }
 small { font-size: 13px; color: var(--muted); }
 :focus-visible { outline: 2px solid var(--violet); outline-offset: 3px; }
+#main:focus { outline: none; }
+/* The first stop of the Tab key: past the menu and the bar, to the page itself */
+.skip { position: fixed; top: 12px; left: 50%; z-index: 9; padding: 12px 24px; border-radius: 15px; background: var(--bg); box-shadow: var(--raised); font-weight: 600; transform: translate(-50%, -90px); }
+.skip:focus { transform: translate(-50%, 0); }
+.picks button { border-radius: 14px; }
 .icon { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .blue { --c: var(--blue); } .amber { --c: var(--amber); } .red { --c: var(--red); } .sky { --c: var(--sky); }
 .purple { --c: var(--purple); } .pink { --c: var(--pink); } .green { --c: var(--green); }
@@ -51,7 +56,7 @@ small { font-size: 13px; color: var(--muted); }
 .round { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--bg); box-shadow: var(--raised); flex: none; }
 
 /* Sidebar */
-.sidebar { position: fixed; inset: 0 auto 0 0; z-index: 5; width: var(--side); padding: 14px 25px; background: var(--bg); box-shadow: 6px 0 18px rgba(60, 65, 90, .18); overflow-y: auto; transition: transform .3s ease, visibility .3s; }
+.sidebar { position: fixed; inset: 0 auto 0 0; z-index: 5; width: var(--side); padding: 14px 25px; background: var(--bg); box-shadow: 6px 0 18px rgba(60, 65, 90, .18); overflow-y: auto; transition: transform .3s ease; }
 .brand { display: flex; align-items: center; justify-content: center; height: 60px; margin-bottom: 38px; }
 .brand span, .display { font-family: Oswald, Impact, sans-serif; font-weight: 700; text-transform: uppercase; line-height: 1; color: var(--deep); -webkit-text-stroke: .5px #000; }
 .brand span { font-size: 28px; letter-spacing: 3px; text-shadow: 5px 2px 1px rgba(0, 0, 0, .1); margin-left: -6px; }
@@ -59,7 +64,7 @@ small { font-size: 13px; color: var(--muted); }
 .sidebar .btn canvas { position: absolute; right: 8px; top: 0; width: 60px; height: 100%; pointer-events: none; }
 .sidebar nav { margin-top: 50px; display: grid; gap: 14px; }
 .sidebar nav > * { display: flex; align-items: center; gap: 16px; padding: 14px 24px; border-radius: 15px; font-size: 16px; color: var(--muted); }
-.sidebar nav a { transition: all .3s ease; }
+.sidebar nav a { transition: color .3s ease, transform .3s ease, box-shadow .3s ease; }
 .sidebar nav a:hover { color: var(--violet); transform: translateX(4px); }
 .sidebar nav [aria-current] { color: var(--deep); font-weight: 500; box-shadow: var(--pressed); }
 
@@ -888,6 +893,7 @@ main > .new { height: auto; }
 .cats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
 .cats label { --g: 56px; position: relative; display: grid; justify-items: center; gap: 9px; padding: 16px 4px 12px; border-radius: 20px; box-shadow: var(--raised); font-size: 14px; font-weight: 500; cursor: pointer; transition: box-shadow .25s ease, background .25s ease; }
 .cats input[type=radio] { appearance: none; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border-radius: inherit; background: none; box-shadow: none; cursor: pointer; }
+.cats input[type=radio]:focus-visible { outline: 2px solid var(--violet); }
 .cats .gem, .beads i { transition: transform .25s ease; }
 .cats label:hover .gem { transform: translateY(-3px) scale(1.05); }
 .cats label:has(:checked) { color: var(--d); font-weight: 600; background: color-mix(in srgb, var(--l) 28%, var(--bg)); box-shadow: inset 3px 3px 8px color-mix(in srgb, var(--c) 30%, var(--dark)), inset -3px -3px 8px var(--shine); }
@@ -1114,7 +1120,7 @@ dialog :is(input, select):focus, .fields :is(input, select):focus, .stepper inpu
 .sidebar nav a, .note { position: relative; }
 
 @media (min-width: 901px) {
-    .toggled .sidebar { transform: translateX(-105%); visibility: hidden; }
+    .toggled .sidebar { transform: translateX(-105%); visibility: hidden; transition: transform .3s ease, visibility .3s; }
     .toggled .page { margin-left: 0; }
 }
 @media (max-width: 1500px) {
@@ -1136,8 +1142,8 @@ dialog :is(input, select):focus, .fields :is(input, select):focus, .stepper inpu
     html { --bar-height: 150px; }
 }
 @media (max-width: 900px) {
-    .sidebar { transform: translateX(-105%); visibility: hidden; }
-    .toggled .sidebar { transform: none; visibility: visible; }
+    .sidebar { transform: translateX(-105%); visibility: hidden; transition: transform .3s ease, visibility .3s; }
+    .toggled .sidebar { transform: none; visibility: visible; transition: transform .3s ease; }
     .page { margin-left: 0; }
     header { padding: 14px 16px; }
     header, .side { gap: 14px; }

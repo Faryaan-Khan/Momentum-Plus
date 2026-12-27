@@ -77,9 +77,10 @@ include_once 'find.php';
 
 <div id="preloader" aria-hidden="true"><i></i><i></i><i></i></div>
 
+<a class="skip" href="#main">Skip to the page</a>
 <aside class="sidebar" id="sidebar">
     <a class="brand" href="./" aria-label="Momentum+"><img src="logo.png" alt="" width="60" height="60"><span aria-hidden="true">omentum+</span></a>
-    <button class="btn" type="button" data-habit="{}">+ New Habit</button>
+    <button class="btn" type="button" title="Shortcut: N" aria-keyshortcuts="n" data-habit="{}">+ New Habit</button>
     <nav aria-label="Main">
         <?php foreach ($pages as $link => [$icon, $label]): ?>
         <a href="<?= $link ?>" <?= $label === $title ? 'aria-current="page"' : '' ?>><?= icon($icon) . $label ?></a>
@@ -90,11 +91,11 @@ include_once 'find.php';
 <div class="page">
     <header>
         <div class="side">
-            <button class="menu" type="button" aria-label="Toggle menu" aria-controls="sidebar"><i></i><i></i><i></i></button>
+            <button class="menu" type="button" title="Menu (shortcut: M)" aria-keyshortcuts="m" aria-label="Toggle menu" aria-controls="sidebar"><i></i><i></i><i></i></button>
             <h1 class="display <?= strlen($title) > 15 ? 'long-title' : '' ?>"><?= $title ?></h1>
         </div>
         <div class="pick finder">
-            <label class="search"><?= icon('search') ?><input type="search" id="search" placeholder="Search everything" aria-label="Search everything" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="finds"></label>
+            <label class="search"><?= icon('search') ?><input type="search" id="search" title="Shortcut: /" aria-keyshortcuts="/" placeholder="Search everything" aria-label="Search everything" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="finds"></label>
             <div class="pop"><ul id="finds" data-live data-user="<?= $userID ?>" role="listbox" aria-label="Search results">
                 <?php find_list(finds($habits, load_activities($userID, add_days($today, -29)), $today)) ?>
             </ul></div>
@@ -123,4 +124,4 @@ include_once 'find.php';
         </div>
     </header>
 
-    <main id="main" data-live>
+    <main id="main" tabindex="-1" data-live>

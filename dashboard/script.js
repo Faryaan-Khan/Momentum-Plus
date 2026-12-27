@@ -25,7 +25,12 @@ requestAnimationFrame(() => {
 
 // Sidebar: top.php decides if it starts open
 const menuState = () => menuButton.setAttribute('aria-expanded', phone.matches === body.classList.contains('toggled'));
-menuButton.addEventListener('click', () => { body.classList.toggle('toggled'); menuState(); });
+menuButton.addEventListener('click', ({ detail }) => {
+    body.classList.toggle('toggled');
+    menuState();
+    // Opened with a key: on to its links
+    if (!detail && menuButton.ariaExpanded === 'true') document.querySelector('.sidebar nav a').focus();
+});
 phone.addEventListener('change', () => { body.classList.remove('toggled'); menuState(); });
 menuState();
 
@@ -58,7 +63,51 @@ addEventListener('click', (event) => {
     if (opener) opener.setAttribute('aria-expanded', opener.getAttribute('aria-expanded') === 'false');
     if (phone.matches && body.classList.contains('toggled') && !event.target.closest('.sidebar, .menu')) menuButton.click();
 });
-addEventListener('keydown', (event) => { if (event.key === 'Escape') { closeDropdowns(); closePopups(); document.activeElement.closest('.achievement button')?.blur(); } });
+addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || document.querySelector('dialog[open]')) return;
+    const at = document.activeElement;
+    // What was open closes, and the keyboard is back on the button that opened it
+    at.closest('.dropdown[open]')?.querySelector('summary').focus();
+    if (at.closest('.sidebar') || (phone.matches && body.classList.contains('toggled'))) {
+        body.classList.toggle('toggled', !phone.matches);
+        menuState();
+        menuButton.focus();
+    }
+    closeDropdowns();
+    closePopups();
+    at.closest('.achievement button')?.blur();
+});
+addEventListener('focusin', ({ target }) => closeDropdowns(target.closest('.dropdown')));
+
+// One key each, but not while someone types: / searches, N adds a habit, M opens or closes the menu
+addEventListener('keydown', (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey || event.repeat || document.querySelector('dialog[open]') || event.target.closest('input:not([type=checkbox], [type=radio]), select, textarea')) return;
+    const press = { '/': () => search.focus(), n: () => document.querySelector('.sidebar [data-habit]').click(), m: () => menuButton.click() }[event.key.toLowerCase()];
+    if (!press) return;
+    event.preventDefault();
+    press();
+});
+// The arrow keys move between the people, the days of the Daily Log and the days of a graph
+addEventListener('keydown', (event) => {
+    const { key, target } = event;
+    const [side, up] = [{ ArrowLeft: -1, ArrowRight: 1 }[key], { ArrowUp: -1, ArrowDown: 1 }[key]];
+    let next;
+    if (side && target.closest('.strip')) {
+        const people = [...document.querySelectorAll('.strip button')];
+        const to = Math.round(wheel) + side;
+        spin(to);
+        next = people[(to % people.length + people.length) % people.length];
+        next.inert = false;
+    } else if (up && target.closest('tbody tr')) {
+        next = target.closest('tr')[up > 0 ? 'nextElementSibling' : 'previousElementSibling']?.querySelector('a');
+    } else if (target.matches('.plot a') && (side || key === 'Home' || key === 'End')) {
+        const days = [...target.parentElement.querySelectorAll('a')];
+        next = side ? days[days.indexOf(target) + side] : days.at(key === 'Home' ? 0 : -1);
+        if (next) days.forEach((day) => { day.tabIndex = day === next ? 0 : -1; });
+    } else return;
+    event.preventDefault();
+    next?.focus();
+});
 
 // The highlight in the Daily Log follows the mouse, also when the page scrolls under it.
 // When the rows rush past it lets go, and it comes back on the right row once they slow down
@@ -290,10 +339,6 @@ for (const release of ['pointerup', 'pointercancel']) addEventListener(release, 
         else reel.classList.remove('held');
     };
     rolling = requestAnimationFrame(step);
-});
-// The arrow keys slide it too. The day you clicked before lets go, or its box would stay open
-addEventListener('keydown', ({ key, target }) => {
-    if (key === 'ArrowLeft' || key === 'ArrowRight') target.closest('.reel')?.focus({ preventScroll: true });
 });
 // The box over a day stays inside when the day is at the edge
 for (const visit of ['pointerover', 'focusin']) addEventListener(visit, ({ target }) => {
@@ -655,6 +700,15 @@ const arrows = () => document.querySelectorAll('.peek').forEach((peek) => peek.s
 // Two could be left open in an older version
 for (const ids of rows) ids.filter((id) => body.classList.contains(id)).slice(1).forEach((id) => { body.classList.remove(id); sessionStorage.setItem(id, ''); });
 arrows();
+// Tab stops once at a graph, on the chosen day. The arrow keys do the rest
+function stops() {
+    for (const plot of document.querySelectorAll('.plot')) {
+        const days = [...plot.querySelectorAll('a')];
+        const stop = days.find((day) => day.ariaCurrent) ?? days.at(-1);
+        days.forEach((day) => { day.tabIndex = day === stop ? 0 : -1; });
+    }
+}
+stops();
 async function toggleGraph(box) {
     if (moving) return;
     const peek = box.querySelector('.peek');
@@ -820,6 +874,7 @@ function show(page) {
     [...document.querySelectorAll('.manage')].sort((a, b) => rank(a) - rank(b)).forEach((card) => card.parentElement.append(card));
     // Before anything looks at the new page, so the arrow does not turn again
     arrows();
+    stops();
     // Rings and trees move from the old value to the new one
     const news = [...document.querySelectorAll('.ring, .tree, .lap')].map((ring, i) => {
         const value = ring.style.getPropertyValue('--value');
@@ -835,7 +890,8 @@ function show(page) {
     sky();
     if (search.closest('.open')) find();
     if (wheel !== null) turn(wheel);
-    if (focused.id) document.getElementById(focused.id)?.focus({ preventScroll: true });
+    // The same button on the new page, or the start of the page when it is gone
+    if (focused !== body && !focused.isConnected) (document.getElementById(focused.id) ?? document.getElementById('main')).focus({ preventScroll: true });
 }
 
 // The watch on Fitness: its crown shows 7 to 30 days
@@ -1090,6 +1146,15 @@ addEventListener('click', (event) => {
 function popUp(dialog) {
     const page = document.documentElement;
     page.style.setProperty('--bar', `${innerWidth - page.clientWidth}px`);
+    const opener = document.activeElement;
+    const clicked = !opener.matches(':focus-visible');
+    dialog.addEventListener('close', () => {
+        if (document.querySelector('dialog[open]')) return;
+        // Closed with Escape, the button that was clicked would get the ring meant for the keyboard
+        if (clicked) document.activeElement.blur();
+        // Saving put a new page in place, with a new button
+        else if (!opener.isConnected) (document.getElementById(opener.id) ?? document.getElementById('main')).focus({ preventScroll: true });
+    }, { once: true });
     dialog.showModal();
 }
 

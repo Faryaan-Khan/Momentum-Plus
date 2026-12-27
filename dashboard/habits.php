@@ -25,7 +25,7 @@ include 'top.php';
                 </div>
                 <div class="row">
                     <p>Best <b><?= $habit['best'] ?></b> &middot; Last 30 days <b><?= $score ?? 0 ?>%</b></p>
-                    <button class="pen" type="button" aria-label="Change <?= e($habit['Name']) ?>" data-habit="<?= e(json_encode(['id' => $id, 'name' => $habit['Name'], 'category' => $habit['Category']])) ?>"><?= icon('pen') ?></button>
+                    <button class="pen" id="pen<?= $id ?>" type="button" aria-label="Change <?= e($habit['Name']) ?>" data-habit="<?= e(json_encode(['id' => $id, 'name' => $habit['Name'], 'category' => $habit['Category']])) ?>"><?= icon('pen') ?></button>
                 </div>
             </div>
         </section>

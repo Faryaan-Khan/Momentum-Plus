@@ -20,7 +20,7 @@ include 'top.php';
             <div class="picks">
                 <?php foreach (AVATARS as $choice => $label): ?>
                 <?= $choice === 'boy' ? '<div class="strip">' : '' ?>
-                <button type="button" aria-pressed="<?= $user['Avatar'] === $choice ? 'true' : 'false' ?>" <?= saves(['action' => 'avatar', 'value' => $choice]) ?>><?= avatar($user, $choice) . $label ?></button>
+                <button type="button" id="who-<?= $choice ?>" aria-pressed="<?= $user['Avatar'] === $choice ? 'true' : 'false' ?>" <?= saves(['action' => 'avatar', 'value' => $choice]) ?>><?= avatar($user, $choice) . $label ?></button>
                 <?php endforeach ?>
                 </div>
                 <label class="pick <?= $user['Avatar'] === 'photo' ? 'on' : '' ?>"><?= $user['Avatar'] === 'photo' ? avatar($user) : '<span class="avatar">+</span>' ?>Your own<input type="file" id="photo" accept="image/*" data-photo="<?= PHOTO_SIZE ?>"></label>
