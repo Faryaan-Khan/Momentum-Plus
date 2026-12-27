@@ -102,12 +102,13 @@ async function visit([engine, name, options]) {
         await look('dashboard');
         await page.locator('.moods button').nth(3).click();
         await page.locator('.moods button[aria-pressed=true]').waitFor();
-        await page.fill('#SleepHours', '7.5');
-        await page.keyboard.press('Enter');
-        await press('.water-glass [data-add]:not([data-add^="-"])');
-        await page.fill('#Steps', '6000');
-        await page.keyboard.press('Enter');
-        await pause(900);
+        // A slow computer needs longer than a fixed pause, so this waits for each answer
+        const saved = () => page.waitForResponse((answer) => answer.url().endsWith('/save.php'));
+        for (const act of [
+            async () => { await page.fill('#SleepHours', '7.5'); await page.keyboard.press('Enter'); },
+            () => press('.water-glass [data-add]:not([data-add^="-"])'),
+            async () => { await page.fill('#Steps', '6000'); await page.keyboard.press('Enter'); },
+        ]) await Promise.all([saved(), act()]);
         await page.reload();
         await pause(900);
         ok(await page.inputValue('#SleepHours') === '7.5', 'sleep saved', await page.inputValue('#SleepHours'));

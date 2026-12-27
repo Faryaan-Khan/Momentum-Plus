@@ -233,7 +233,8 @@ async function save(values, form) {
     const turn = ++latest;
     let saved = false;
     try {
-        const answer = await fetch('save.php', { method: 'POST', headers: { 'X-Momentum': '1' }, body: values instanceof FormData ? values : new URLSearchParams(values) });
+        // keepalive: still saved when the page is left right after. Browsers allow it up to 64 KB, so not for photos
+        const answer = await fetch('save.php', { method: 'POST', keepalive: !(values instanceof FormData), headers: { 'X-Momentum': '1' }, body: values instanceof FormData ? values : new URLSearchParams(values) });
         if (answer.redirected) return location.reload();
         saved = answer.ok;
         const field = form?.elements[answer.headers.get('X-Field')];
