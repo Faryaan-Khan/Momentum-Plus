@@ -69,4 +69,5 @@ for h in "script-src 'self'" "frame-ancestors 'none'" nosniff 'Strict-Transport-
 yes '403' "$(code "$BASE/config/db.php")" 'the settings are closed'
 no 'Index of' "$(curl -s "$BASE/dashboard/people/")" 'folders are not listed'
 C=$(code "$BASE/database/schema.sql"); [ "$C" = 404 ] || echo "note: database/ is served here ($C). The live image does not contain it"
-for i in $(seq 1 65); do echo "url=$BASE/php/valmail.php"; echo 'data="{\"email\":\"x@example.com\"}"'; echo 'output=/dev/null'; echo 'write-out="%{http_code}\n"'; echo next; done | sed '$d' | curl -s -K - | grep -q 429 && echo 'ok: trying out a list of emails is stopped' || { echo 'FAILED: emails can be tried without end'; exit 1; }
+for i in $(seq 1 65); do C=$(code -d '{"email":"x@example.com"}' "$BASE/php/valmail.php"); done
+yes '429' "$C" 'trying out a list of emails is stopped'
