@@ -4,7 +4,7 @@ Every version, newest first. Each one has its full notes and code on its release
 
 | | Version | What is new |
 |---|---|---|
-|  | **[v0.10](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.10)**<br>Ready for the live site | Confirmed emails and password reset, a faster dashboard, safer accounts, fixes for phones and Safari, and tests in three browser engines |
+| <img src="docs/phones.png" alt="Four pages on a phone" width="220"> | **[v0.10](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.10)**<br>Ready for the live site | Confirmed emails and password reset, a faster dashboard, safer accounts, fixes for phones and Safari, and tests in three browser engines |
 | <img src="https://github.com/Faryaan-Khan/Momentum-Plus/raw/v0.9/docs/gallery/habits.png" alt="Habits with photos" width="220"> | **[v0.9](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.9)**<br>Habits with photos | A photo and an emblem for each category, a search for everything, and keyboard shortcuts |
 | <img src="https://github.com/Faryaan-Khan/Momentum-Plus/raw/v0.8/docs/gallery/water.png" alt="Lagoon and desert" width="220"> | **[v0.8](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.8)**<br>Lagoon and desert | Water as a lagoon, steps over the dunes, mood as lanterns, and a smartwatch on Fitness |
 | <img src="https://github.com/Faryaan-Khan/Momentum-Plus/raw/v0.7/docs/gallery/dashboard.png" alt="Stadium and mountains" width="220"> | **[v0.7](https://github.com/Faryaan-Khan/Momentum-Plus/releases/tag/v0.7)**<br>Stadium and mountains | A stadium for the week, mountains for active minutes, and a new Fitness page |
