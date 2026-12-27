@@ -194,12 +194,13 @@ include 'top.php';
         <?php if (!$habits) include 'starters.php' ?>
 
         <?php $late = $day < add_days($today, -LATE_DAYS) ? 'disabled' : '' ?>
-        <section class="card full">
+        <section class="card full" id="todo">
             <div class="todo-head"><h2><?= $day === $today ? "Today's Habits" : 'Habits' ?></h2><p><?= $due ? "$done of $due done" : '' ?><?= $late ? ', locked after ' . LATE_DAYS . ' days' : '' ?></p><button type="button" class="round" aria-label="Add a habit" data-habit="{}"></button></div>
             <?php if ($habits): ?>
             <ul class="todos" id="todos">
                 <?php foreach (often_first($habits, $day) as $id => $habit): $status = $habit['log'][$day] ?? ''; $save = ['action' => 'log', 'id' => $id, 'day' => $day]; ?>
-                <li class="habit <?= CATEGORIES[$habit['Category']] . ' ' . $status ?>" data-search>
+                <li class="habit <?= CATEGORIES[$habit['Category']] . ' ' . $status ?>">
+                    <?= gem(CATEGORY_ICONS[$habit['Category']]) ?>
                     <label for="habit<?= $id ?>"><small><?= $habit['Category'] ?></small><span><?= e($habit['Name']) ?></span></label>
                     <button type="button" id="skip<?= $id ?>" title="Skipping keeps your streak" aria-pressed="<?= $status === 'skipped' ? 'true' : 'false' ?>" aria-label="Skip <?= e($habit['Name']) ?>" <?= saves($save + ['value' => $status === 'skipped' ? '' : 'skipped']) ?> <?= $late ?>>Skip</button>
                     <input type="checkbox" id="habit<?= $id ?>" <?= $status === 'done' ? 'checked' : '' ?> <?= saves($save) ?> <?= $late ?>>
@@ -212,14 +213,14 @@ include 'top.php';
         </section>
 
         <?php foreach ($stats as [$label, $value, $color, $link, $wait, $picture, $frame]): ?>
-        <a class="card award <?= $color ?>" href="<?= $link ?>" data-wait="<?= $wait ?>"><?php readfile("frame-$frame.svg") ?><?= $picture ?><strong data-count><?= $value ?></strong><p><?= $label ?></p></a>
+        <a class="card award <?= $color ?>" id="<?= strtolower(strtr($label, ' ', '-')) ?>" href="<?= $link ?>" data-wait="<?= $wait ?>"><?php readfile("frame-$frame.svg") ?><?= $picture ?><strong data-count><?= $value ?></strong><p><?= $label ?></p></a>
         <?php endforeach ?>
         <?php fire_box($streak) ?>
         <?php medal_box($habits) ?>
 
         <div class="column wide">
             <div class="pair">
-                <section class="card center target">
+                <section class="card center target" id="target">
                     <div class="valley" aria-hidden="true"><?= str_repeat('<i></i>', 11) ?></div>
                     <h2><?= $day === $today ? "Today's Target" : 'Target' ?></h2>
                     <?php peek('blooms', 'Habits completed graph') ?>
@@ -248,7 +249,7 @@ include 'top.php';
                     </div>
                 </section>
                 <?php // One lap of the track is the weekly goal, and --value is how many laps the last 7 days make ?>
-                <section class="card center run">
+                <section class="card center run" id="run">
                     <div class="arena" aria-hidden="true"><?= str_repeat('<i></i>', 9) ?></div>
                     <h2>Activity Minutes</h2>
                     <?php peek('trail', 'Active minutes graph') ?>
@@ -291,7 +292,7 @@ include 'top.php';
         </div>
 
         <div class="column half">
-            <section class="card">
+            <section class="card" id="upcoming">
                 <h2>Upcoming Badges</h2>
                 <?php if ($goals): ?>
                 <div class="goals" id="goals" tabindex="0" role="region" aria-label="Upcoming badges">
@@ -312,13 +313,13 @@ include 'top.php';
 
         <div class="column half">
             <?php [$medal, $next, $left] = medal($habits); $metal = strtolower($medal ?? 'none') ?>
-            <section class="card center badge">
+            <section class="card center badge" id="badges">
                 <img class="medal" src="medal-<?= $metal ?>.svg" alt="">
                 <h2><?= $badges ? "$badges active " . ($badges === 1 ? 'badge' : 'badges') : ($medal ? "$medal unlocked" : "No active badges yet") ?></h2>
                 <p><?= $next ? $left : 'Diamond, the highest' ?></p>
                 <a class="btn <?= $metal ?>" href="rewards.php"><?= $badges ? 'See Badges' : 'Earn Badges' ?></a>
             </section>
-            <section class="card">
+            <section class="card" id="recent">
                 <h2><a class="more" href="fitness.php#history">Recent Activity</a></h2>
                 <?php if ($feed): ?>
                 <div class="timeline" id="timeline" tabindex="0" role="region" aria-label="Recent activity">

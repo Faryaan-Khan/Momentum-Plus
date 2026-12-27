@@ -16,8 +16,9 @@ const FIRE_STOPS = [1, 2, 3, 4, 5, 6, 7, 10, 14, 21, 30, 45, 60, 80, 100, 150, 2
 const FIRES = ['Spark' => 1, 'Flame' => 7, 'Blaze' => 30, 'Inferno' => 100, 'Nova' => 250, 'Eternal' => 500];
 // Habits can be ticked today and this many days back. Below 7, or Bronze could be earned in one go
 const LATE_DAYS = 3;
-const CATEGORIES = ['Fitness' => 'amber', 'Study' => 'purple', 'Sleep' => 'red', 'Nutrition' => 'blue', 'Mindfulness' => 'pink', 'Productivity' => 'green'];
-// The small pictures in Recent Activity. An exercise that is not here gets a heart
+// Category => its class in style.css, which holds its colours and photo. The photos are CC0, from stocksnap.io
+const CATEGORIES = ['Fitness' => 'fitness', 'Study' => 'study', 'Sleep' => 'sleep', 'Nutrition' => 'nutrition', 'Mindfulness' => 'mindfulness', 'Productivity' => 'productivity'];
+// The small pictures in Recent Activity and the notifications. An exercise that is not here gets a heart
 const CATEGORY_ICONS = ['Fitness' => 'weights', 'Study' => 'book', 'Sleep' => 'moon', 'Nutrition' => 'food', 'Mindfulness' => 'lotus', 'Productivity' => 'tasks'];
 const EXERCISE_ICONS = ['running' => ['coral', 'run'], 'walking' => ['clay', 'walk'], 'cycling' => ['teal', 'cycle'], 'swimming' => ['sky', 'swim'], 'yoga' => ['iris', 'yoga'], 'gym' => ['slate', 'kettlebell'], 'football' => ['lime', 'ball']];
 const MOODS = [1 => 'Awful', 'Bad', 'Okay', 'Good', 'Great'];
@@ -27,7 +28,17 @@ const GENDERS = ['Female', 'Male', 'Other'];
 // Saved name => label. Everyone but Simple has a picture in people/
 const AVATARS = ['default' => 'Simple', 'boy' => 'Leo', 'girl' => 'Mia', 'omar' => 'Omar', 'amara' => 'Amara', 'kenji' => 'Kenji', 'sofia' => 'Sofia', 'walter' => 'Walter', 'rose' => 'Rose', 'bruno' => 'Bruno', 'priya' => 'Priya', 'finn' => 'Finn', 'layla' => 'Layla', 'diego' => 'Diego', 'grace' => 'Grace', 'zoe' => 'Zoe', 'nora' => 'Nora'];
 const PHOTO_SIZE = 256;
-const STARTERS = ['Drink 2 litres of water' => 'Nutrition', 'Read 10 pages' => 'Study', 'Walk for 30 minutes' => 'Fitness', 'In bed by 11 pm' => 'Sleep', 'Meditate for 10 minutes' => 'Mindfulness', 'Plan tomorrow' => 'Productivity'];
+// The first idea of each category is also a starter on the dashboard
+const IDEAS = [
+    'Fitness' => ['Walk for 30 minutes', 'Go for a run', 'Swim twice a week'],
+    'Study' => ['Read 10 pages', 'Review my notes', 'Practise a language'],
+    'Sleep' => ['In bed by 11 pm', 'No phone in bed', 'Up at 7 am'],
+    'Nutrition' => ['Drink 2 litres of water', 'Eat two fruits', 'Cook at home'],
+    'Mindfulness' => ['Meditate for 10 minutes', 'Write in my journal', 'Yoga before breakfast'],
+    'Productivity' => ['Plan tomorrow', 'Clear my inbox', 'One hour of deep work'],
+];
+// Icon => the words in a habit's name that pick it. script.js uses them too, so only what PHP and JavaScript both know
+const HABIT_WORDS = ['drop' => 'water|drink|lit(re|er)', 'walk' => 'walk|steps', 'run' => '\\brun|\\bjog', 'swim' => 'swim', 'cycle' => 'cycl|bike', 'yoga' => 'yoga|stretch', 'ball' => 'football'];
 
 function e($text) {
     return htmlspecialchars($text, ENT_QUOTES);
@@ -35,6 +46,20 @@ function e($text) {
 
 function icon($name) {
     return "<svg class=\"icon\" aria-hidden=\"true\"><use href=\"#icon-$name\"/></svg>";
+}
+
+// The round emblem of a habit
+function gem($name) {
+    return '<span class="gem">' . icon($name) . '</span>';
+}
+
+function habit_icon($name, $category) {
+    foreach (HABIT_WORDS as $icon => $words) {
+        if (preg_match("/$words/i", $name)) {
+            return $icon;
+        }
+    }
+    return CATEGORY_ICONS[$category];
 }
 
 function avatar(array $user, $choice = null, $class = '') {
@@ -49,7 +74,7 @@ function avatar(array $user, $choice = null, $class = '') {
 
 function note(array $note) {
     [$icon, $color, $text, $detail, $link] = $note;
-    return "<a class=\"note $color\" href=\"$link\"><i>" . icon($icon) . '</i><span>' . e($text) . '<small>' . e($detail) . '</small></span></a>';
+    return "<a class=\"note $color\" href=\"$link\">" . icon($icon) . '<span>' . e($text) . '<small>' . e($detail) . '</small></span></a>';
 }
 
 // Clicking an element with this attribute sends the values to save.php
@@ -151,7 +176,7 @@ function notifications(array $habits, $today) {
                 $habit['streak'] > 0 => "Keep your {$habit['streak']} day streak",
                 default => 'Not done yet today',
             };
-            $open[] = ['check', CATEGORIES[$habit['Category']], $habit['Name'], $detail, './'];
+            $open[] = [CATEGORY_ICONS[$habit['Category']], CATEGORIES[$habit['Category']], $habit['Name'], $detail, './'];
         }
         $missed += $habit['CreatedOn'] <= $yesterday && !isset($habit['log'][$yesterday]);
         foreach ($habit['earned'] as $badge => $day) {

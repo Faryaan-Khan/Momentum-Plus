@@ -22,10 +22,10 @@ $most = $weekMinutes ? array_keys($daily, max($daily))[0] : null;
 include 'top.php';
 
 foreach ($stats as [$label, $value, $color, $picture, $frame]): ?>
-        <section class="card award <?= $color ?>"><?php readfile("frame-$frame.svg") ?><span class="emblem"><img src="fit-<?= $picture ?>.svg" alt=""></span><strong data-count <?= $value > 9999 ? 'class="long"' : '' ?>><?= $value ?></strong><p><?= $label ?></p></section>
+        <section class="card award <?= $color ?>" id="fit-<?= $picture ?>"><?php readfile("frame-$frame.svg") ?><span class="emblem"><img src="fit-<?= $picture ?>.svg" alt=""></span><strong data-count <?= $value > 9999 ? 'class="long"' : '' ?>><?= $value ?></strong><p><?= $label ?></p></section>
         <?php endforeach ?>
 
-        <section class="card wide">
+        <section class="card wide" id="log">
             <h2>Log an Activity</h2>
             <form class="fields" data-form novalidate>
                 <input type="hidden" name="action" value="activity">
@@ -52,7 +52,7 @@ foreach ($stats as [$label, $value, $color, $picture, $frame]): ?>
         </section>
 
         <?php // Every day is a small clock: a full circle is 60 minutes, and the next hour goes around again. wind() in script.js places them ?>
-        <section class="card wide wrist">
+        <section class="card wide wrist" id="watch">
             <div class="orbit" aria-hidden="true"></div>
             <h2>Activity Minutes</h2>
             <div class="tally">
@@ -87,7 +87,7 @@ foreach ($stats as [$label, $value, $color, $picture, $frame]): ?>
                 <h3><?= $when = day_name($day, $today) ?></h3>
                 <ul>
                     <?php foreach ($activities as $activity): if ($activity['Day'] !== $day) continue; [$color, $picture] = EXERCISE_ICONS[mb_strtolower($activity['Name'])] ?? ['rose', 'heart'] ?>
-                    <li class="<?= $color ?>" data-search><?= icon($picture) ?><p><b><?= e($activity['Name']) ?></b><small><?= $activity['Minutes'] ?> min</small></p>
+                    <li class="<?= $color ?>" id="activity<?= $activity['ActivityID'] ?>"><?= icon($picture) ?><p><b><?= e($activity['Name']) ?></b><small><?= $activity['Minutes'] ?> min</small></p>
                     <button class="text danger" type="button" aria-label="Delete <?= e($activity['Name']) ?>" data-confirm="Delete this activity?" data-about="<?= e("$activity[Name] · $activity[Minutes] min · $when") ?>" <?= saves(['action' => 'delete_activity', 'id' => $activity['ActivityID']]) ?>>Delete</button></li>
                     <?php endforeach ?>
                 </ul>

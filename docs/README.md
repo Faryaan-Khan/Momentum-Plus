@@ -1,6 +1,6 @@
 # Gallery
 
-Every page and component of Momentum+ v0.8. The data comes from a demo account.
+Every page and component of Momentum+ v0.9. The data comes from a demo account.
 
 **[Try the components yourself](https://faryaan-khan.github.io/Momentum-Plus/demo/)**: hover, press and type in your browser. Nothing to install.
 
@@ -42,9 +42,13 @@ Every page and component of Momentum+ v0.8. The data comes from a demo account.
 
 ![Every day is a mountain, higher with more minutes, with a flag on today](gallery/mountains.png)
 
+### My Habits boxes
+
+![A photo for each category, with the last seven days, the streak and its fire](gallery/habit-boxes.png)
+
 ### Today's Habits
 
-![Habits two in a row, each with its own tick](gallery/todays-habits.png)
+![Habits two in a row, each with its emblem and its own tick](gallery/todays-habits.png)
 
 ### Upcoming Badges and Recent Activity
 
@@ -53,6 +57,10 @@ Every page and component of Momentum+ v0.8. The data comes from a demo account.
 ### Fitness boxes
 
 ![A stopwatch, a kettlebell, a running shoe and a gauge, each with its own edge](gallery/fitness-boxes.png)
+
+### Search
+
+![The list under the search box finds habits, activities and parts of every page](gallery/search.png)
 
 ### Smartwatch
 
@@ -97,6 +105,10 @@ Every page and component of Momentum+ v0.8. The data comes from a demo account.
 ### Boxes
 
 ![A box being typed in, a right one, a wrong one and a dropdown](gallery/boxes.png)
+
+### New Habit button
+
+![The claw of the logo has torn the button open](gallery/new-habit.png)
 
 ### Buttons and days
 

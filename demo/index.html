@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Momentum+ components</title>
-<meta name="description" content="Try the Momentum+ dashboard, fitness boxes, smartwatch, calendar, fires, medals, roads, badges, buttons and form boxes.">
+<meta name="description" content="Try the Momentum+ dashboard, habit boxes, fitness boxes, smartwatch, calendar, fires, medals, roads, badges, buttons and form boxes.">
 <link rel="icon" href="../dashboard/logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <!-- The site's own styles, so this page always matches the real one -->
@@ -23,6 +23,10 @@
     .slide input { display: block; width: 100%; margin-top: 12px; accent-color: var(--deep); }
     .week button { min-width: 44px; }
     .pops { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 30px 0; justify-items: center; }
+    .habits { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 30px; margin: 30px 0; }
+    .habits .manage { grid-column: auto; min-width: 0; }
+    .torn { position: relative; padding: 16px 84px 16px 60px; }
+    .torn canvas { position: absolute; right: 8px; top: 0; width: 60px; height: 100%; pointer-events: none; }
     .roads { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 30px; }
     .picks { margin-top: 24px; }
     .roads a { display: grid; place-items: end start; height: 260px; padding: 24px; border-radius: 28px; color: #fff; font-size: 20px; font-weight: 600; text-shadow: 0 1px 6px #000; background: center 62% / cover; box-shadow: var(--raised); }
@@ -42,6 +46,140 @@
             <a href="dashboard.html" style="grid-column: 1 / -1; background-image: url(../dashboard/glass-target.svg); background-position: 50% 62%; background-size: 100% 318%">Try the dashboard: moods, a lagoon, a walk over the dunes and more graphs</a>
         </div>
     </section>
+
+    <!-- habits -->
+    <section id="habits">
+        <h2>My Habits</h2>
+        <svg hidden>
+    <symbol id="icon-book" viewBox="0 0 24 24"><path fill="currentColor" fill-opacity=".5" d="M12 6.8C9.5 4.9 6 4.4 2.2 4.6v13.7c3.8-.2 7.3.3 9.8 2.2 2.5-1.9 6-2.4 9.8-2.2V4.6C18 4.4 14.5 4.9 12 6.8z"/><path d="M12 6.8v13.7M5.5 9c1.3 0 2.5.2 3.5.6M18.5 9c-1.3 0-2.5.2-3.5.6"/></symbol>
+    <symbol id="icon-drop" viewBox="0 0 24 24"><path fill="currentColor" fill-opacity=".5" d="M12 2.5c3.600 4.700 6.500 8.200 6.500 12a6.500 6.500 0 0 1-13 0c0-3.800 2.900-7.300 6.500-12z"/><path d="M8.800 14.800c.1 1.700 1.100 2.900 2.700 3.300"/></symbol>
+    <symbol id="icon-food" viewBox="0 0 24 24"><path fill="currentColor" fill-opacity=".5" d="M12 8C10 6.3 3.5 6.4 3.5 13c0 4.5 3 8.5 5.5 8.5 1.2 0 2-.6 3-.6s1.8.6 3 .6c2.5 0 5.5-4 5.5-8.5C20.5 6.4 14 6.3 12 8z"/><path d="M12 8c0-2.3.9-4.2 3-5.5M6.5 12.5c.1-1.2.7-2 1.7-2.4"/></symbol>
+    <symbol id="icon-lotus" viewBox="0 0 24 24"><g fill="currentColor" fill-opacity=".5"><path d="M2 11c4.7-.2 8.5 2.8 10 8.5C7 20.3 3 17 2 11zM22 11c-4.7-.2-8.5 2.8-10 8.5 5 .8 9-2.5 10-8.5z"/><path d="M6.5 6.5c3.4 1.7 5.5 6 5.5 13-4.3-2-6.5-7-5.5-13zM17.5 6.5c-3.4 1.7-5.5 6-5.5 13 4.3-2 6.5-7 5.5-13z"/><path d="M12 3.5c3 4 3 11 0 16-3-5-3-12 0-16z"/></g></symbol>
+    <symbol id="icon-moon" viewBox="0 0 24 24"><path fill="currentColor" fill-opacity=".5" d="M18.5 16A8.7 8.7 0 1 1 10.5 3.5 7.2 7.2 0 0 0 18.5 16z"/><path fill="currentColor" stroke="none" d="M18 2.5q0 4 4 4-4 0-4 4 0-4-4-4 4 0 4-4z"/></symbol>
+    <symbol id="icon-tasks" viewBox="0 0 24 24"><path fill="currentColor" fill-opacity=".5" d="M8.5 4.5H7A2.5 2.5 0 0 0 4.5 7v12A2.5 2.5 0 0 0 7 21.5h10a2.5 2.5 0 0 0 2.5-2.5V7A2.5 2.5 0 0 0 17 4.5h-1.5"/><rect x="8.5" y="2.5" width="7" height="4" rx="1.5" fill="currentColor"/><path d="m8.5 14 2.5 2.5 4.5-5"/></symbol>
+    <symbol id="icon-tick" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
+    <symbol id="icon-weights" viewBox="0 0 24 24"><path d="M9.5 12h5"/><g fill="currentColor" fill-opacity=".5"><rect x="5.5" y="5" width="4" height="14" rx="1.6"/><rect x="14.5" y="5" width="4" height="14" rx="1.6"/><rect x="2" y="8.5" width="3.5" height="7" rx="1.3"/><rect x="18.5" y="8.5" width="3.5" height="7" rx="1.3"/></g></symbol>
+        </svg>
+        <form class="card full new" id="new" novalidate>
+            <h2>What do you want to work on?</h2>
+            <input type="hidden" name="action" value="habit">
+            <div class="cats" role="radiogroup" aria-label="Category">
+        <label class="fitness" data-icon="weights"><input type="radio" name="category" value="Fitness" required><span class="gem"><svg class="icon" aria-hidden="true"><use href="#icon-weights"/></svg></span>Fitness</label>
+        <label class="study" data-icon="book"><input type="radio" name="category" value="Study" required><span class="gem"><svg class="icon" aria-hidden="true"><use href="#icon-book"/></svg></span>Study</label>
+        <label class="sleep" data-icon="moon"><input type="radio" name="category" value="Sleep" required><span class="gem"><svg class="icon" aria-hidden="true"><use href="#icon-moon"/></svg></span>Sleep</label>
+        <label class="nutrition" data-icon="food"><input type="radio" name="category" value="Nutrition" required><span class="gem"><svg class="icon" aria-hidden="true"><use href="#icon-food"/></svg></span>Nutrition</label>
+        <label class="mindfulness" data-icon="lotus"><input type="radio" name="category" value="Mindfulness" required><span class="gem"><svg class="icon" aria-hidden="true"><use href="#icon-lotus"/></svg></span>Mindfulness</label>
+        <label class="productivity" data-icon="tasks"><input type="radio" name="category" value="Productivity" required><span class="gem"><svg class="icon" aria-hidden="true"><use href="#icon-tasks"/></svg></span>Productivity</label>
+    </div>
+<div class="fold"><div>
+    <div class="line" data-words="{&quot;drop&quot;:&quot;water|drink|lit(re|er)&quot;,&quot;walk&quot;:&quot;walk|steps&quot;,&quot;run&quot;:&quot;\\brun|\\bjog&quot;,&quot;swim&quot;:&quot;swim&quot;,&quot;cycle&quot;:&quot;cycl|bike&quot;,&quot;yoga&quot;:&quot;yoga|stretch&quot;,&quot;ball&quot;:&quot;football&quot;}"><span class="gem"><svg class="icon" aria-hidden="true"><use href="#icon-tasks"/></svg></span><input name="name" required pattern=".*\S.*" maxlength="100" autocomplete="off" aria-label="Habit name" placeholder="Name it, or tap an idea"><button class="send" type="submit">Add habit</button></div>
+    <div class="ideas">
+                <button type="button" data-idea="Fitness" aria-pressed="false" hidden><span class="gem"><svg class="icon" aria-hidden="true"><use href="#icon-walk"/></svg></span><span>Walk for 30 minutes</span></button>
+                <button type="button" data-idea="Fitness" aria-pressed="false" hidden><span class="gem"><svg class="icon" aria-hidden="true"><use href="#icon-run"/></svg></span><span>Go for a run</span></button>
+                <button type="button" data-idea="Fitness" aria-pressed="false" hidden><span class="gem"><svg class="icon" aria-hidden="true"><use href="#icon-swim"/></svg></span><span>Swim twice a week</span></button>
+                <button type="button" data-idea="Study" aria-pressed="false" hidden><span class="gem"><svg class="icon" aria-hidden="true"><use href="#icon-book"/></svg></span><span>Read 10 pages</span></button>
+                <button type="button" data-idea="Study" aria-pressed="false" hidden><span class="gem"><svg class="icon" aria-hidden="true"><use href="#icon-book"/></svg></span><span>Review my notes</span></button>
+                <button type="button" data-idea="Study" aria-pressed="false" hidden><span class="gem"><svg class="icon" aria-hidden="true"><use href="#icon-book"/></svg></span><span>Practise a language</span></button>
+                <button type="button" data-idea="Sleep" aria-pressed="false" hidden><span class="gem"><svg class="icon" aria-hidden="true"><use href="#icon-moon"/></svg></span><span>In bed by 11 pm</span></button>
+                <button type="button" data-idea="Sleep" aria-pressed="false" hidden><span class="gem"><svg class="icon" aria-hidden="true"><use href="#icon-moon"/></svg></span><span>No phone in bed</span></button>
+                <button type="button" data-idea="Sleep" aria-pressed="false" hidden><span class="gem"><svg class="icon" aria-hidden="true"><use href="#icon-moon"/></svg></span><span>Up at 7 am</span></button>
+                <button type="button" data-idea="Nutrition" aria-pressed="false" hidden><span class="gem"><svg class="icon" aria-hidden="true"><use href="#icon-drop"/></svg></span><span>Drink 2 litres of water</span></button>
+                <button type="button" data-idea="Nutrition" aria-pressed="false" hidden><span class="gem"><svg class="icon" aria-hidden="true"><use href="#icon-food"/></svg></span><span>Eat two fruits</span></button>
+                <button type="button" data-idea="Nutrition" aria-pressed="false" hidden><span class="gem"><svg class="icon" aria-hidden="true"><use href="#icon-food"/></svg></span><span>Cook at home</span></button>
+                <button type="button" data-idea="Mindfulness" aria-pressed="false" hidden><span class="gem"><svg class="icon" aria-hidden="true"><use href="#icon-lotus"/></svg></span><span>Meditate for 10 minutes</span></button>
+                <button type="button" data-idea="Mindfulness" aria-pressed="false" hidden><span class="gem"><svg class="icon" aria-hidden="true"><use href="#icon-lotus"/></svg></span><span>Write in my journal</span></button>
+                <button type="button" data-idea="Mindfulness" aria-pressed="false" hidden><span class="gem"><svg class="icon" aria-hidden="true"><use href="#icon-yoga"/></svg></span><span>Yoga before breakfast</span></button>
+                <button type="button" data-idea="Productivity" aria-pressed="false" hidden><span class="gem"><svg class="icon" aria-hidden="true"><use href="#icon-tasks"/></svg></span><span>Plan tomorrow</span></button>
+                <button type="button" data-idea="Productivity" aria-pressed="false" hidden><span class="gem"><svg class="icon" aria-hidden="true"><use href="#icon-tasks"/></svg></span><span>Clear my inbox</span></button>
+                <button type="button" data-idea="Productivity" aria-pressed="false" hidden><span class="gem"><svg class="icon" aria-hidden="true"><use href="#icon-tasks"/></svg></span><span>One hour of deep work</span></button>
+            </div>
+</div></div>
+        </form>
+        <div class="habits">
+        <section class="card wide manage fitness" id="manage1">
+            <div class="head">
+                <span class="gem"><svg class="icon" aria-hidden="true"><use href="#icon-run"/></svg></span>                <div><small>Fitness</small><h2>Go for a 30 minute run</h2></div>
+                <p><img src="../dashboard/fire-4.svg" alt=""><span><b>140</b> day streak</span></p>
+            </div>
+            <div class="tray">
+                <div class="beads">
+                                        <button type="button" id="d12026-12-21" class="done" aria-pressed="true" aria-label="21 December" disabled title="Too late to change"><i><svg class="icon" aria-hidden="true"><use href="#icon-tick"/></svg></i>Mon</button>
+                                        <button type="button" id="d12026-12-22" class="done linked" aria-pressed="true" aria-label="22 December" disabled title="Too late to change"><i><svg class="icon" aria-hidden="true"><use href="#icon-tick"/></svg></i>Tue</button>
+                                        <button type="button" id="d12026-12-23" class="done linked" aria-pressed="true" aria-label="23 December" disabled title="Too late to change"><i><svg class="icon" aria-hidden="true"><use href="#icon-tick"/></svg></i>Wed</button>
+                                        <button type="button" id="d12026-12-24" class="done linked" aria-pressed="true" aria-label="24 December" ><i><svg class="icon" aria-hidden="true"><use href="#icon-tick"/></svg></i>Thu</button>
+                                        <button type="button" id="d12026-12-25" class="done linked" aria-pressed="true" aria-label="25 December" ><i><svg class="icon" aria-hidden="true"><use href="#icon-tick"/></svg></i>Fri</button>
+                                        <button type="button" id="d12026-12-26" class="done linked" aria-pressed="true" aria-label="Yesterday" ><i><svg class="icon" aria-hidden="true"><use href="#icon-tick"/></svg></i>Sat</button>
+                                        <button type="button" id="d12026-12-27" class="done linked now" aria-pressed="true" aria-label="Today" ><i><svg class="icon" aria-hidden="true"><use href="#icon-tick"/></svg></i>Today</button>
+                                    </div>
+                <div class="row">
+                    <p>Best <b>140</b> &middot; Last 30 days <b>100%</b></p>
+                </div>
+            </div>
+        </section>
+        <section class="card wide manage study" id="manage2">
+            <div class="head">
+                <span class="gem"><svg class="icon" aria-hidden="true"><use href="#icon-book"/></svg></span>                <div><small>Study</small><h2>Read 10 pages</h2></div>
+                <p><img src="../dashboard/fire-3.svg" alt=""><span><b>95</b> day streak</span></p>
+            </div>
+            <div class="tray">
+                <div class="beads">
+                                        <button type="button" id="d22026-12-21" class="done" aria-pressed="true" aria-label="21 December" disabled title="Too late to change"><i><svg class="icon" aria-hidden="true"><use href="#icon-tick"/></svg></i>Mon</button>
+                                        <button type="button" id="d22026-12-22" class="done linked" aria-pressed="true" aria-label="22 December" disabled title="Too late to change"><i><svg class="icon" aria-hidden="true"><use href="#icon-tick"/></svg></i>Tue</button>
+                                        <button type="button" id="d22026-12-23" class="done linked" aria-pressed="true" aria-label="23 December" disabled title="Too late to change"><i><svg class="icon" aria-hidden="true"><use href="#icon-tick"/></svg></i>Wed</button>
+                                        <button type="button" id="d22026-12-24" class="done linked" aria-pressed="true" aria-label="24 December" ><i><svg class="icon" aria-hidden="true"><use href="#icon-tick"/></svg></i>Thu</button>
+                                        <button type="button" id="d22026-12-25" class="done linked" aria-pressed="true" aria-label="25 December" ><i><svg class="icon" aria-hidden="true"><use href="#icon-tick"/></svg></i>Fri</button>
+                                        <button type="button" id="d22026-12-26" class="done linked" aria-pressed="true" aria-label="Yesterday" ><i><svg class="icon" aria-hidden="true"><use href="#icon-tick"/></svg></i>Sat</button>
+                                        <button type="button" id="d22026-12-27" class="done linked now" aria-pressed="true" aria-label="Today" ><i><svg class="icon" aria-hidden="true"><use href="#icon-tick"/></svg></i>Today</button>
+                                    </div>
+                <div class="row">
+                    <p>Best <b>95</b> &middot; Last 30 days <b>100%</b></p>
+                </div>
+            </div>
+        </section>
+        <section class="card wide manage mindfulness" id="manage3">
+            <div class="head">
+                <span class="gem"><svg class="icon" aria-hidden="true"><use href="#icon-lotus"/></svg></span>                <div><small>Mindfulness</small><h2>Meditate for 10 minutes</h2></div>
+                <p><img src="../dashboard/fire-3.svg" alt=""><span><b>60</b> day streak</span></p>
+            </div>
+            <div class="tray">
+                <div class="beads">
+                                        <button type="button" id="d32026-12-21" class="done" aria-pressed="true" aria-label="21 December" disabled title="Too late to change"><i><svg class="icon" aria-hidden="true"><use href="#icon-tick"/></svg></i>Mon</button>
+                                        <button type="button" id="d32026-12-22" class="done linked" aria-pressed="true" aria-label="22 December" disabled title="Too late to change"><i><svg class="icon" aria-hidden="true"><use href="#icon-tick"/></svg></i>Tue</button>
+                                        <button type="button" id="d32026-12-23" class="done linked" aria-pressed="true" aria-label="23 December" disabled title="Too late to change"><i><svg class="icon" aria-hidden="true"><use href="#icon-tick"/></svg></i>Wed</button>
+                                        <button type="button" id="d32026-12-24" class="done linked" aria-pressed="true" aria-label="24 December" ><i><svg class="icon" aria-hidden="true"><use href="#icon-tick"/></svg></i>Thu</button>
+                                        <button type="button" id="d32026-12-25" class="done linked" aria-pressed="true" aria-label="25 December" ><i><svg class="icon" aria-hidden="true"><use href="#icon-tick"/></svg></i>Fri</button>
+                                        <button type="button" id="d32026-12-26" class="done linked" aria-pressed="true" aria-label="Yesterday" ><i><svg class="icon" aria-hidden="true"><use href="#icon-tick"/></svg></i>Sat</button>
+                                        <button type="button" id="d32026-12-27" class="done linked now" aria-pressed="true" aria-label="Today" ><i><svg class="icon" aria-hidden="true"><use href="#icon-tick"/></svg></i>Today</button>
+                                    </div>
+                <div class="row">
+                    <p>Best <b>60</b> &middot; Last 30 days <b>100%</b></p>
+                </div>
+            </div>
+        </section>
+        <section class="card wide manage nutrition water" id="manage4">
+            <div class="head">
+                <span class="gem"><svg class="icon" aria-hidden="true"><use href="#icon-drop"/></svg></span>                <div><small>Nutrition</small><h2>Drink 2 litres of water</h2></div>
+                <p><img src="../dashboard/fire-3.svg" alt=""><span><b>45</b> day streak</span></p>
+            </div>
+            <div class="tray">
+                <div class="beads">
+                                        <button type="button" id="d42026-12-21" class="done" aria-pressed="true" aria-label="21 December" disabled title="Too late to change"><i><svg class="icon" aria-hidden="true"><use href="#icon-tick"/></svg></i>Mon</button>
+                                        <button type="button" id="d42026-12-22" class="done linked" aria-pressed="true" aria-label="22 December" disabled title="Too late to change"><i><svg class="icon" aria-hidden="true"><use href="#icon-tick"/></svg></i>Tue</button>
+                                        <button type="button" id="d42026-12-23" class="done linked" aria-pressed="true" aria-label="23 December" disabled title="Too late to change"><i><svg class="icon" aria-hidden="true"><use href="#icon-tick"/></svg></i>Wed</button>
+                                        <button type="button" id="d42026-12-24" class="done linked" aria-pressed="true" aria-label="24 December" ><i><svg class="icon" aria-hidden="true"><use href="#icon-tick"/></svg></i>Thu</button>
+                                        <button type="button" id="d42026-12-25" class="done linked" aria-pressed="true" aria-label="25 December" ><i><svg class="icon" aria-hidden="true"><use href="#icon-tick"/></svg></i>Fri</button>
+                                        <button type="button" id="d42026-12-26" class="done linked" aria-pressed="true" aria-label="Yesterday" ><i><svg class="icon" aria-hidden="true"><use href="#icon-tick"/></svg></i>Sat</button>
+                                        <button type="button" id="d42026-12-27" class="done linked now" aria-pressed="true" aria-label="Today" ><i><svg class="icon" aria-hidden="true"><use href="#icon-tick"/></svg></i>Today</button>
+                                    </div>
+                <div class="row">
+                    <p>Best <b>45</b> &middot; Last 30 days <b>100%</b></p>
+                </div>
+            </div>
+        </section>
+        </div>
+        <p>Pick a category to see its ideas, and press a day to tick it.</p>
+    </section>
+    <!-- /habits -->
 
     <!-- fitness -->
     <section id="fitness">
@@ -342,7 +480,7 @@
         <h2>Buttons</h2>
         <div class="card">
             <div class="set">
-                <button class="btn" type="button">+ New Habit</button>
+                <button class="btn torn" type="button">+ New Habit</button>
             </div>
             <div class="week"><button class="done" type="button">Mon</button><button class="done" type="button">Tue</button><button class="skipped" type="button">Wed</button><button type="button">Thu</button><button type="button">Fri</button></div>
             <p>Done, skipped and open days. Press a day to change it.</p>
@@ -367,7 +505,18 @@ document.querySelector('.strip').addEventListener('click', ({ target }) => {
     if (person) for (const other of person.parentElement.children) other.setAttribute('aria-pressed', other === person);
 });
 // Nothing is saved here
-document.querySelector('form').addEventListener('submit', (event) => { event.preventDefault(); event.stopPropagation(); });
+for (const form of document.forms) form.addEventListener('submit', (event) => { event.preventDefault(); event.stopPropagation(); });
+// The site's own script draws the days again after a save. Here the page does it
+addEventListener('click', ({ target }) => {
+    const day = target.closest('.beads button');
+    if (!day) return;
+    day.classList.toggle('done', day.classList.contains('skipped') || !day.classList.contains('done'));
+    day.classList.remove('skipped');
+    day.ariaPressed = day.classList.contains('done');
+    day.querySelector('use').setAttribute('href', '#icon-tick');
+    const set = (one) => /done|skipped/.test(one?.className);
+    for (const one of day.parentElement.children) one.classList.toggle('linked', set(one) && set(one.previousElementSibling));
+});
 </script>
 </body>
 </html>

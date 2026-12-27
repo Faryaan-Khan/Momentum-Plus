@@ -23,11 +23,34 @@ requestAnimationFrame(() => {
     });
 });
 
-// Sidebar: open by default on desktop, closed on phones
+// Sidebar: top.php decides if it starts open
 const menuState = () => menuButton.setAttribute('aria-expanded', phone.matches === body.classList.contains('toggled'));
-menuButton.addEventListener('click', () => { body.classList.toggle('toggled'); menuState(); });
+menuButton.addEventListener('click', ({ detail }) => {
+    body.classList.toggle('toggled');
+    menuState();
+    // Opened with a key: on to its links
+    if (!detail && menuButton.ariaExpanded === 'true') document.querySelector('.sidebar nav a').focus();
+});
 phone.addEventListener('change', () => { body.classList.remove('toggled'); menuState(); });
 menuState();
+
+// Night mode, remembered on this device
+const root = document.documentElement;
+const themeState = () => document.querySelectorAll('[data-theme-switch]').forEach((button) => { button.ariaPressed = root.dataset.theme === 'dark'; });
+addEventListener('click', (event) => {
+    if (!event.target.closest('[data-theme-switch]')) return;
+    if (root.dataset.theme) delete root.dataset.theme;
+    else root.dataset.theme = 'dark';
+    localStorage.setItem('theme', root.dataset.theme ?? 'light');
+    themeState();
+});
+addEventListener('storage', (event) => {
+    if (event.key !== 'theme') return;
+    if (event.newValue === 'dark') root.dataset.theme = 'dark';
+    else delete root.dataset.theme;
+    themeState();
+});
+themeState();
 
 // Dropdowns close on an outside click or Escape
 const closeDropdowns = (keep) => document.querySelectorAll('.dropdown[open]').forEach((d) => { if (d !== keep) d.open = false; });
@@ -40,7 +63,51 @@ addEventListener('click', (event) => {
     if (opener) opener.setAttribute('aria-expanded', opener.getAttribute('aria-expanded') === 'false');
     if (phone.matches && body.classList.contains('toggled') && !event.target.closest('.sidebar, .menu')) menuButton.click();
 });
-addEventListener('keydown', (event) => { if (event.key === 'Escape') { closeDropdowns(); closePopups(); document.activeElement.closest('.achievement button')?.blur(); } });
+addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || document.querySelector('dialog[open]')) return;
+    const at = document.activeElement;
+    // What was open closes, and the keyboard is back on the button that opened it
+    at.closest('.dropdown[open]')?.querySelector('summary').focus();
+    if (at.closest('.sidebar') || (phone.matches && body.classList.contains('toggled'))) {
+        body.classList.toggle('toggled', !phone.matches);
+        menuState();
+        menuButton.focus();
+    }
+    closeDropdowns();
+    closePopups();
+    at.closest('.achievement button')?.blur();
+});
+addEventListener('focusin', ({ target }) => closeDropdowns(target.closest('.dropdown')));
+
+// One key each, but not while someone types: / searches, N adds a habit, M opens or closes the menu
+addEventListener('keydown', (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey || event.repeat || document.querySelector('dialog[open]') || event.target.closest('input:not([type=checkbox], [type=radio]), select, textarea')) return;
+    const press = { '/': () => search.focus(), n: () => document.querySelector('.sidebar [data-habit]').click(), m: () => menuButton.click() }[event.key.toLowerCase()];
+    if (!press) return;
+    event.preventDefault();
+    press();
+});
+// The arrow keys move between the people, the days of the Daily Log and the days of a graph
+addEventListener('keydown', (event) => {
+    const { key, target } = event;
+    const [side, up] = [{ ArrowLeft: -1, ArrowRight: 1 }[key], { ArrowUp: -1, ArrowDown: 1 }[key]];
+    let next;
+    if (side && target.closest('.strip')) {
+        const people = [...document.querySelectorAll('.strip button')];
+        const to = Math.round(wheel) + side;
+        spin(to);
+        next = people[(to % people.length + people.length) % people.length];
+        next.inert = false;
+    } else if (up && target.closest('tbody tr')) {
+        next = target.closest('tr')[up > 0 ? 'nextElementSibling' : 'previousElementSibling']?.querySelector('a');
+    } else if (target.matches('.plot a') && (side || key === 'Home' || key === 'End')) {
+        const days = [...target.parentElement.querySelectorAll('a')];
+        next = side ? days[days.indexOf(target) + side] : days.at(key === 'Home' ? 0 : -1);
+        if (next) days.forEach((day) => { day.tabIndex = day === next ? 0 : -1; });
+    } else return;
+    event.preventDefault();
+    next?.focus();
+});
 
 // The highlight in the Daily Log follows the mouse, also when the page scrolls under it.
 // When the rows rush past it lets go, and it comes back on the right row once they slow down
@@ -161,12 +228,6 @@ function say(message, good) {
     hideToast = setTimeout(() => { toast.className = ''; }, 4000);
 }
 
-function filter() {
-    const query = search.value.trim().toLowerCase();
-    for (const item of document.querySelectorAll('[data-search]')) item.hidden = !item.textContent.toLowerCase().includes(query);
-}
-search.addEventListener('input', filter);
-
 // Saves, then swaps in the page the server now shows, so every number stays correct
 async function save(values, form) {
     const turn = ++latest;
@@ -278,10 +339,6 @@ for (const release of ['pointerup', 'pointercancel']) addEventListener(release, 
         else reel.classList.remove('held');
     };
     rolling = requestAnimationFrame(step);
-});
-// The arrow keys slide it too. The day you clicked before lets go, or its box would stay open
-addEventListener('keydown', ({ key, target }) => {
-    if (key === 'ArrowLeft' || key === 'ArrowRight') target.closest('.reel')?.focus({ preventScroll: true });
 });
 // The box over a day stays inside when the day is at the edge
 for (const visit of ['pointerover', 'focusin']) addEventListener(visit, ({ target }) => {
@@ -643,6 +700,15 @@ const arrows = () => document.querySelectorAll('.peek').forEach((peek) => peek.s
 // Two could be left open in an older version
 for (const ids of rows) ids.filter((id) => body.classList.contains(id)).slice(1).forEach((id) => { body.classList.remove(id); sessionStorage.setItem(id, ''); });
 arrows();
+// Tab stops once at a graph, on the chosen day. The arrow keys do the rest
+function stops() {
+    for (const plot of document.querySelectorAll('.plot')) {
+        const days = [...plot.querySelectorAll('a')];
+        const stop = days.find((day) => day.ariaCurrent) ?? days.at(-1);
+        days.forEach((day) => { day.tabIndex = day === stop ? 0 : -1; });
+    }
+}
+stops();
 async function toggleGraph(box) {
     if (moving) return;
     const peek = box.querySelector('.peek');
@@ -791,20 +857,24 @@ function show(page) {
     const lefts = {};
     document.querySelectorAll('.reel').forEach((reel) => { if (placed.has(reel)) lefts[reel.id] = reel.scrollLeft; });
     // Ticking a habit further down does not throw its list back to the top
-    const tops = [...document.querySelectorAll('.todos, .goals, .timeline')].map((list) => [list.id, list.scrollTop]);
+    const tops = [...document.querySelectorAll('.todos, .goals, .timeline, #note-list')].map((list) => [list.id, list.scrollTop]);
     const order = [...document.querySelectorAll('.manage')].map((card) => card.id);
+    // A habit someone was still writing. Once it is saved, its value is the default one
+    const draft = document.getElementById('new');
     for (const part of document.querySelectorAll('[data-live]')) {
         const next = page.getElementById(part.id);
         next.open = part.open;
         part.replaceWith(next);
     }
+    if (draft && draft.elements.name.value !== draft.elements.name.defaultValue) document.getElementById('new').replaceWith(draft);
     wind();
     tell();
-    // My Habits: ticking an earlier day does not move its card away. It gets its new place on the next visit
-    const rank = (card) => order.indexOf(card.id) + 1 || order.length + 1;
+    // My Habits: ticking an earlier day does not move its card away. It gets its new place on the next visit. A new habit comes first
+    const rank = (card) => order.indexOf(card.id);
     [...document.querySelectorAll('.manage')].sort((a, b) => rank(a) - rank(b)).forEach((card) => card.parentElement.append(card));
     // Before anything looks at the new page, so the arrow does not turn again
     arrows();
+    stops();
     // Rings and trees move from the old value to the new one
     const news = [...document.querySelectorAll('.ring, .tree, .lap')].map((ring, i) => {
         const value = ring.style.getPropertyValue('--value');
@@ -818,9 +888,10 @@ function show(page) {
     place(lefts);
     for (const [id, top] of tops) if (document.getElementById(id)) document.getElementById(id).scrollTop = top;
     sky();
-    filter();
+    if (search.closest('.open')) find();
     if (wheel !== null) turn(wheel);
-    if (focused.id) document.getElementById(focused.id)?.focus({ preventScroll: true });
+    // The same button on the new page, or the start of the page when it is gone
+    if (focused !== body && !focused.isConnected) (document.getElementById(focused.id) ?? document.getElementById('main')).focus({ preventScroll: true });
 }
 
 // The watch on Fitness: its crown shows 7 to 30 days
@@ -1031,10 +1102,22 @@ addEventListener('click', (event) => {
         form.name.removeAttribute('aria-invalid');
         form.id.value = habit.id ?? '';
         form.name.value = habit.name ?? '';
-        form.category.value = habit.category ?? form.querySelector('li').textContent.trim();
-        document.getElementById('habit-title').textContent = habit.id ? 'Edit Habit' : 'New Habit';
-        dialog.showModal();
-        form.name.focus();
+        if (habit.category) form.category.value = habit.category;
+        document.getElementById('habit-title').textContent = habit.id ? 'Change this habit' : 'What do you want to work on?';
+        form.querySelector('.send').textContent = habit.id ? 'Save' : 'Add habit';
+        form.querySelector('.ideas').hidden = Boolean(habit.id);
+        const remove = form.querySelector('[data-confirm]');
+        remove.hidden = !habit.id;
+        remove.dataset.about = `"${habit.name}" and all of its history will be gone.`;
+        remove.dataset.save = JSON.stringify({ action: 'delete_habit', id: habit.id });
+        dress(form);
+        popUp(dialog);
+        if (habit.id) form.name.focus();
+    } else if (button.dataset.idea) {
+        button.form.elements.name.value = button.textContent.trim();
+        button.form.elements.name.removeAttribute('aria-invalid');
+        dress(button.form);
+        button.form.elements.name.focus();
     } else if (button.dataset.add) {
         const input = button.parentElement.querySelector('input');
         const old = Number(input.value.replace(',', '.'));
@@ -1046,10 +1129,11 @@ addEventListener('click', (event) => {
         input.dispatchEvent(new Event('change', { bubbles: true }));
     } else if (button.dataset.confirm) {
         // Asks first. The Delete button in there does what this one would have done
+        button.closest('dialog')?.close();
         document.getElementById('sure-title').textContent = button.dataset.confirm;
         document.getElementById('sure-about').textContent = button.dataset.about;
         document.getElementById('yes').dataset.save = button.dataset.save;
-        document.getElementById('sure').showModal();
+        popUp(document.getElementById('sure'));
     } else if (button.dataset.save) {
         button.closest('dialog')?.close();
         save(JSON.parse(button.dataset.save));
@@ -1058,11 +1142,44 @@ addEventListener('click', (event) => {
     }
 });
 
+// The page behind a pop-up stays still. Without its scroll bar it would jump, so the bar's place is kept
+function popUp(dialog) {
+    const page = document.documentElement;
+    page.style.setProperty('--bar', `${innerWidth - page.clientWidth}px`);
+    const opener = document.activeElement;
+    const clicked = !opener.matches(':focus-visible');
+    dialog.addEventListener('close', () => {
+        if (document.querySelector('dialog[open]')) return;
+        // Closed with Escape, the button that was clicked would get the ring meant for the keyboard
+        if (clicked) document.activeElement.blur();
+        // Saving put a new page in place, with a new button
+        else if (!opener.isConnected) (document.getElementById(opener.id) ?? document.getElementById('main')).focus({ preventScroll: true });
+    }, { once: true });
+    dialog.showModal();
+}
+
+// A new or changed habit: the category sets the colour and the ideas, the name sets the icon
+function dress(form) {
+    const tile = form.querySelector('.cats :checked')?.parentElement;
+    form.querySelector('.fold').className = tile ? `fold open ${tile.className}` : 'fold';
+    if (!tile) return;
+    const name = form.elements.name.value;
+    const line = form.querySelector('.line');
+    const words = JSON.parse(line.dataset.words);
+    const icon = Object.keys(words).find((icon) => new RegExp(words[icon], 'i').test(name)) ?? tile.dataset.icon;
+    line.querySelector('use').setAttribute('href', `#icon-${icon}`);
+    form.querySelectorAll('.ideas button').forEach((idea) => {
+        idea.hidden = idea.dataset.idea !== form.elements.category.value;
+        idea.setAttribute('aria-pressed', idea.textContent.trim() === name);
+    });
+}
+addEventListener('input', ({ target }) => { if (target.form?.querySelector('.cats')) dress(target.form); });
+
 // A number that is too high turns red, and in a form also a box that is empty or not right
-const wrong = (input) => Boolean((input.form && !input.validity.valid) || (input.dataset.max && !(Number(input.value.replace(',', '.')) <= input.dataset.max)));
+const wrong = (input) => Boolean((input === search && lost) || (input.form && !input.validity.valid) || (input.dataset.max && !(Number(input.value.replace(',', '.')) <= input.dataset.max)));
 function shake(input) {
     input.setAttribute('aria-invalid', true);
-    input.animate(calm ? [] : { transform: [0, -7, 7, -5, 5, -2, 0].map((x) => `translateX(${x}px)`) }, 450)
+    (input.closest('.search') ?? input).animate(calm ? [] : { transform: [0, -7, 7, -5, 5, -2, 0].map((x) => `translateX(${x}px)`) }, 450)
         .onfinish = () => input.setAttribute('aria-invalid', wrong(input));
 }
 // The whole number is picked on every visit, so typing starts a new one and the cursor never lands in the middle.
@@ -1128,6 +1245,7 @@ function openPick(pick) {
     if (pick.classList.contains('open')) return;
     const input = pick.querySelector('input');
     if (input.type === 'date') month(pick, input.value);
+    else if (input === search) find();
     else if (!narrow(pick, '')) return;
     pick.classList.add('open');
     input.setAttribute('aria-expanded', true);
@@ -1141,7 +1259,7 @@ function narrow(pick, text) {
     return [...pick.querySelectorAll('li')].filter((li) => !(li.hidden = !li.textContent.toLowerCase().includes(text.trim().toLowerCase()))).length;
 }
 function choose(pick, li) {
-    pick.querySelectorAll('li').forEach((other) => other.setAttribute('aria-selected', other === li));
+    pick.querySelectorAll('[role=option]').forEach((other) => other.setAttribute('aria-selected', other === li));
     pick.querySelector('input').setAttribute('aria-activedescendant', li?.id ?? '');
     li?.scrollIntoView({ block: 'nearest' });
 }
@@ -1187,9 +1305,10 @@ addEventListener('mousedown', (event) => { if (event.target.closest('.pick ul'))
 addEventListener('click', ({ target }) => {
     const pick = target.closest('.pick');
     if (!pick) return;
-    const li = target.closest('li');
+    const li = target.closest('[role=option]');
     const { date, month: to } = target.dataset;
     if (target.matches('input')) openPick(pick);
+    else if (li?.dataset.link) go(li);
     else if (li) take(pick, li.textContent.trim());
     else if (date) take(pick, date);
     else if (to) {
@@ -1204,6 +1323,7 @@ addEventListener('input', ({ target }) => {
     const pick = target.closest('.pick');
     if (!pick || target.type === 'date') return;
     openPick(pick);
+    if (target === search) return find();
     fillMinutes(pick, target.value);
     if (!narrow(pick, target.value)) closePicks();
 });
@@ -1215,6 +1335,7 @@ addEventListener('keydown', (event) => {
     if (key === 'Escape' && open) {
         // Closes the list, not the form around it
         event.preventDefault();
+        if (target === search) return closePicks();
         return take(pick, pick.querySelector('input').value);
     }
     if (target.type === 'date') {
@@ -1234,7 +1355,7 @@ addEventListener('keydown', (event) => {
         return pick.querySelector(`[data-date="${day}"]`).focus();
     }
     if (!target.matches('input')) return;
-    const shown = [...pick.querySelectorAll('li:not([hidden])')];
+    const shown = [...pick.querySelectorAll('[role=option]:not([hidden])')];
     const now = shown.findIndex((li) => li.getAttribute('aria-selected') === 'true');
     if (key === 'ArrowDown' || key === 'ArrowUp') {
         event.preventDefault();
@@ -1243,10 +1364,111 @@ addEventListener('keydown', (event) => {
     } else if (key === ' ' && target.readOnly && !open) {
         event.preventDefault();
         openPick(pick);
+    } else if (key === 'Enter' && target === search) {
+        if (open && now >= 0) go(shown[now]);
+        else if (lost) shake(search);
     } else if ((key === 'Enter' || (key === ' ' && target.readOnly)) && open && now >= 0) {
         event.preventDefault();
         take(pick, shown[now].textContent.trim());
     }
+});
+
+// The search looks through every page. find.php writes the list, and it opens below the box like the others
+let lost = false;
+const recentKey = `recent${document.getElementById('finds')?.dataset.user}`;
+const recent = () => JSON.parse(localStorage.getItem(recentKey) ?? '[]');
+const plain = (text) => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’]/g, '');
+// How many letters differ between what was typed and the start of a word
+function slips(typed, word) {
+    let row = Array.from({ length: word.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= typed.length; i++) {
+        const next = [i];
+        for (let j = 1; j <= word.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (typed[i - 1] !== word[j - 1]));
+        row = next;
+    }
+    return Math.min(...row);
+}
+function find() {
+    const pick = search.closest('.pick');
+    const list = pick.querySelector('ul');
+    list.querySelectorAll('.about, .forget').forEach((old) => old.remove());
+    const all = [...list.children].sort((a, b) => a.id.slice(4) - b.id.slice(4));
+    const typed = plain(search.value).split(/\s+/).filter(Boolean);
+    const groups = [];
+    if (!typed.length) {
+        const last = recent().map((link) => all.find((li) => li.dataset.link === link)).filter(Boolean);
+        groups.push(['Recent', last], ['Suggested', all.slice(0, 10).filter((li) => !last.includes(li))]);
+    } else {
+        // The title counts most, then where it is, then the other words
+        const scores = new Map(all.map((li) => {
+            const [title, where, more] = [li.querySelector('b').textContent, li.querySelector('small').textContent, li.dataset.words].map(plain);
+            const query = typed.join(' ');
+            const has = typed.every((word) => `${title} ${where} ${more}`.includes(word));
+            return [li, !has ? 0 : title === query ? 6 : title.startsWith(query) ? 5 : typed.every((word) => ` ${title}`.includes(` ${word}`)) ? 4 : typed.every((word) => title.includes(word)) ? 3 : typed.every((word) => ` ${title} ${where}`.includes(` ${word}`)) ? 2 : 1];
+        }));
+        const found = all.filter((li) => scores.get(li)).sort((a, b) => scores.get(b) - scores.get(a));
+        // A small typing mistake: one wrong letter, or two in a long word
+        const close = found.length ? [] : all.filter((li) => {
+            const words = plain(`${li.querySelector('b').textContent} ${li.dataset.words}`).split(/\s+/);
+            return typed.every((one) => words.some((word) => slips(one, word) <= (one.length > 6 ? 2 : one.length > 3 ? 1 : 0)));
+        });
+        groups.push(['', found], ['Did you mean', close]);
+    }
+    const shown = groups.flatMap(([, part]) => part);
+    lost = !shown.length;
+    search.setAttribute('aria-invalid', lost);
+    all.forEach((li) => { li.hidden = !shown.includes(li); });
+    list.append(...groups.flatMap(([name, part]) => {
+        const about = Object.assign(document.createElement('li'), { className: 'about', textContent: name, role: 'presentation' });
+        const button = (textContent, className, label, keep) => {
+            const made = Object.assign(document.createElement('button'), { type: 'button', textContent, className, ariaLabel: label });
+            // Stops here, or the click would also open the search it sits on
+            made.onclick = (event) => { event.stopPropagation(); localStorage.setItem(recentKey, JSON.stringify(recent().filter(keep))); search.focus(); find(); };
+            return made;
+        };
+        if (name === 'Recent') {
+            about.append(button('Clear', '', 'Clear all recent searches', () => false));
+            part.forEach((li) => li.append(button('×', 'forget', `Remove ${li.querySelector('b').textContent} from recent`, (link) => link !== li.dataset.link)));
+        }
+        return name && part.length ? [about, ...part] : part;
+    }), ...all.filter((li) => li.hidden));
+    if (lost) list.prepend(Object.assign(document.createElement('li'), { className: 'about', role: 'status', textContent: 'Nothing found. Try another word.' }));
+    list.scrollTop = 0;
+    choose(pick, typed.length ? shown[0] : null);
+}
+function go(li) {
+    const { link } = li.dataset;
+    localStorage.setItem(recentKey, JSON.stringify([link, ...recent().filter((other) => other !== link)].slice(0, 5)));
+    search.value = '';
+    closePicks();
+    search.blur();
+    const to = new URL(link, location.href);
+    const page = (path) => path.replace(/index\.php$/, '');
+    if (link[0] !== '#' && (page(to.pathname) !== page(location.pathname) || to.search)) location.href = to;
+    else if (to.hash) reveal(to.hash.slice(1));
+    else scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+}
+// Scrolls to a part of the page and draws a soft grey ring around it for a moment
+async function reveal(id) {
+    if (id === 'habit-form') return document.querySelector('.sidebar [data-habit]').click();
+    // A graph has to open first
+    if (rows.flat().includes(id) && !body.classList.contains(id)) await toggleGraph(document.querySelector(`[aria-controls=${id}]`).closest('section'));
+    const part = document.getElementById(id) ?? document.querySelector(`#main [name="${CSS.escape(id)}"]`);
+    const spot = part?.closest('.metric, .achievement, li, .fields label, .card');
+    if (!spot) return;
+    const ring = spot.matches('label') && part.offsetHeight ? part : spot;
+    // The pop-up of a fire or medal opens too
+    spot.querySelector(':scope > [aria-expanded=false]:not(.peek)')?.setAttribute('aria-expanded', true);
+    const tall = spot.offsetHeight > innerHeight * .8;
+    (tall ? part : spot).scrollIntoView({ block: tall && part === spot ? 'start' : 'center', behavior: calm ? 'auto' : 'smooth' });
+    const borderRadius = parseFloat(getComputedStyle(ring).borderTopLeftRadius) ? getComputedStyle(ring).borderRadius : '18px';
+    ring.animate({ outline: ['transparent', '#a9b2c6', '#a9b2c6', 'transparent'].map((color) => `3px solid ${color}`), outlineOffset: ring.matches('li') ? '-3px' : '3px', borderRadius, offset: [0, .2, .6, 1], easing: 'ease-in-out' }, 2200);
+}
+// Links from another page end in # and the part. It is taken off, so a refresh does not jump there again
+if (location.hash.length > 1) addEventListener('load', () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    history.replaceState(null, '', location.pathname + location.search);
+    reveal(id);
 });
 
 // Crops to a small square here, so a big photo never has to be uploaded or stored
@@ -1324,3 +1546,75 @@ addEventListener('submit', async (event) => {
     dialog.close();
     if (form.dataset.done) say(form.dataset.done, true);
 });
+
+// The claw of the logo has torn the New Habit button open. The light inside drifts, and the tears widen under the cursor.
+// A browser without WebGL shows the plain button
+const CLAWS = `#version 300 es
+precision highp float;
+uniform vec2 size;
+uniform float t, open;
+out vec4 color;
+// Everything repeats every 64 steps, so the light can start again after 160 seconds without a jump
+float hash(vec2 p) { p = fract(mod(p, 64.) * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float noise(vec2 p) {
+    vec2 i = floor(p), f = fract(p);
+    f = f * f * (3. - 2. * f);
+    return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y);
+}
+float clouds(vec2 p) { float sum = 0., part = .5; for (int i = 0; i < 5; i++) { sum += part * noise(p); p *= 2.; part *= .5; } return sum; }
+void main() {
+    vec2 p = (gl_FragCoord.xy / size.y - vec2(size.x / size.y, 1) / 2.) * 64.;
+    color = vec4(0);
+    for (int i = 0; i < 3; i++) {
+        float n = float(i), reach = (i == 1 ? 24. : 18.5) + open * 2.;
+        vec2 a = p - vec2(n * 15. - 15., i == 1 ? 0. : 1.);
+        a.x -= a.y * .42 + a.y * a.y * .004;
+        float s = a.y / reach, inside = step(abs(s), 1.);
+        float taper = pow(max(1. - s * s, 0.), .75) * (1. + .45 * s);
+        float wide = taper * (1.9 + open * 2.5 + (noise(vec2(a.y * .45, n * 9.)) - .5) * (.7 + open * .8) + (noise(vec2(a.y * 1.6, n * 5.)) - .5) * (.5 + open * .3) + .2 * sin(t * 1.9635 + n));
+        float d = abs(a.x + (noise(vec2(a.y * .22, n * 3.)) - .5) * 1.8) - wide;
+        float light = clouds(vec2(p.x * .09 + n, p.y * .07 - t * .4));
+        vec3 glow = mix(vec3(.1, .01, .24), vec3(.62, .1, .98), smoothstep(.25, .7, light));
+        glow = mix(glow, vec3(1, .72, 1), smoothstep(.58, .85, light + open * .1)) * (1. + open * .2) * mix(.35, 1., smoothstep(0., 2.2, (a.x > 0. ? 1.6 : 0.) - d));
+        // The torn edge: a shadow on the left, light on the right
+        float edge = smoothstep(2., .3, d) * inside * .8 * smoothstep(0., .3, taper);
+        vec4 rim = vec4(a.x > 0. ? vec3(1) : vec3(.66, .66, .76), 1) * edge;
+        color = rim + color * (1. - edge);
+        float tear = smoothstep(.5, -.5, d) * inside;
+        color = vec4(glow, 1) * tear + color * (1. - tear);
+    }
+}`;
+function claw(button) {
+    const canvas = document.createElement('canvas');
+    const gl = canvas.getContext('webgl2');
+    if (!gl) return;
+    const program = gl.createProgram();
+    for (const [type, code] of [[gl.VERTEX_SHADER, '#version 300 es\nvoid main() { gl_Position = vec4(gl_VertexID % 2 * 4 - 1, gl_VertexID / 2 * 4 - 1, 0, 1); }'], [gl.FRAGMENT_SHADER, CLAWS]]) {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, code);
+        gl.compileShader(shader);
+        gl.attachShader(program, shader);
+    }
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+    gl.useProgram(program);
+    const at = (name) => gl.getUniformLocation(program, name);
+    const [size, time, opening] = [at('size'), at('t'), at('open')];
+    canvas.ariaHidden = 'true';
+    button.append(canvas);
+    canvas.width = canvas.clientWidth * 2;
+    canvas.height = canvas.clientHeight * 2;
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform2f(size, canvas.width, canvas.height);
+    let open = 0, last = 0;
+    const draw = (now) => {
+        open += (button.matches(':hover, :focus-visible') - open) * (1 - Math.exp((last - now) / 180));
+        last = now;
+        gl.uniform1f(time, now / 1000 % 160);
+        gl.uniform1f(opening, calm ? 0 : open);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        if (!calm) requestAnimationFrame(draw);
+    };
+    requestAnimationFrame(draw);
+}
+document.querySelectorAll('.sidebar .btn, .torn').forEach(claw);

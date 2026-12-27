@@ -16,7 +16,7 @@ if (!$habits) include 'starters.php';
             <?php $closest = $habits ? max(array_column($habits, 'streak')) : 0;
             foreach (BADGES as $badge => $days):
                 $earned = count(array_filter($habits, fn($habit) => $habit['best'] >= $days)); ?>
-            <section class="card center badge<?= $earned ? '' : ' locked' ?>" data-days="<?= $days ?>">
+            <section class="card center badge<?= $earned ? '' : ' locked' ?>" id="<?= strtolower($badge) ?>" data-days="<?= $days ?>">
                 <img class="medal" src="medal-<?= strtolower($badge) ?>.svg" alt="">
                 <h2><?= $badge ?></h2>
                 <p>Keep a habit for <?= $days ?> days in a row</p>
@@ -28,13 +28,13 @@ if (!$habits) include 'starters.php';
         </div>
 
         <?php if ($habits): ?>
-        <section class="card full">
+        <section class="card full" id="streaks">
             <h2>Your Streaks</h2>
             <p>Select a habit to see its badges.</p>
             <ul class="plain streaks">
                 <?php uasort($habits, fn($a, $b) => [$b['streak'], $b['best']] <=> [$a['streak'], $a['best']]);
                 foreach ($habits as $id => $habit): $next = next_badge($habit); ?>
-                <li data-search>
+                <li>
                     <button type="button" id="streak<?= $id ?>" aria-pressed="false" data-streak="<?= $habit['streak'] ?>" data-best="<?= $habit['best'] ?>">
                         <span class="row"><b><?= e($habit['Name']) ?></b><span><?= $habit['streak'] ?> now, <?= $habit['best'] ?> best</span></span>
                         <span class="bar <?= strtolower($next[0] ?? 'Gold') ?>" style="--value:<?= $next ? $habit['streak'] / $next[1] : 1 ?>"></span>

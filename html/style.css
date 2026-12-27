@@ -255,8 +255,23 @@ body {
     cursor: pointer;
 }
 
+/* Not seen, but the keyboard still reaches it. The box beside it shows its state */
 .remember-wrapper input[type="checkbox"] {
-    display: none;
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+:focus-visible,
+.remember-wrapper input[type="checkbox"]:focus-visible + .checkbox-label .neu-checkbox {
+    outline: 2px solid #8a00b8;
+    outline-offset: 3px;
+}
+
+.neu-input:focus-within {
+    outline: 2px solid #8a00b8;
 }
 
 .checkbox-label {
