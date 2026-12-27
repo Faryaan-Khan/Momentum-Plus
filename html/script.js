@@ -116,7 +116,8 @@ class NeumorphismLoginForm {
                 this.animateSoftPress(button);
                 ['firstName', 'lastName', 'email', 'password', 'confirmPassword', 'dob'].forEach(field => { if (this[`${field}Input`]) this.clearError(field); });
                 line.textContent = 'Opening Google...';
-                window.location.href = '../php/google.php';
+                // Sign-up has no "Remember me"
+                window.location.href = '../php/google.php' + (document.getElementById('remember')?.checked === false ? '?once' : '');
             });
         });
         // Coming back with the back button can show this page as it was left

@@ -108,17 +108,13 @@ function loginUser($email, $pwd) {
     return $user['UserID'];
 }
 
-function startUserSession($userID, $remember = false) {
+function startUserSession($userID, $remember = true) {
     // A fresh ID stops a session planted before login from being reused
     session_regenerate_id(true);
     $_SESSION['userID'] = $userID;
     rememberPassword($userID);
-    // Otherwise the login ends when the browser closes
-    if ($remember) {
-        $cookie = session_get_cookie_params();
-        unset($cookie['lifetime']);
-        setcookie(session_name(), session_id(), ['expires' => time() + DatabaseSessions::LIFETIME] + $cookie);
-    }
+    $_SESSION['remember'] = $remember;
+    keepLogin();
 }
 
 // A login belongs to the password it was made with. A new password ends all the others

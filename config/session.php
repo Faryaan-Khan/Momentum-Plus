@@ -56,10 +56,16 @@ class DatabaseSessions implements SessionHandlerInterface, SessionIdInterface, S
         return $this->read($id) !== '';
     }
 
+    // The last visit was noted over an hour ago
+    public function due(): bool
+    {
+        return time() - $this->lastSeen >= 3600;
+    }
+
     // Nothing changed. An update cannot bring back a login that ended while this page was loading, and once an hour is enough
     public function updateTimestamp(string $id, string $data): bool
     {
-        return $data === '' || time() - $this->lastSeen < 3600 || $this->conn->execute_query('UPDATE Sessions SET LastSeen = ? WHERE SessionID = ?', [time(), $this->key($id)]);
+        return $data === '' || !$this->due() || $this->conn->execute_query('UPDATE Sessions SET LastSeen = ? WHERE SessionID = ?', [time(), $this->key($id)]);
     }
 
     public function destroy(string $id): bool
@@ -80,5 +86,19 @@ class DatabaseSessions implements SessionHandlerInterface, SessionIdInterface, S
 // Behind Render's proxy the site itself only sees http
 session_set_cookie_params(['path' => '/', 'httponly' => true, 'samesite' => 'Lax', 'secure' => ini_get('session.cookie_secure') || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https' || !empty($_SERVER['HTTPS'])]);
 ini_set('session.use_strict_mode', 1);
-session_set_save_handler(new DatabaseSessions($conn), true);
+$sessions = new DatabaseSessions($conn);
+session_set_save_handler($sessions, true);
 session_start();
+
+// Keeps the login after the browser closes, unless "Remember me" was off
+function keepLogin() {
+    if (!empty($_SESSION['remember'])) {
+        $cookie = session_get_cookie_params();
+        unset($cookie['lifetime']);
+        setcookie(session_name(), session_id(), ['expires' => time() + DatabaseSessions::LIFETIME] + $cookie);
+    }
+}
+// Every visit starts the 30 days again, here and in the database
+if ($sessions->due()) {
+    keepLogin();
+}

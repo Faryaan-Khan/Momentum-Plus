@@ -144,6 +144,7 @@ switch ($_POST['action'] ?? '') {
         }
         query('UPDATE Users SET Password = ? WHERE UserID = ?', hashPassword($new), $userID);
         session_regenerate_id(true);
+        keepLogin();
         rememberPassword($userID);
         break;
 

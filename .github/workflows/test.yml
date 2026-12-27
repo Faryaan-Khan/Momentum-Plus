@@ -24,6 +24,7 @@ jobs:
       - run: curl -s --retry 10 --retry-connrefused --retry-delay 1 -o /dev/null http://localhost:10000/
       - run: sh tests/login.sh http://localhost:10000
       - run: DB_HOST=127.0.0.1 DB_USER=root DB_PASSWORD=test php tests/google.php
+      - run: DB_HOST=127.0.0.1 DB_USER=root DB_PASSWORD=test php tests/remember.php http://localhost:10000
       - run: sh tests/security.sh http://localhost:10000
       # The same site with emails switched on, and a pretend mail service
       - run: |
