@@ -195,6 +195,27 @@ async function visit([engine, name, options]) {
     for (const [title, address] of [['log', 'log.php'], ['rewards', 'rewards.php'], ['notifications', 'notifications.php'], ['habits', 'habits.php'], ['fires', 'fires.php'], ['medals', 'medals.php']]) {
         await step(title, async () => { await go(address); await look(title); });
     }
+    await step('long name', async () => {
+        const size = page.viewportSize();
+        await go('notifications.php');
+        for (const width of [352, 913]) {
+            await page.setViewportSize({ width, height: 760 });
+            await pause(400);
+            await page.evaluate(() => {
+                document.body.classList.toggle('toggled', innerWidth > 900);
+                document.querySelector('.who b').textContent = 'Christopher Montgomery';
+            });
+            // Until the side menu is gone
+            await pause(600);
+            const over = await page.evaluate(() => {
+                const bar = document.querySelector('header');
+                const end = bar.getBoundingClientRect().right - parseFloat(getComputedStyle(bar).paddingRight);
+                return Math.max(...[...bar.querySelectorAll('summary > *')].map((part) => part.getBoundingClientRect().right)) - end;
+            });
+            ok(over < 1, `the bar at ${width}px sticks out`, over);
+        }
+        await page.setViewportSize(size);
+    });
     await step('log out and in', async () => {
         await page.goto(`${BASE}/php/logout.php`);
         await page.waitForURL('**/login.html*');

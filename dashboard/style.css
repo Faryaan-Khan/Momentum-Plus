@@ -1141,6 +1141,8 @@ dialog :is(input, select):focus, .fields :is(input, select):focus, .stepper inpu
     /* Below the title, over the whole width */
     .finder { grid-area: 2 / 1 / 3 / -1; }
     header { grid-template-columns: 1fr auto; }
+    /* A long name gets shorter before it pushes the bar past the cards */
+    .side:last-child, .profile, .who { min-width: 0; }
     html { --bar-height: 150px; }
 }
 @media (max-width: 900px) {
@@ -1155,6 +1157,13 @@ dialog :is(input, select):focus, .fields :is(input, select):focus, .stepper inpu
     .avatar:not(.large) { width: 46px; height: 46px; }
     main { padding: 16px; gap: 22px; }
     .column { gap: 22px; }
+}
+@media (max-width: 700px) {
+    /* Keeps the pop-up on the screen, with its arrow under the fire or medal */
+    .facts .achievement:last-child .popup { left: auto; right: 0; transform: none; }
+    .facts .achievement:last-child .popup::before { left: auto; right: calc((100vw - 72px) / 6 - 8px); }
+    .facts .achievement:first-child .popup { left: 0; transform: none; }
+    .facts .achievement:first-child .popup::before { left: calc((100vw - 72px) / 6); }
 }
 @media (max-width: 600px) {
     main > .half { grid-column: 1 / -1; }
@@ -1180,11 +1189,6 @@ dialog :is(input, select):focus, .fields :is(input, select):focus, .stepper inpu
     .picks { gap: 18px 40px; }
     .picks > .strip { order: -1; flex: 0 0 100%; max-width: 234px; margin: 0 40px; }
     .strip button { transform: translateX(calc(clamp(-2, var(--away, 9), 2) * 78px)) scale(calc(1.08 - .2 * var(--off))); }
-    /* Keeps the pop-up on the screen, with its arrow under the fire or medal */
-    .facts .achievement:last-child .popup { left: auto; right: 0; transform: none; }
-    .facts .achievement:last-child .popup::before { left: auto; right: calc((100vw - 72px) / 6 - 8px); }
-    .facts .achievement:first-child .popup { left: 0; transform: none; }
-    .facts .achievement:first-child .popup::before { left: calc((100vw - 72px) / 6); }
     .facts > p, .achievement button { font-size: 14px; }
     .achievement button { padding: 0; white-space: nowrap; }
     .achievement button img { width: 76px; }
@@ -1202,7 +1206,7 @@ dialog :is(input, select):focus, .fields :is(input, select):focus, .stepper inpu
 /* An iPhone zooms in on a box with smaller letters, and stays zoomed in */
 @media (pointer: coarse) { #search, main .fields :is(input, select) { font-size: 16px; } .scroll th a { display: block; padding-block: 8px; margin-block: -8px; } }
 @media (max-width: 600px) { .page { overflow-x: clip; } }
-@media (max-width: 350px) { .home { display: none; } }
+@media (max-width: 358px) { .home { display: none; } }
 /* A phone on its side has no room for a bar that stays */
 @media (max-height: 480px) { header { position: relative; } html { --bar-height: 0px; } }
 @media (prefers-reduced-motion: reduce) {
