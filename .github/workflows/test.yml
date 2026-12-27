@@ -25,8 +25,14 @@ jobs:
       - run: curl -s --retry 10 --retry-connrefused --retry-delay 1 -o /dev/null http://localhost:10000/
       - run: sh tests/login.sh http://localhost:10000
       - run: sh tests/security.sh http://localhost:10000
+      # The same site with emails switched on, and a pretend mail service
+      - run: |
+          MAILBOX=/tmp/mail.json php -S 127.0.0.1:9099 tests/mailbox.php &
+          docker run -d --name mail --network host -e PORT=10002 -e DB_HOST=127.0.0.1 -e DB_USER=root -e DB_PASSWORD=test -e BREVO_API_KEY=test -e MAIL_FROM=site@example.com -e SITE_URL=https://momentum.test -e MAIL_API=http://127.0.0.1:9099 momentum
+          curl -s --retry 10 --retry-connrefused --retry-delay 1 -o /dev/null http://localhost:10002/
+          MAILBOX=/tmp/mail.json sh tests/email.sh http://localhost:10002
       - if: failure()
-        run: docker logs app
+        run: docker logs app; docker logs mail
   # The engines of Safari, Firefox and Chrome at the sizes of phones, tablets and laptops
   browsers:
     runs-on: ubuntu-latest

@@ -38,6 +38,7 @@ A habit tracker with a soft, neumorphic interface, built with PHP and MySQL.
 | Notifications for habits, badges and weekly results | Ready |
 | Search that finds your habits, activities and every part of every page | Ready |
 | Profile with 16 pictures or your own, details, email and password | Ready |
+| Confirming your email at sign-up, and a link when you forget your password | Ready, switched on with the live site |
 | Habits: pick a category, tap an idea or type your own, then tick off or skip | Ready |
 | Mood, sleep, water and steps, saved in one tap | Ready |
 | Filling in days you forgot (habits up to 3 days back) | Ready |
@@ -55,6 +56,7 @@ A habit tracker with a soft, neumorphic interface, built with PHP and MySQL.
 - Five wrong passwords lock an account for 15 minutes.
 - The session ID is renewed at login, and a new password logs out every other device.
 - Trying many passwords or emails from one place is slowed down.
+- Links in emails work once, for a short time, and are stored as hashes.
 - The live site tells browsers to run only its own scripts, so code that someone sneaks into a page does nothing.
 - Google login opens an existing password account only after its password was entered once.
 - Each user can only see and change their own data, and a test checks it.
@@ -94,6 +96,8 @@ You need [XAMPP](https://www.apachefriends.org/) with PHP 8.2.
 4. Open http://localhost/momentum-plus/
 
 The default settings match XAMPP. To use another database, set `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` and, for an encrypted connection, `DB_SSL_CA`.
+
+Emails go through [Brevo](https://www.brevo.com). Set `BREVO_API_KEY` and `MAIL_FROM`, and `SITE_URL` if the site does not run on Render. Without them, sign-up works without confirming the email.
 
 ### Google login
 

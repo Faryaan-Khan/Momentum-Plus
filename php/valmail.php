@@ -14,4 +14,6 @@ if (tooOften('valmail', 60)) {
     exit('{}');
 }
 $found = $conn->execute_query('SELECT 1 FROM Users WHERE Email = ?', [cleanEmail($email)])->num_rows > 0;
-echo json_encode(['exists' => $found, 'email' => $email]);
+// Signed up, but the link in the email was not clicked yet
+$waiting = !$found && $conn->execute_query("SELECT 1 FROM EmailLinks WHERE Email = ? AND Purpose = 'signup' AND Ends > ?", [cleanEmail($email), time()])->num_rows > 0;
+echo json_encode(['exists' => $found, 'waiting' => $waiting, 'email' => $email]);
